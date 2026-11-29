@@ -68,13 +68,21 @@ def index():
     )
 
 #planning.html
-@app.route('/planning', methods=["GET", "POST"])
+@app.route("/planning")
 def planning():
     if "passcode" not in session:
         return redirect(url_for("index"))
+    return render_template("planning.html")
 
+#planning.html flights form
+@app.route('/flights', methods=["GET", "POST"])
+def flights():
+    if "passcode" not in session:
+        return redirect(url_for("index"))
+
+    passcode = session["passcode"]
     flights = load_flights()
-    
+
     if request.method == "POST":
         #Get the user's input for the airport destination
         destination_airport = request.form.get("destination_airport", "").strip().lower()
@@ -82,28 +90,58 @@ def planning():
         departure_date = request.form.get("departure_date", "").strip()
         return_airport = request.form.get("return_airport", "").strip().lower()
         return_date = request.form.get("return_date", "").strip()
+        flight_price = request.form.get("flight_price", "").strip()
         
         #Store the user's input in flights.json
-        passcode = session["passcode"]
-        user_data = flights.setdefault(passcode, {})
-        records = user_data.setdefault("flights", [])
+        user_flights = flights.setdefault(passcode, {})
+        flight_records = user_flights.setdefault("flights", [])
 
         if destination_airport == "" or flight_number == "": #Needs more troubleshooting to determine why the error message is not displaying properly
             return render_template("planning.html", error="Incomplete. Please enter more information.")
         else:
             if any([destination_airport, departure_date, return_airport, return_date]):
-                records.append({
+                flight_records.append({
                     "destination_airport": destination_airport,
                     "flight_number": flight_number,
                     "departure_date": departure_date,
                     "return_airport": return_airport,
                     "return_date": return_date,
-            })
+                    "flight_price": flight_price
+                })
             save_flights(flights)
 
-    return render_template(
-        "planning.html"
-        )
+    return redirect(url_for("planning"))
+
+#planning.html hotels form
+@app.route('/hotels', methods=["GET", "POST"])
+def hotels():
+    if "passcode" not in session:
+        return redirect(url_for("index"))
+
+    passcode = session["passcode"]
+    hotels = load_hotels()
+
+    if request.method == "POST":
+        #Get the user's input for the hotel information
+        hotel_name = request.form.get("hotel_name", "").strip().lower()
+        check_in_date = request.form.get("check_in_date", "").strip()
+        check_out_date = request.form.get("check_out_date", "").strip()
+        hotel_price = request.form.get("hotel_price", "").strip()
+
+        #Store the user's input in hotels.json
+        user_hotels = hotels.setdefault(passcode, {})
+        hotel_records = user_hotels.setdefault("hotels", [])
+        
+        if any([hotel_name, check_in_date, check_out_date]):
+            hotel_records.append({
+                "hotel_name": hotel_name,
+                "check_in_date": check_in_date,
+                "check_out_date": check_out_date,
+                "hotel_price": hotel_price
+            })
+            save_hotels(hotels)
+
+    return redirect(url_for("planning"))
 
 #Allows user to log out
 @app.route("/logout")

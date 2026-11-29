@@ -38,8 +38,8 @@
             <!-- Add API to fetch flight information -->
 
             <p>Or enter flight information manually:</p>
-            <form method="POST">
-                <label for="destination_airport">Destination:</label>
+            <form method="POST" action="{{url_for('flights')}}">
+                <label for="destination_airport">Destination:</label> <!--Fix wording-->
                 <input type="text" id="destination_airport" name="destination_airport">
                 <label for="flight_number">Flight Number:</label>
                 <input type="text" id="flight_number" name="flight_number">
@@ -49,6 +49,8 @@
                 <input type="text" id="return_airport" name="return_airport">
                 <label for="return_date">Return Date:</label>
                 <input type="date" id="return_date" name="return_date">
+                <label for="flight_price">Price:</label>
+                <input type="number" id="flight_price" name="flight_price" step="1.00">
                 <button type="submit">Save</button>
             </form>
             {% if destination_airport == "" or flight_number == "" %}
@@ -58,6 +60,20 @@
         <div class="hotels">
             <h2>Hotels</h2>
             <p>Find and plan hotels for your stay.</p>
+            <!-- Add API to fetch hotel information -->
+
+            <p>Or enter hotel information manually:</p>
+            <form method="POST" action="{{url_for('hotels')}}">
+                <label for="hotel_name">Hotel Name:</label>
+                <input type="text" id="hotel_name" name="hotel_name">
+                <label for="check_in_date">Check-in Date:</label>
+                <input type="date" id="check_in_date" name="check_in_date">
+                <label for="check_out_date">Check-out Date:</label>
+                <input type="date" id="check_out_date" name="check_out_date">
+                <label for="hotel_price">Price:</label>
+                <input type="number" id="hotel_price" name="hotel_price" step="1.00">
+                <button type="submit">Save</button>
+            </form>
         </div>
         <div class="activities">
             <h2>Activities</h2>

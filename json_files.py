@@ -4,6 +4,7 @@ from pathlib import Path
 #File paths for JSON files
 users_json = Path(__file__).parent / "userDATA" / "users.json"
 flights_json = Path(__file__).parent / "userDATA" / "flights.json"
+hotels_json = Path(__file__).parent / "userDATA" / "hotels.json"
 
 #Access data from the JSON files
 def load_users():
@@ -12,6 +13,10 @@ def load_users():
 
 def load_flights():
     with open(flights_json, "r") as file:
+        return json.load(file)
+
+def load_hotels():
+    with open(hotels_json, "r") as file:
         return json.load(file)
 
 
@@ -23,3 +28,7 @@ def save_users(users):
 def save_flights(flights):
     with open(flights_json, "w") as file:
         json.dump(flights, file, indent=4)
+
+def save_hotels(hotels):
+    with open(hotels_json, "w") as file:
+        json.dump(hotels, file, indent=4)
