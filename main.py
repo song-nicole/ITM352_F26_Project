@@ -96,10 +96,12 @@ def flights():
         user_flights = flights.setdefault(passcode, {})
         flight_records = user_flights.setdefault("flights", [])
 
-        if destination_airport == "" or flight_number == "": #Needs more troubleshooting to determine why the error message is not displaying properly
+        #Makes sure either destination_airport or flight_number is entered, otherwise an error message will be displayed
+        #Uses 'and' instead of 'or'
+        if not destination_airport and not flight_number and not return_airport:
             return render_template("planning.html", error="Incomplete. Please enter more information.")
         else:
-            if any([destination_airport, departure_date, return_airport, return_date]):
+            if any([destination_airport, flight_number, departure_date, return_airport, return_date]):
                 flight_records.append({
                     "destination_airport": destination_airport,
                     "flight_number": flight_number,
@@ -131,17 +133,57 @@ def hotels():
         #Store the user's input in hotels.json
         user_hotels = hotels.setdefault(passcode, {})
         hotel_records = user_hotels.setdefault("hotels", [])
-        
-        if any([hotel_name, check_in_date, check_out_date]):
-            hotel_records.append({
-                "hotel_name": hotel_name,
-                "check_in_date": check_in_date,
-                "check_out_date": check_out_date,
-                "hotel_price": hotel_price
-            })
-            save_hotels(hotels)
+
+        #Makes sure either hotel_name or check_in_date is entered, otherwise an error message will be displayed
+        #Uses 'and' instead of 'or'
+        if not hotel_name and not check_in_date:
+            return render_template("planning.html", error="Incomplete. Please enter more information.")
+        else:
+            if any([hotel_name, check_in_date, check_out_date]):
+                hotel_records.append({
+                    "hotel_name": hotel_name,
+                    "check_in_date": check_in_date,
+                    "check_out_date": check_out_date,
+                    "hotel_price": hotel_price
+                })
+                save_hotels(hotels)
 
     return redirect(url_for("planning"))
+
+#planning.html activities form
+@app.route('/activities', methods=["GET", "POST"])
+def activities():
+    if "passcode" not in session:
+        return redirect(url_for("index"))
+
+    passcode = session["passcode"]
+    activities = load_activities()
+
+    if request.method == "POST":
+        #Get the user's input for the activity information
+        activity_name = request.form.get("activity_name", "").strip().lower()
+        activity_date = request.form.get("activity_date", "").strip()
+        activity_price = request.form.get("activity_price", "").strip()
+
+        #Store the user's input in activities.json
+        user_activities = activities.setdefault(passcode, {})
+        activity_records = user_activities.setdefault("activities", [])
+
+        #Makes sure either activity_name or activity_date is entered, otherwise an error message will be displayed
+        #Uses 'and' instead of 'or'
+        if not activity_name and not activity_date:
+            return render_template("planning.html", error="Incomplete. Please enter more information.")
+        else:
+            if any([activity_name, activity_date]):
+                activity_records.append({
+                    "activity_name": activity_name,
+                    "activity_date": activity_date,
+                    "activity_price": activity_price
+                })
+                save_activities(activities)
+
+    return redirect(url_for("planning"))
+
 
 #Allows user to log out
 @app.route("/logout")

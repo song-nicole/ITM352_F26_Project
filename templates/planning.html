@@ -27,12 +27,12 @@
             <button type="submit">Save</button>
         </form>
 
-        <div class="budget">
+        <div class="budget section">
             <h2>Budget</h2>
             <p>Manage your travel budget here.</p>
         </form>
         </div>
-        <div class="flights">
+        <div class="flights section">
             <h2>Flights</h2>
             <p>Search and organize flights for your trip.</p>
             <!-- Add API to fetch flight information -->
@@ -49,15 +49,15 @@
                 <input type="text" id="return_airport" name="return_airport">
                 <label for="return_date">Return Date:</label>
                 <input type="date" id="return_date" name="return_date">
-                <label for="flight_price">Price:</label>
+                <label for="flight_price">Price: $</label>
                 <input type="number" id="flight_price" name="flight_price" step="1.00">
                 <button type="submit">Save</button>
             </form>
-            {% if destination_airport == "" or flight_number == "" %}
+            {% if error %}
                 <p class="error" role="alert">{{ error }}</p>
             {% endif %}
         </div>
-        <div class="hotels">
+        <div class="hotels section">
             <h2>Hotels</h2>
             <p>Find and plan hotels for your stay.</p>
             <!-- Add API to fetch hotel information -->
@@ -70,15 +70,30 @@
                 <input type="date" id="check_in_date" name="check_in_date">
                 <label for="check_out_date">Check-out Date:</label>
                 <input type="date" id="check_out_date" name="check_out_date">
-                <label for="hotel_price">Price:</label>
+                <label for="hotel_price">Price: $</label>
                 <input type="number" id="hotel_price" name="hotel_price" step="1.00">
                 <button type="submit">Save</button>
             </form>
+            {% if error %}
+                <p class="error" role="alert">{{ error }}</p>
+            {% endif %}
         </div>
-        <div class="activities">
+        <div class="activities section">
             <h2>Activities</h2>
             <p>Plan activities for your trip.</p>
+            <form method="POST" action="{{url_for('activities')}}">
+                <label for="activity_name">Activity Name:</label>
+                <input type="text" id="activity_name" name="activity_name">
+                <label for="activity_date">Date:</label>
+                <input type="date" id="activity_date" name="activity_date">
+                <label for="activity_price">Price: $</label>
+                <input type="number" id="activity_price" name="activity_price" step="1.00">
+                <button type="submit">Save</button>
+            </form>
+            {% if error %}
+                <p class="error" role="alert">{{ error }}</p>
+            {% endif %}
         </div>
-        <p>Total cost: </p>
+        <p>Total cost: $ </p>
     </body>
 </html>
