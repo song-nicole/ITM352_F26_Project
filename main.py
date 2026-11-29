@@ -2,7 +2,7 @@
 #Used to store sessions and manage user data
 
 #Names: Nicole Song and Kaili Takara
-#Date: November 26, 2026
+#Date: November 28, 2026
 
 from calculations import *  # Imports all functions from calculations.py
 from json_files import *  # Imports all functions from json_files.py
@@ -66,6 +66,44 @@ def index():
         name=session.get("name"),
         passcode=session.get("passcode"),
     )
+
+#planning.html
+@app.route('/planning', methods=["GET", "POST"])
+def planning():
+    if "passcode" not in session:
+        return redirect(url_for("index"))
+
+    flights = load_flights()
+    
+    if request.method == "POST":
+        #Get the user's input for the airport destination
+        destination_airport = request.form.get("destination_airport", "").strip().lower()
+        flight_number = request.form.get("flight_number", "").strip()
+        departure_date = request.form.get("departure_date", "").strip()
+        return_airport = request.form.get("return_airport", "").strip().lower()
+        return_date = request.form.get("return_date", "").strip()
+        
+        #Store the user's input in flights.json
+        passcode = session["passcode"]
+        user_data = flights.setdefault(passcode, {})
+        records = user_data.setdefault("flights", [])
+
+        if destination_airport == "" or flight_number == "": #Needs more troubleshooting to determine why the error message is not displaying properly
+            return render_template("planning.html", error="Incomplete. Please enter more information.")
+        else:
+            if any([destination_airport, departure_date, return_airport, return_date]):
+                records.append({
+                    "destination_airport": destination_airport,
+                    "flight_number": flight_number,
+                    "departure_date": departure_date,
+                    "return_airport": return_airport,
+                    "return_date": return_date,
+            })
+            save_flights(flights)
+
+    return render_template(
+        "planning.html"
+        )
 
 #Allows user to log out
 @app.route("/logout")

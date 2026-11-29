@@ -1,1 +1,68 @@
 <!--HTML page for user to plan their travel-->
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Travel Planning</title>
+    </head>
+    <body>
+        <header> <!-- Navigation bar ..Needs styling -->
+            <nav class="navbar">
+                <ul class="nav-links">
+                    <li><a href="{{ url_for('planning') }}">Planning</a></li>
+                    <li><a href="">Saved Scenarios</a></li> <!-- Add jinja for the scenarios page once developed -->
+                    <li><a href="">Expense Tracking</a></li> <!-- Add jinja for the tracking page once developed -->
+                    <li><a href="">Notes</a></li> <!-- Add jinja for the notes page once developed -->
+                    <li><a href="{{ url_for('logout') }}">Logout</a></li>
+                </ul>
+            </nav>
+        </header>
+        <h1>Welcome to the Travel Planning Page</h1>
+        <p>Here, you can plan your travel itinerary and manage your trips.</p>
+
+        <form method="POST">
+            <label for="destination">Trip Destination:</label>
+            <input type="text" id="destination" name="destination" placeholder="Enter your trip destination">
+            <button type="submit">Save</button>
+        </form>
+
+        <div class="budget">
+            <h2>Budget</h2>
+            <p>Manage your travel budget here.</p>
+        </form>
+        </div>
+        <div class="flights">
+            <h2>Flights</h2>
+            <p>Search and organize flights for your trip.</p>
+            <!-- Add API to fetch flight information -->
+
+            <p>Or enter flight information manually:</p>
+            <form method="POST">
+                <label for="destination_airport">Destination:</label>
+                <input type="text" id="destination_airport" name="destination_airport">
+                <label for="flight_number">Flight Number:</label>
+                <input type="text" id="flight_number" name="flight_number">
+                <label for="departure_date">Departure Date:</label>
+                <input type="date" id="departure_date" name="departure_date">
+                <label for="return_airport">Return to:</label>
+                <input type="text" id="return_airport" name="return_airport">
+                <label for="return_date">Return Date:</label>
+                <input type="date" id="return_date" name="return_date">
+                <button type="submit">Save</button>
+            </form>
+            {% if destination_airport == "" or flight_number == "" %}
+                <p class="error" role="alert">{{ error }}</p>
+            {% endif %}
+        </div>
+        <div class="hotels">
+            <h2>Hotels</h2>
+            <p>Find and plan hotels for your stay.</p>
+        </div>
+        <div class="activities">
+            <h2>Activities</h2>
+            <p>Plan activities for your trip.</p>
+        </div>
+        <p>Total cost: </p>
+    </body>
+</html>
