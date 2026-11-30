@@ -67,6 +67,7 @@ def index():
         passcode=session.get("passcode"),
     )
 
+#Used to retrieve and display saved flights, hotels, and activities for the user in planning.html
 def saved_items_for(passcode):
     return {
         "saved_flights": load_flights().get(passcode, {}).get("flights", []),
@@ -75,13 +76,17 @@ def saved_items_for(passcode):
     }
 
 #planning.html
-@app.route("/planning")
+@app.route('/planning', methods=["GET", "POST"])
 def planning():
     if "passcode" not in session:
         return redirect(url_for("index"))
 
+    if request.method == "POST":
+        return calculate_total_cost() #function from calculations.py
+
     return render_template("planning.html", 
-                           **saved_items_for(session["passcode"]),)
+                           **saved_items_for(session["passcode"]),
+                           )
 
 #planning.html flights form
 @app.route('/flights', methods=["GET", "POST"])

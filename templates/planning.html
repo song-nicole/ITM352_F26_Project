@@ -67,7 +67,7 @@
                     <ul class="flight-list">
                         {% for flight in saved_flights %}
                             <li class="flight-card">
-                                <input type="checkbox" id="flight-{{ loop.index }}" name="show_flights" value="{{ loop.index0 }}">
+                                <input type="checkbox" form="selection-form" id="flight-{{ loop.index }}" name="show_flights" value="{{ loop.index0 }}" {% if loop.index0|string in selected_flights %}checked{% endif %}>
                                 <label for="flight-{{ loop.index }}">
 
                                     <strong>Flight {{ loop.index }}</strong><br>
@@ -130,10 +130,10 @@
             <div class="saved-hotels inner-section"> <!-- Saved hotels section ..Needs styling -->
                 {% if saved_hotels %}
                     <h3>Saved hotels</h3>
-                    <ul class="flight-list">
+                    <ul class="hotel-list">
                         {% for hotel in saved_hotels %}
                             <li class="hotel-card">
-                                <input type="checkbox" id="hotel-{{ loop.index }}" name="show_hotels" value="{{ loop.index0 }}">
+                                <input type="checkbox" form="selection-form" id="hotel-{{ loop.index }}" name="show_hotels" value="{{ loop.index0 }}" {% if loop.index0|string in selected_hotels %}checked{% endif %}>
                                 <label for="hotel-{{ loop.index }}">
 
                                     <strong>Hotel {{ loop.index }}</strong><br>
@@ -184,10 +184,10 @@
             <div class="saved-activities inner-section"><br>
                 {% if saved_activities %}
                     <h3>Saved activities</h3>
-                    <ul class="flight-list">
+                    <ul class="activity-list">
                         {% for activity in saved_activities %}
                             <li class="activity-card">
-                                <input type="checkbox" id="activity-{{ loop.index }}" name="show_activities" value="{{ loop.index0 }}">
+                                <input type="checkbox" form="selection-form" id="activity-{{ loop.index }}" name="show_activities" value="{{ loop.index0 }}" {% if loop.index0|string in selected_activities %}checked{% endif %}>
                                 <label for="activity-{{ loop.index }}">
 
                                     <strong>Activity {{ loop.index }}</strong><br>
@@ -210,6 +210,9 @@
                 {% endif %}
             </div>
         </div>
-        <p>Total cost: $ </p>
+        <form id="selection-form" method="POST" action="{{ url_for('planning') }}">
+            <button type="submit">Calculate total</button>
+        </form>
+        <p>Total cost: ${{ total_cost }}</p>
     </body>
 </html>
