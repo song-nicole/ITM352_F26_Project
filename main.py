@@ -72,7 +72,9 @@ def index():
 def planning():
     if "passcode" not in session:
         return redirect(url_for("index"))
-    return render_template("planning.html")
+
+    saved_flights = load_flights().get(session["passcode"], {}).get("flights", [])
+    return render_template("planning.html", saved_flights=saved_flights)
 
 #planning.html flights form
 @app.route('/flights', methods=["GET", "POST"])
@@ -99,7 +101,7 @@ def flights():
         #Makes sure either destination_airport or flight_number is entered, otherwise an error message will be displayed
         #Uses 'and' instead of 'or'
         if not destination_airport and not flight_number and not return_airport:
-            return render_template("planning.html", error="Incomplete. Please enter more information.")
+            return render_template("planning.html", flights_error="Incomplete. Please enter more information.")
         else:
             if any([destination_airport, flight_number, departure_date, return_airport, return_date]):
                 flight_records.append({
@@ -137,7 +139,7 @@ def hotels():
         #Makes sure either hotel_name or check_in_date is entered, otherwise an error message will be displayed
         #Uses 'and' instead of 'or'
         if not hotel_name and not check_in_date:
-            return render_template("planning.html", error="Incomplete. Please enter more information.")
+            return render_template("planning.html", hotels_error="Incomplete. Please enter more information.")
         else:
             if any([hotel_name, check_in_date, check_out_date]):
                 hotel_records.append({
@@ -172,7 +174,7 @@ def activities():
         #Makes sure either activity_name or activity_date is entered, otherwise an error message will be displayed
         #Uses 'and' instead of 'or'
         if not activity_name and not activity_date:
-            return render_template("planning.html", error="Incomplete. Please enter more information.")
+            return render_template("planning.html", activities_error="Incomplete. Please enter more information.")
         else:
             if any([activity_name, activity_date]):
                 activity_records.append({

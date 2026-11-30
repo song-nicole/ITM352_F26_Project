@@ -32,6 +32,10 @@
             <p>Manage your travel budget here.</p>
         </form>
         </div>
+
+
+
+        <!-- Flights section -->
         <div class="flights section">
             <h2>Flights</h2>
             <p>Search and organize flights for your trip.</p>
@@ -53,10 +57,53 @@
                 <input type="number" id="flight_price" name="flight_price" step="1.00">
                 <button type="submit">Save</button>
             </form>
-            {% if error %}
-                <p class="error" role="alert">{{ error }}</p>
+            {% if flights_error %}
+                <p class="error" role="alert">{{ flights_error }}</p>
             {% endif %}
+
+            <div class="saved-flights inner-section"> <!-- Saved flights section ..Needs styling -->
+                <h3>Saved flights</h3>
+                {% if saved_flights %}
+                    <ul class="flight-list">
+                        {% for flight in saved_flights %}
+                            <li class="flight-card">
+                                <input type="checkbox" id="flight-{{ loop.index }}" name="show_flights" value="{{ loop.index0 }}">
+                                <label for="flight-{{ loop.index }}">
+
+                                    {% if flight.destination_airport %}
+                                        <span>Destination: {{ flight.destination_airport }}</span><br>
+                                    {% endif %}
+
+                                    {% if flight.flight_number %}
+                                        <span>Flight: {{ flight.flight_number }}</span><br>
+                                    {% endif %}
+
+                                    {% if flight.departure_date %}
+                                        <span>Departure date: {{ flight.departure_date }}</span><br>
+                                    {% endif %}
+
+                                    {% if flight.return_airport %}
+                                        <span>Return to: {{ flight.return_airport|title }}</span><br>
+                                    {% endif %}
+
+                                    {% if flight.return_date %}
+                                        <span>Return date: {{ flight.return_date }}</span><br>
+                                    {% endif %}
+
+                                    {% if flight.flight_price %}
+                                        <span>Price: ${{ flight.flight_price }}</span><br>
+                                    {% endif %}
+                                </label>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
         </div>
+
+
+
+        <!-- Hotels section -->
         <div class="hotels section">
             <h2>Hotels</h2>
             <p>Find and plan hotels for your stay.</p>
@@ -74,10 +121,14 @@
                 <input type="number" id="hotel_price" name="hotel_price" step="1.00">
                 <button type="submit">Save</button>
             </form>
-            {% if error %}
-                <p class="error" role="alert">{{ error }}</p>
+            {% if hotels_error %}
+                <p class="error" role="alert">{{ hotels_error }}</p>
             {% endif %}
         </div>
+
+
+
+        <!-- Activities section -->
         <div class="activities section">
             <h2>Activities</h2>
             <p>Plan activities for your trip.</p>
@@ -90,8 +141,9 @@
                 <input type="number" id="activity_price" name="activity_price" step="1.00">
                 <button type="submit">Save</button>
             </form>
-            {% if error %}
-                <p class="error" role="alert">{{ error }}</p>
+
+            {% if activities_error %}
+                <p class="error" role="alert">{{ activities_error }}</p>
             {% endif %}
         </div>
         <p>Total cost: $ </p>
