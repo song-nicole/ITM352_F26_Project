@@ -1,0 +1,82 @@
+<!--HTML page for user to split bills-->
+
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <title>Bill Splitting</title>
+    </head>
+    <body>
+        <h1>Bill Splitting</h1>
+
+        <form method="POST" action="/split">
+            <input type="number" name="total" step="0.01" min="0" placeholder="Total Amount" value="{{ total }}" required>
+            
+            <select name="mode" id="mode">
+                <option value="even" {{ "selected" if mode == "even" }}>Even Split</option>
+                <option value="percent" {{ "selected" if mode == "percent" }}>Percentage by Split</option>
+            </select>
+            
+            <div id="people">
+                {% for p in people %}
+                <div class="person">
+                    <input type="text" name="name" placeholder="Name" value="{{ p.name }}" required>
+                    <input type="number" class="percent" name="percent" step="0.01" min="0" max="100" placeholder="Percentage" value="{{ p.percent }}">
+                    <button type="button" class="remove">Remove</button>
+                </div>
+                {% endfor %}
+            </div>
+
+            <button type="button" id="add-person">Add Person</button>
+            <p id="pct-total"></p>
+            <button type="submit">Split</button>
+        </form>
+
+        {% if error %}
+            <p style="color: red;">{{ error }}</p>
+        {% endif %}
+
+        {% if results %}
+            <h2>Results</h2>
+            <ul>
+                {% for name, amount in results %}
+                    <li>{{name}}: ${{ "%.2f"|format(amount) }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+
+        <script>
+            const people = document.getElementById('people');
+            const mode = document.getElementById('mode');
+            const totalE1 = document.getElementById('pct-total');
+
+            function update() {
+                const usePercent = mode.value === 'percent';
+                let sum = 0;
+                document.querySelectorAll('percent').forEach(input => {
+                   box.style.display = usePercent ? '' : 'none';
+                   sum += parseFloat(box.value) || 0;
+                });
+                totalE1.textContent = usePercent ? 'percent total: ' + sum.toFixed(2) + ' / 100' : '';
+            }
+
+            document.getElementById('add').addEventListener('click', () => {
+                const row = people.firstElementChild.cloneNode(true);
+                row.querySelectorAll('input').forEach(box => box.value = '')
+                people.appendChild(row)
+                update();
+            });
+
+            people.addEventListener('click', e => {
+                if (e.target.classList.contains('remove') && people.children.length > 1) {
+                    e.target.closet('.person').remove();
+                    update();
+                }
+            });
+
+            people.addEventListner('input', update);
+            mode.addEventListner ('change', update);
+            update();
+        </script>
+    </body>
+</html>
