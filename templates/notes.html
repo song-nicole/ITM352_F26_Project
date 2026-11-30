@@ -1,1 +1,26 @@
 <!--HTML page for user to store notes about their travel plans-->
+
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <title>Notes</title>
+    </head>
+    <body>
+        <h1>Travel Notes</h1>
+        <form method="POST" action="/save_notes">
+            <textarea name="notes" placeholder="Enter your travel notes here..."></textarea>
+            <br>
+            <input type="submit" value="Save Notes">
+        </form>
+
+        {% for note in notes %}
+            <div class="note">
+                <h3>{{ note.title }}</h3>
+                <p>{{ note.content }}</p>
+            </div>
+        {% else %}
+            <p>No notes available.</p>
+        {% endfor %}
+    </body>
+</html>
