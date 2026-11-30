@@ -74,7 +74,13 @@ def planning():
         return redirect(url_for("index"))
 
     saved_flights = load_flights().get(session["passcode"], {}).get("flights", [])
-    return render_template("planning.html", saved_flights=saved_flights)
+    saved_hotels = load_hotels().get(session["passcode"], {}).get("hotels", [])
+    saved_activities = load_activities().get(session["passcode"], {}).get("activities", [])
+
+    return render_template("planning.html", 
+                           saved_flights=saved_flights, 
+                           saved_hotels=saved_hotels, 
+                           saved_activities=saved_activities)
 
 #planning.html flights form
 @app.route('/flights', methods=["GET", "POST"])

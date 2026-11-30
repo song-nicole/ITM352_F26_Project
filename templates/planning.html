@@ -62,13 +62,15 @@
             {% endif %}
 
             <div class="saved-flights inner-section"> <!-- Saved flights section ..Needs styling -->
-                <h3>Saved flights</h3>
                 {% if saved_flights %}
+                    <h3>Saved flights</h3>
                     <ul class="flight-list">
                         {% for flight in saved_flights %}
                             <li class="flight-card">
                                 <input type="checkbox" id="flight-{{ loop.index }}" name="show_flights" value="{{ loop.index0 }}">
                                 <label for="flight-{{ loop.index }}">
+
+                                    <strong>Flight {{ loop.index }}</strong><br>
 
                                     {% if flight.destination_airport %}
                                         <span>Destination: {{ flight.destination_airport }}</span><br>
@@ -124,6 +126,39 @@
             {% if hotels_error %}
                 <p class="error" role="alert">{{ hotels_error }}</p>
             {% endif %}
+
+            <div class="saved-hotels inner-section"> <!-- Saved hotels section ..Needs styling -->
+                {% if saved_hotels %}
+                    <h3>Saved hotels</h3>
+                    <ul class="flight-list">
+                        {% for hotel in saved_hotels %}
+                            <li class="hotel-card">
+                                <input type="checkbox" id="hotel-{{ loop.index }}" name="show_hotels" value="{{ loop.index0 }}">
+                                <label for="hotel-{{ loop.index }}">
+
+                                    <strong>Hotel {{ loop.index }}</strong><br>
+
+                                    {% if hotel.hotel_name %}
+                                        <span>Hotel name: {{ hotel.hotel_name }}</span><br>
+                                    {% endif %}
+
+                                    {% if hotel.check_in_date %}
+                                        <span>Check-in date: {{ hotel.check_in_date }}</span><br>
+                                    {% endif %}
+
+                                    {% if hotel.check_out_date %}
+                                        <span>Check-out date: {{ hotel.check_out_date }}</span><br>
+                                    {% endif %}
+
+                                    {% if hotel.hotel_price %}
+                                        <span>Price: ${{ hotel.hotel_price }}</span><br>
+                                    {% endif %}
+                                </label>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
         </div>
 
 
@@ -145,6 +180,35 @@
             {% if activities_error %}
                 <p class="error" role="alert">{{ activities_error }}</p>
             {% endif %}
+
+            <div class="saved-activities inner-section"><br>
+                {% if saved_activities %}
+                    <h3>Saved activities</h3>
+                    <ul class="flight-list">
+                        {% for activity in saved_activities %}
+                            <li class="activity-card">
+                                <input type="checkbox" id="activity-{{ loop.index }}" name="show_activities" value="{{ loop.index0 }}">
+                                <label for="activity-{{ loop.index }}">
+
+                                    <strong>Activity {{ loop.index }}</strong><br>
+
+                                    {% if activity.activity_name %}
+                                        <span>Activity name: {{ activity.activity_name }}</span><br>
+                                    {% endif %}
+
+                                    {% if activity.activity_date %}
+                                        <span>Date: {{ activity.activity_date }}</span><br>
+                                    {% endif %}
+
+                                    {% if activity.activity_price %}
+                                        <span>Price: ${{ activity.activity_price }}</span><br>
+                                    {% endif %}
+                                </label>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
         </div>
         <p>Total cost: $ </p>
     </body>
