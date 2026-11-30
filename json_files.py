@@ -6,6 +6,7 @@ users_json = Path(__file__).parent / "userDATA" / "users.json"
 flights_json = Path(__file__).parent / "userDATA" / "flights.json"
 hotels_json = Path(__file__).parent / "userDATA" / "hotels.json"
 activities_json = Path(__file__).parent / "userDATA" / "activities.json"
+scenarios_json = Path(__file__).parent / "userDATA" / "scenarios.json"
 
 #Access data from the JSON files
 def load_users():
@@ -22,6 +23,10 @@ def load_hotels():
 
 def load_activities():
     with open(activities_json, "r") as file:
+        return json.load(file)
+
+def load_scenarios():
+    with open(scenarios_json, "r") as file:
         return json.load(file)
 
 
@@ -41,3 +46,7 @@ def save_hotels(hotels):
 def save_activities(activities):
     with open(activities_json, "w") as file:
         json.dump(activities, file, indent=4)
+
+def save_scenarios(scenarios):
+    with open(scenarios_json, "w") as file:
+        json.dump(scenarios, file, indent=4)

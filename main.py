@@ -204,6 +204,41 @@ def activities():
 
     return redirect(url_for("planning"))
 
+def selected_items(records, field_name):
+    selected_indexes = set(request.form.getlist(field_name))
+    return [
+        record for index, record in enumerate(records)
+        if str(index) in selected_indexes
+    ]
+
+#planning.html save scenario button
+@app.route("/save_scenario", methods=["POST"])
+def save_scenario():
+    if "passcode" not in session:
+        return redirect(url_for("index"))
+
+    items = saved_items_for(session["passcode"])
+    scenarios = load_scenarios()
+    user_scenarios = scenarios.setdefault(session["passcode"], [])
+
+    user_scenarios.append({
+        "flights": selected_items(items["saved_flights"], "show_flights"),
+        "hotels": selected_items(items["saved_hotels"], "show_hotels"),
+        "activities": selected_items(items["saved_activities"], "show_activities"),
+    })
+
+    save_scenarios(scenarios)
+    return render_template("planning.html")
+
+#scenarios.html
+@app.route("/scenarios")
+def scenarios():
+    if "passcode" not in session:
+        return redirect(url_for("index"))
+
+    saved_scenarios = load_scenarios().get(session["passcode"], [])
+    return render_template("scenarios.html", scenarios=saved_scenarios)
+
 
 #Allows user to log out
 @app.route("/logout")

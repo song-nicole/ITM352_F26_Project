@@ -1,1 +1,74 @@
 <!--HTML page for displaying saved travel scenarios-->
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Travel Planning</title>
+    </head>
+    <body>
+        <header> <!-- Navigation bar ..Needs styling -->
+            <nav class="navbar">
+                <ul class="nav-links">
+                    <li><a href="{{ url_for('planning') }}">Planning</a></li>
+                    <li><a href="{{ url_for('scenarios') }}">Saved Scenarios</a></li>
+                    <li><a href="">Expense Tracking</a></li> <!-- Add jinja for the tracking page once developed -->
+                    <li><a href="">Notes</a></li> <!-- Add jinja for the notes page once developed -->
+                    <li><a href="{{ url_for('logout') }}">Logout</a></li>
+                </ul>
+            </nav>
+        </header>
+        <h1>Welcome to the Scenarios Page</h1>
+        <p>Here, you can view your saved travel scenarios.</p>
+        <div class="scenarios">
+            {% for scenario in scenarios %}
+                <h2>Scenario {{ loop.index }}</h2>
+
+                <h3>Flights</h3>
+                <ul>
+                    {% for flight in scenario.flights %}
+                        <li>
+                            <span>Destination: {{ flight.destination_airport }}</span><br>
+                            <span>Flight: {{ flight.flight_number }}</span><br>
+                            <span>Departure Date: {{ flight.departure_date }}</span><br>
+                            <span>Return to: {{ flight.return_airport }}</span><br>
+                            <span>Return Date: {{ flight.return_date }}</span><br>
+                            <span>Price: ${{ flight.flight_price }}</span>
+                        </li>
+                    {% else %}
+                        <li>No flights selected</li>
+                    {% endfor %}
+                </ul>
+
+                <h3>Hotels</h3>
+                <ul>
+                    {% for hotel in scenario.hotels %}
+                        <li>
+                            <span>Hotel name: {{ hotel.hotel_name }}</span><br>
+                            <span>Check-in date: {{ hotel.check_in_date }}</span><br>
+                            <span>Check-out date: {{ hotel.check_out_date }}</span><br>
+                            <span>Price: ${{ hotel.hotel_price }}</span>
+                        </li>
+                    {% else %}
+                        <li>No hotels selected</li>
+                    {% endfor %}
+                </ul>
+
+                <h3>Activities</h3>
+                <ul>
+                    {% for activity in scenario.activities %}
+                        <li>
+                            <span>Activity name: {{ activity.activity_name }}</span><br>
+                            <span>Date: {{ activity.activity_date }}</span><br>
+                            <span>Price: ${{ activity.activity_price }}</span>
+                        </li>
+                    {% else %}
+                        <li>No activities selected</li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p>No scenarios saved yet.</p>
+            {% endfor %}
+        </div>
+    </body>
+</html>

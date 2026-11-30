@@ -11,7 +11,7 @@
             <nav class="navbar">
                 <ul class="nav-links">
                     <li><a href="{{ url_for('planning') }}">Planning</a></li>
-                    <li><a href="">Saved Scenarios</a></li> <!-- Add jinja for the scenarios page once developed -->
+                    <li><a href="{{ url_for('scenarios') }}">Saved Scenarios</a></li>
                     <li><a href="">Expense Tracking</a></li> <!-- Add jinja for the tracking page once developed -->
                     <li><a href="">Notes</a></li> <!-- Add jinja for the notes page once developed -->
                     <li><a href="{{ url_for('logout') }}">Logout</a></li>
@@ -212,7 +212,8 @@
         </div>
         <form id="selection-form" method="POST" action="{{ url_for('planning') }}">
             <button type="submit">Calculate total</button>
+            <p>Total cost: ${{ total_cost }}</p>
+            <button type="submit" formaction="{{ url_for('save_scenario') }}">Save scenario</button>
         </form>
-        <p>Total cost: ${{ total_cost }}</p>
     </body>
 </html>
