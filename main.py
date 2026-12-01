@@ -2,7 +2,7 @@
 #Used to store sessions and manage user data
 
 #Names: Nicole Song and Kaili Takara
-#Date: November 28, 2026
+#Date: November 30, 2026
 
 from calculations import *  # Imports all functions from calculations.py
 from json_files import *  # Imports all functions from json_files.py
@@ -85,8 +85,14 @@ def planning():
         return calculate_total_cost() #function from calculations.py
 
     return render_template("planning.html", 
-                           **saved_items_for(session["passcode"]),
-                           )
+                           **saved_items_for(session["passcode"]),)
+
+#Prevents user from submitting an exact copy of a saved flight, hotel, or activity
+def is_duplicate_message(records, item, fields, label):
+    for record in records:
+        if all(record.get(field) == item.get(field) for field in fields):
+            return f"This {label} is already saved."
+    return None
 
 #planning.html flights form
 @app.route('/flights', methods=["GET", "POST"])
@@ -110,6 +116,25 @@ def flights():
         user_flights = flights.setdefault(passcode, {})
         flight_records = user_flights.setdefault("flights", [])
 
+        flight_record = {
+            "destination_airport": destination_airport,
+            "flight_number": flight_number,
+            "departure_date": departure_date,
+            "return_airport": return_airport,
+            "return_date": return_date,
+            "flight_price": flight_price,
+        }
+
+        flight_fields = [key for key in flight_record]
+
+        message = is_duplicate_message(flight_records, flight_record, flight_fields, "flight")
+
+        if message:
+            return render_template(
+                "planning.html",
+                flights_error=message,
+                **saved_items_for(passcode),)
+
         #Makes sure either destination_airport or flight_number is entered, otherwise an error message will be displayed
         #Uses 'and' instead of 'or'
         if not destination_airport and not flight_number and not return_airport:
@@ -118,14 +143,7 @@ def flights():
                                    **saved_items_for(passcode),)
         else:
             if any([destination_airport, flight_number, departure_date, return_airport, return_date]):
-                flight_records.append({
-                    "destination_airport": destination_airport,
-                    "flight_number": flight_number,
-                    "departure_date": departure_date,
-                    "return_airport": return_airport,
-                    "return_date": return_date,
-                    "flight_price": flight_price
-                })
+                flight_records.append(flight_record)
             save_flights(flights)
 
     return redirect(url_for("planning"))
@@ -150,6 +168,23 @@ def hotels():
         user_hotels = hotels.setdefault(passcode, {})
         hotel_records = user_hotels.setdefault("hotels", [])
 
+        hotel_record = {
+            "hotel_name": hotel_name,
+            "check_in_date": check_in_date,
+            "check_out_date": check_out_date,
+            "hotel_price": hotel_price
+        }
+
+        hotel_fields = [key for key in hotel_record]
+
+        message = is_duplicate_message(hotel_records, hotel_record, hotel_fields, "hotel")
+
+        if message:
+            return render_template(
+                "planning.html",
+                hotels_error=message,
+                **saved_items_for(passcode),)
+
         #Makes sure either hotel_name or check_in_date is entered, otherwise an error message will be displayed
         #Uses 'and' instead of 'or'
         if not hotel_name and not check_in_date:
@@ -158,12 +193,7 @@ def hotels():
                                    **saved_items_for(passcode),)
         else:
             if any([hotel_name, check_in_date, check_out_date]):
-                hotel_records.append({
-                    "hotel_name": hotel_name,
-                    "check_in_date": check_in_date,
-                    "check_out_date": check_out_date,
-                    "hotel_price": hotel_price
-                })
+                hotel_records.append(hotel_record)
                 save_hotels(hotels)
 
     return redirect(url_for("planning"))
@@ -187,6 +217,22 @@ def activities():
         user_activities = activities.setdefault(passcode, {})
         activity_records = user_activities.setdefault("activities", [])
 
+        activity_record = {
+            "activity_name": activity_name,
+            "activity_date": activity_date,
+            "activity_price": activity_price
+        }
+
+        activity_fields = [key for key in activity_record]
+
+        message = is_duplicate_message(activity_records, activity_record, activity_fields, "activity")
+
+        if message:
+            return render_template(
+                "planning.html",
+                activities_error=message,
+                **saved_items_for(passcode),)
+
         #Makes sure either activity_name or activity_date is entered, otherwise an error message will be displayed
         #Uses 'and' instead of 'or'
         if not activity_name and not activity_date:
@@ -195,11 +241,7 @@ def activities():
                                    **saved_items_for(passcode),)
         else:
             if any([activity_name, activity_date]):
-                activity_records.append({
-                    "activity_name": activity_name,
-                    "activity_date": activity_date,
-                    "activity_price": activity_price
-                })
+                activity_records.append(activity_record)
                 save_activities(activities)
 
     return redirect(url_for("planning"))
@@ -217,18 +259,32 @@ def save_scenario():
     if "passcode" not in session:
         return redirect(url_for("index"))
 
-    items = saved_items_for(session["passcode"])
+    passcode = session["passcode"]
+
+    items = saved_items_for(passcode)
     scenarios = load_scenarios()
-    user_scenarios = scenarios.setdefault(session["passcode"], [])
+    user_scenarios = scenarios.setdefault(passcode, [])
+    total = calculate_total_cost(return_total=True)
 
     user_scenarios.append({
         "flights": selected_items(items["saved_flights"], "show_flights"),
         "hotels": selected_items(items["saved_hotels"], "show_hotels"),
         "activities": selected_items(items["saved_activities"], "show_activities"),
+        "total_cost": f"{total:.2f}",
     })
+    
+    #Used to keep selected checkboxes checked after the user clicks 'Save Scenario'
+    selected_flights = request.form.getlist("show_flights")
+    selected_hotels = request.form.getlist("show_hotels")
+    selected_activities = request.form.getlist("show_activities")
+
 
     save_scenarios(scenarios)
-    return render_template("planning.html")
+    return render_template("planning.html",
+                           **saved_items_for(passcode),
+                           selected_flights=selected_flights,
+                           selected_hotels=selected_hotels,
+                           selected_activities=selected_activities,)
 
 #scenarios.html
 @app.route("/scenarios")

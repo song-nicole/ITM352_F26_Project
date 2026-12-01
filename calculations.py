@@ -48,7 +48,7 @@ def split():
 
 
 #Calculates the total cost of user's selected flights, hotels, and activities in planning.html
-def calculate_total_cost():
+def calculate_total_cost(return_total=False):
     items = saved_items_for(session["passcode"])
 
     selected_flights = request.form.getlist("show_flights")
@@ -68,6 +68,9 @@ def calculate_total_cost():
     for index, activity in enumerate(items["saved_activities"]):
         if str(index) in selected_activities:
             total += float(activity.get("activity_price") or "0")
+
+    if return_total:
+        return total
 
     return render_template(
         "planning.html",
