@@ -96,6 +96,9 @@
                                         <span>Price: ${{ flight.flight_price }}</span><br>
                                     {% endif %}
                                 </label>
+                                <form method="POST" action="{{ url_for('delete_item', item_type='flight', index=loop.index0) }}">
+                                    <button type="submit">Delete flight</button>
+                                </form>
                             </li>
                         {% endfor %}
                     </ul>
@@ -154,6 +157,9 @@
                                         <span>Price: ${{ hotel.hotel_price }}</span><br>
                                     {% endif %}
                                 </label>
+                                <form method="POST" action="{{ url_for('delete_item', item_type='hotel', index=loop.index0) }}">
+                                    <button type="submit">Delete hotel</button>
+                                </form>
                             </li>
                         {% endfor %}
                     </ul>
@@ -204,6 +210,9 @@
                                         <span>Price: ${{ activity.activity_price }}</span><br>
                                     {% endif %}
                                 </label>
+                                <form method="POST" action="{{ url_for('delete_item', item_type='activity', index=loop.index0) }}">
+                                    <button type="submit">Delete activity</button>
+                                </form>
                             </li>
                         {% endfor %}
                     </ul>

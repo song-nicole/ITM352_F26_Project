@@ -67,6 +67,9 @@
                     {% endfor %}
                 </ul>
                 <h3>Total Cost: ${{ scenario.total_cost }}</h3>
+                <form method="POST" action="{{ url_for('delete_scenario', index=loop.index0) }}">
+                    <button type="submit">Delete scenario</button>
+                </form>
             {% else %}
                 <p>No scenarios saved yet.</p>
             {% endfor %}

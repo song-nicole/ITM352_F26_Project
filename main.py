@@ -246,6 +246,37 @@ def activities():
 
     return redirect(url_for("planning"))
 
+#Function to delete a saved flight, hotel, activity, or scenario
+def delete_at_index(records, index):
+    if index >= 0 and index < len(records):
+        del records[index]
+        return True
+    return False
+
+#planning.html delete button
+@app.route("/delete_item/<item_type>/<int:index>", methods=["POST"])
+def delete_item(item_type, index):
+    if "passcode" not in session:
+        return redirect(url_for("index"))
+
+    saved_info = {
+        "flight": (load_flights, save_flights, "flights"),
+        "hotel": (load_hotels, save_hotels, "hotels"),
+        "activity": (load_activities, save_activities, "activities"),
+    }
+
+    if item_type not in saved_info:
+        return redirect(url_for("planning"))
+
+    load_data, save_data, key = saved_info[item_type]
+    data = load_data()
+    records = data.get(session["passcode"], {}).get(key, [])
+
+    if delete_at_index(records, index):
+        save_data(data)
+
+    return redirect(url_for("planning"))
+
 def selected_items(records, field_name):
     selected_indexes = set(request.form.getlist(field_name))
     return [
@@ -294,6 +325,20 @@ def scenarios():
 
     saved_scenarios = load_scenarios().get(session["passcode"], [])
     return render_template("scenarios.html", scenarios=saved_scenarios)
+
+#scenarios.html delete button
+@app.route("/delete_scenario/<int:index>", methods=["POST"])
+def delete_scenario(index):
+    if "passcode" not in session:
+        return redirect(url_for("index"))
+
+    data = load_scenarios()
+    records = data.get(session["passcode"], [])
+
+    if delete_at_index(records, index):
+        save_scenarios(data)
+
+    return redirect(url_for("scenarios"))
 
 
 #Allows user to log out
