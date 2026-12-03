@@ -24,7 +24,7 @@
         <h1>Welcome to Ground-Work!</h1>
         <h2>  Your travel planner designed to follow you from brainstorming at home to going on your trip and back!</h2>
         </br>
-        <p>Please enter your username and access code.</p>
+        <p>Please enter your username and access code.*</p>
         <p>   If you don't have one, create one!</p>
         <form method="POST">
             <label for="name">Name:</label>
@@ -37,5 +37,13 @@
             <p class="error" role="alert">{{ sign_in_error }}</p>
         {% endif %}
     {% endif %}
+
+    <div class="user_messages">
+        <p>* Please note that the access code you create will be both your password and your share code.</p>
+        <p>* If you want to share your travel planner or collaborate with a friend, give them your access code.</p>
+        <p>* Each user can only create one access code, so please create a strong and unique code and keep it safe.</p>
+        <p>* We recommend using a combination of letters, numbers, and special characters to create a strong access code.</p>
+        <p>* We also recommend creating a strong username for utmost security.</p>
+    </div>
 </body>
 </html>
