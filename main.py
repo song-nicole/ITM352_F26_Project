@@ -91,6 +91,43 @@ def is_duplicate_message(records, item, fields, label):
             return f"This {label} is already saved."
     return None
 
+#planning.html flights api search form
+from flights_and_hotels_search import (
+    create_flight_options,
+    search_serpapi_flights,
+)
+
+
+@app.route("/flights/api", methods=["POST"])
+def flights_api():
+    if "passcode" not in session:
+        return redirect(url_for("index"))
+
+    departure_airport = request.form.get("departure_airport_api", "").strip()
+    destination_airport = request.form.get("destination_airport_api", "").strip()
+    departure_date = request.form.get("departure_date_api", "").strip()
+    return_date = request.form.get("return_date_api", "").strip()
+
+    if not all([departure_airport, destination_airport, departure_date]):
+        return render_template(
+            "planning.html",
+            flights_error="Enter departure airport, destination airport, and departure date.",
+            **saved_items_for(session["passcode"]),
+        )
+
+    results = search_serpapi_flights(
+        departure_airport,
+        destination_airport,
+        departure_date,
+        return_date or None,
+    )
+
+    return render_template(
+        "planning.html",
+        **saved_items_for(session["passcode"]),
+        flight_options=create_flight_options(results),
+    )
+
 #planning.html flights form
 @app.route('/flights', methods=["GET", "POST"])
 def flights():
@@ -361,7 +398,7 @@ def main():
 if __name__ == "__main__":
     main()
 
-
+'''
 # creates a notes page where users can add and view notes
 @app.route("/notes", methods=["GET", "POST"])
 def notes():
@@ -400,3 +437,4 @@ def split():
         except ValueError as e:
             error = str(e)
     return render_template("split.html", results=results, error=error, people=people, mode=mode, total=total)
+'''
