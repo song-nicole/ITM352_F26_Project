@@ -2,19 +2,29 @@
 #For tracking expenses, comparing to budget, calculating total costs, and bill splitting
 
 from flask import Flask, render_template, request, redirect, session, url_for
+from math import isfinite
 
 # bill splitting
 def split_bill(total, names, mode, percents=None):
+    if not names:
+        raise ValueError("Enter a name for every person.")
+    if not isfinite(total) or total <= 0:
+        raise ValueError("Enter a valid total greater than zero.")
+
     if mode == "even":
-        amounts = (round(total / len(names), 2) * len(names))
-    else:
-        if any(p < 0 for p in percents):
-            raise ValueError("Percent can not be negative.")
-        if round(sum(percents), 2) != 100:
+        amounts = [round(total / len(names), 2) for _ in names]
+    elif mode == "percent":
+        if percents is None or len(percents) != len(names):
+            raise ValueError("Enter a percent for every person.")
+        if any(not isfinite(p) or p < 0 or p > 100 for p in percents):
+            raise ValueError("Percents must be between 0 and 100.")
+        if abs(sum(percents) - 100) > 0.01:
             raise ValueError("Percents must add up to 100.")
-        amount = [round(total * p / 100, 2) for p in percents]
-    # autofills the left over percent onto the last person to equal 100
-    amounts[-1] = round(amount[-1] + total - sum(amounts), 2)
+        amounts = [round(total * p / 100, 2) for p in percents]
+    else:
+        raise ValueError("Choose an even or percentage split.")
+
+    amounts[-1] = round(amounts[-1] + total - sum(amounts), 2)
     return list(zip(names, amounts))
 
 

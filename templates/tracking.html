@@ -20,13 +20,14 @@
 
         <main>
             <h1>Expense Tracking</h1>
-
+            <p>Save and log your expenses here.</p>
             <form method="POST" action="{{ url_for('tracking') }}">
-               
+                <input type="hidden" name="action" value="expense">
+
                 <label for="category">Category</label>
                 <input id="category" type="text" name="category"
                        value="{{ form_data.get('category', '') }}" required>
-               
+
                 <label for="description">Description</label>
                 <input id="description" type="text" name="description"
                        value="{{ form_data.get('description', '') }}" required>
@@ -51,6 +52,7 @@
                             <th>Description</th>
                             <th>Category</th>
                             <th>Amount</th>
+                            <th>Action</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -59,6 +61,12 @@
                                 <td>{{ expense.description }}</td>
                                 <td>{{ expense.category }}</td>
                                 <td>${{ expense.amount }}</td>
+                                <td>
+                                    <form method="POST"
+                                          action="{{ url_for('delete_expense', index=loop.index0) }}">
+                                        <button type="submit">Remove</button>
+                                    </form>
+                                </td>
                             </tr>
                         {% endfor %}
                     </tbody>
@@ -68,6 +76,105 @@
                 <p>No expenses saved yet.</p>
                 <p><strong>Total expenses: ${{ total }}</strong></p>
             {% endif %}
+
+            <section aria-labelledby="split-heading">
+                <h2 id="split-heading">Split a bill</h2>
+                <p>Split the cost either evenly or based on percentages.</p>
+                <form method="POST" action="{{ url_for('tracking') }}">
+                    <input type="hidden" name="action" value="split">
+
+                    <label for="split-total">Total amount</label>
+                    <input id="split-total" type="number" name="total" min="0.01"
+                           step="0.01" value="{{ split_total }}" required>
+
+                    <label for="split-mode">Split method</label>
+                    <select id="split-mode" name="mode">
+                        <option value="even" {% if split_mode == "even" %}selected{% endif %}>
+                            Even split
+                        </option>
+                        <option value="percent" {% if split_mode == "percent" %}selected{% endif %}>
+                            Percentage split
+                        </option>
+                    </select>
+
+                    <div id="split-people">
+                        {% for person in split_people %}
+                            <div class="split-person">
+                                <label>Name</label>
+                                <input type="text" name="name" value="{{ person.name }}" required>
+                                <label class="percent-label"
+                                       {% if split_mode != "percent" %}hidden{% endif %}>
+                                    Percentage
+                                </label>
+                                <input class="percent-input" type="number" name="percent"
+                                       min="0" max="100" step="0.01"
+                                       value="{{ person.percent }}"
+                                       {% if split_mode != "percent" %}disabled{% else %}required{% endif %}>
+                                <button type="button" class="remove-person">Remove</button>
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                    <p id="percent-total" aria-live="polite"></p>
+                    <button type="button" id="add-person">Add person</button>
+                    <button type="submit">Split bill</button>
+                </form>
+
+                {% if split_error %}
+                    <p role="alert">{{ split_error }}</p>
+                {% endif %}
+
+                {% if split_results %}
+                    <h3>Split results</h3>
+                    <ul>
+                        {% for name, amount in split_results %}
+                            <li>{{ name }}: ${{ "%.2f"|format(amount) }}</li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </section>
         </main>
+
+        <script>
+            const people = document.getElementById("split-people");
+            const mode = document.getElementById("split-mode");
+            const percentTotal = document.getElementById("percent-total");
+
+            function updatePercentFields() {
+                const usePercents = mode.value === "percent";
+                let total = 0;
+
+                people.querySelectorAll(".percent-input").forEach(input => {
+                    input.disabled = !usePercents;
+                    input.required = usePercents;
+                    input.previousElementSibling.hidden = !usePercents;
+                    total += Number(input.value) || 0;
+                });
+
+                percentTotal.textContent = usePercents
+                    ? `Percent total: ${total.toFixed(2)} / 100`
+                    : "";
+            }
+
+            document.getElementById("add-person").addEventListener("click", () => {
+                const person = people.querySelector(".split-person").cloneNode(true);
+                person.querySelectorAll("input").forEach(input => {
+                    input.value = "";
+                });
+                people.appendChild(person);
+                updatePercentFields();
+            });
+
+            people.addEventListener("click", event => {
+                if (event.target.classList.contains("remove-person") && people.children.length > 1) {
+                    event.target.closest(".split-person").remove();
+                    updatePercentFields();
+                }
+            });
+
+            people.addEventListener("input", updatePercentFields);
+            mode.addEventListener("change", updatePercentFields);
+            updatePercentFields();
+        </script>
     </body>
 </html>

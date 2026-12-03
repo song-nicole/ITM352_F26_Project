@@ -9,6 +9,16 @@
             "category": "Activity",
             "description": "Universal",
             "amount": "145.00"
+        },
+        {
+            "category": "Food",
+            "description": "Food Savings",
+            "amount": "500.00"
+        },
+        {
+            "category": "gifts",
+            "description": "gift savings",
+            "amount": "800.00"
         }
     ]
 }

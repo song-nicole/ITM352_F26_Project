@@ -396,34 +396,11 @@ def logout():
 def main():
     app.run(debug=True)
 
-
-# Creates a page where users can split the total cost of their trip evenly or by percentage among collaborators
-@app.route("/split", methods=["GET", "POST"]) 
-def split():
-    results, error = None, None
-    mode, total = "even", ""
-    people = [{"name": "", "percent": ""}, {"name": "", "percent": ""}]
-    if request.method == "POST":
-        mode = request.form.get("mode", "even")
-        total = request.form.get("total", "")
-        names = [n.strip() for n in request.form.getlist("name")]
-        percent_text = request.form.getlist("percent")
-        people = [{"name": n, "percent": p} for n, p in zip(names, percent_text)]
-        try:
-            if not names or "" in names:
-                raise ValueError("Enter a name for every person.")
-            percents = None
-            if mode == "percent":
-                try:
-                    percents = [float(p) for p in percent_text]
-                except ValueError:
-                    raise ValueError ("Enter a percent for every person")
-            results = split_bill(float(total), names, mode, percents)
-        except ValueError as e:
-            error = str(e)
-    return render_template("split.html", results=results, error=error, people=people, mode=mode, total=total)
-
-# Tracks expenses for the signed-in user
+'''
+Tracks expenses for the signed-in user, Copiolt was used to help merge 
+the split bill function with the tracking function and create a form 
+for the user to input their expenses
+'''
 @app.route("/tracking", methods=["GET", "POST"])
 def tracking():
     if "passcode" not in session:
@@ -432,36 +409,90 @@ def tracking():
     all_expenses = load_expenses()
     user_expenses = all_expenses.get(session["passcode"], [])
     error = None
+    split_error = None
+    split_results = None
     form_data = {}
+    split_mode = "even"
+    split_total = ""
+    split_people = [{"name": "", "percent": ""}, {"name": "", "percent": ""}]
 
     if request.method == "POST":
-        form_data = {
-            "category": request.form.get("category", "").strip(),
-            "description": request.form.get("description", "").strip(),
-            "amount": request.form.get("amount", "").strip(),
-        }
+        action = request.form.get(
+            "action",
+            "split" if request.path == url_for("split") else "expense",
+        )
+        if action == "split":
+            split_mode = request.form.get("mode", "even")
+            split_total = request.form.get("total", "").strip()
+            names = [name.strip() for name in request.form.getlist("name")]
+            percent_text = request.form.getlist("percent")
+            split_people = [
+                {
+                    "name": name,
+                    "percent": percent_text[index] if index < len(percent_text) else "",
+                }
+                for index, name in enumerate(names)
+            ]
+            if not split_people:
+                split_people = [{"name": "", "percent": ""}, {"name": "", "percent": ""}]
 
-        if not all(form_data.values()):
-            error = "Please complete every field."
-        else:
             try:
-                amount = Decimal(form_data["amount"])
-                if not amount.is_finite() or amount <= 0 or amount > Decimal("9999999.99"):
-                    error = "Enter an amount greater than zero and no more than 9,999,999.99."
-                elif amount != amount.quantize(Decimal("0.01")):
-                    error = "Enter an amount with no more than two decimal places."
-                else:
-                    formatted_amount = format(amount.quantize(Decimal("0.01")), "f")
-                    user_expenses.append({
-                        "category": form_data["category"],
-                        "description": form_data["description"],                        
-                        "amount": formatted_amount,
-                    })
-                    all_expenses[session["passcode"]] = user_expenses
-                    save_expenses(all_expenses)
-                    return redirect(url_for("tracking"))
-            except InvalidOperation:
-                error = "Enter a valid expense amount."
+                if not names or any(not name for name in names):
+                    raise ValueError("Enter a name for every person.")
+                total_amount = Decimal(split_total)
+                if not total_amount.is_finite() or total_amount <= 0:
+                    raise ValueError("Enter a valid total greater than zero.")
+
+                percents = None
+                if split_mode == "percent":
+                    if len(percent_text) != len(names):
+                        raise ValueError("Enter a percent for every person.")
+                    decimal_percents = [Decimal(percent.strip()) for percent in percent_text]
+                    if any(
+                        not percent.is_finite() or percent < 0 or percent > 100
+                        for percent in decimal_percents
+                    ):
+                        raise ValueError("Percents must be between 0 and 100.")
+                    if abs(sum(decimal_percents) - Decimal("100")) > Decimal("0.01"):
+                        raise ValueError("Percents must add up to 100.")
+                    percents = [float(percent) for percent in decimal_percents]
+
+                split_results = split_bill(
+                    float(total_amount),
+                    names,
+                    split_mode,
+                    percents,
+                )
+            except (InvalidOperation, ValueError) as exception:
+                split_error = str(exception) or "Enter a valid total and percentages."
+        else:
+            form_data = {
+                "category": request.form.get("category", "").strip(),
+                "description": request.form.get("description", "").strip(),
+                "amount": request.form.get("amount", "").strip(),
+            }
+
+            if not all(form_data.values()):
+                error = "Please complete every field."
+            else:
+                try:
+                    amount = Decimal(form_data["amount"])
+                    if not amount.is_finite() or amount <= 0 or amount > Decimal("9999999.99"):
+                        error = "Enter an amount greater than zero and no more than 9,999,999.99."
+                    elif amount != amount.quantize(Decimal("0.01")):
+                        error = "Enter an amount with no more than two decimal places."
+                    else:
+                        formatted_amount = format(amount.quantize(Decimal("0.01")), "f")
+                        user_expenses.append({
+                            "category": form_data["category"],
+                            "description": form_data["description"],
+                            "amount": formatted_amount,
+                        })
+                        all_expenses[session["passcode"]] = user_expenses
+                        save_expenses(all_expenses)
+                        return redirect(url_for("tracking"))
+                except InvalidOperation:
+                    error = "Enter a valid expense amount."
 
     total = sum((Decimal(expense["amount"]) for expense in user_expenses), Decimal("0.00"))
     return render_template(
@@ -470,7 +501,31 @@ def tracking():
         total=total,
         error=error,
         form_data=form_data,
+        split_error=split_error,
+        split_results=split_results,
+        split_mode=split_mode,
+        split_total=split_total,
+        split_people=split_people,
     )
+
+@app.route("/delete_expense/<int:index>", methods=["POST"])
+def delete_expense(index):
+    if "passcode" not in session:
+        return redirect(url_for("index"))
+
+    all_expenses = load_expenses()
+    user_expenses = all_expenses.get(session["passcode"], [])
+
+    if delete_at_index(user_expenses, index):
+        save_expenses(all_expenses)
+
+    return redirect(url_for("tracking"))
+
+@app.route("/split", methods=["GET", "POST"])
+def split():
+    if request.method == "POST":
+        return tracking()
+    return redirect(url_for("tracking"))
 
 # Routing for the notes page and add notes functionality
 @app.route('/notes', methods=["GET", "POST"])
