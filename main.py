@@ -6,6 +6,7 @@
 
 from calculations import *  # Imports all functions from calculations.py
 from json_files import *  # Imports all functions from json_files.py
+from decimal import Decimal, InvalidOperation
 from flask import Flask, render_template, request, redirect, url_for, session
 import os
 
@@ -395,22 +396,6 @@ def logout():
 def main():
     app.run(debug=True)
 
-if __name__ == "__main__":
-    main()
-
-'''
-# creates a notes page where users can add and view notes
-@app.route("/notes", methods=["GET", "POST"])
-def notes():
-    notes = load_json("notes.json")
-    if request.method == "POST":
-        notes.append({
-            "title": request.form["title"],
-            "body": request.form["body"]
-        })
-        save_json("notes.json", notes)
-    return render_template("notes.html", notes=notes)
-
 
 # Creates a page where users can split the total cost of their trip evenly or by percentage among collaborators
 @app.route("/split", methods=["GET", "POST"]) 
@@ -437,4 +422,90 @@ def split():
         except ValueError as e:
             error = str(e)
     return render_template("split.html", results=results, error=error, people=people, mode=mode, total=total)
-'''
+
+# Tracks expenses for the signed-in user
+@app.route("/tracking", methods=["GET", "POST"])
+def tracking():
+    if "passcode" not in session:
+        return redirect(url_for("index"))
+
+    all_expenses = load_expenses()
+    user_expenses = all_expenses.get(session["passcode"], [])
+    error = None
+    form_data = {}
+
+    if request.method == "POST":
+        form_data = {
+            "category": request.form.get("category", "").strip(),
+            "description": request.form.get("description", "").strip(),
+            "amount": request.form.get("amount", "").strip(),
+        }
+
+        if not all(form_data.values()):
+            error = "Please complete every field."
+        else:
+            try:
+                amount = Decimal(form_data["amount"])
+                if not amount.is_finite() or amount <= 0 or amount > Decimal("9999999.99"):
+                    error = "Enter an amount greater than zero and no more than 9,999,999.99."
+                elif amount != amount.quantize(Decimal("0.01")):
+                    error = "Enter an amount with no more than two decimal places."
+                else:
+                    formatted_amount = format(amount.quantize(Decimal("0.01")), "f")
+                    user_expenses.append({
+                        "category": form_data["category"],
+                        "description": form_data["description"],                        
+                        "amount": formatted_amount,
+                    })
+                    all_expenses[session["passcode"]] = user_expenses
+                    save_expenses(all_expenses)
+                    return redirect(url_for("tracking"))
+            except InvalidOperation:
+                error = "Enter a valid expense amount."
+
+    total = sum((Decimal(expense["amount"]) for expense in user_expenses), Decimal("0.00"))
+    return render_template(
+        "tracking.html",
+        expenses=user_expenses,
+        total=total,
+        error=error,
+        form_data=form_data,
+    )
+
+# Routing for the notes page and add notes functionality
+@app.route('/notes', methods=["GET", "POST"])
+def notes():
+    if "passcode" not in session:
+        return redirect(url_for("index"))
+
+    all_notes = load_notes()
+    user_notes = all_notes.get(session["passcode"], [])
+
+    if request.method == "POST":
+        title = request.form.get("title", "").strip()
+        content = request.form.get("content", "").strip()
+        if title and content:
+            user_notes.append({"title": title, "content": content})
+            all_notes[session["passcode"]] = user_notes
+            save_notes(all_notes)
+            return redirect(url_for("notes"))
+
+    return render_template("notes.html", notes=user_notes)
+
+# Delete a save note from the notes page
+@app.route("/delete_note/<int:index>", methods=["POST"])
+def delete_note(index):
+    if "passcode" not in session:
+        return redirect(url_for("index"))
+
+    data = load_notes()
+    records = data.get(session["passcode"], [])
+
+    if delete_at_index(records, index):
+        save_notes(data)
+
+    return redirect(url_for("notes"))
+
+
+if __name__ == "__main__":
+    main()

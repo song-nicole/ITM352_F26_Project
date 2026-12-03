@@ -1,0 +1,14 @@
+{
+    "1234": [
+        {
+            "category": "Flights",
+            "description": "Round trip HNL to LAX",
+            "amount": "650.00"
+        },
+        {
+            "category": "Activity",
+            "description": "Universal",
+            "amount": "145.00"
+        }
+    ]
+}

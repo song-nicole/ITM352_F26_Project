@@ -7,9 +7,22 @@
         <title>Notes</title>
     </head>
     <body>
+         <header> <!-- Navigation bar ..Needs styling -->
+            <nav class="navbar">
+                <ul class="nav-links">
+                    <li><a href="{{ url_for('planning') }}">Planning</a></li>
+                    <li><a href="{{ url_for('scenarios') }}">Saved Scenarios</a></li>
+                    <li><a href="{{ url_for('tracking') }}">Expense Tracking</a></li>
+                    <li><a href="{{ url_for('notes') }}">Notes</a></li>
+                    <li><a href="{{ url_for('logout') }}">Logout</a></li>
+                </ul>
+            </nav>
+        </header>
         <h1>Travel Notes</h1>
-        <form method="POST" action="/save_notes">
-            <textarea name="notes" placeholder="Enter your travel notes here..."></textarea>
+        <form method="POST" action="{{ url_for('notes') }}">
+            <input type="text" name="title" placeholder="Note title" required>
+            <br>
+            <textarea name="content" placeholder="Enter your travel notes here..." required></textarea>
             <br>
             <input type="submit" value="Save Notes">
         </form>
@@ -18,6 +31,9 @@
             <div class="note">
                 <h3>{{ note.title }}</h3>
                 <p>{{ note.content }}</p>
+                <form method="POST" action="{{ url_for('delete_note', index=loop.index0) }}">
+                    <button type="submit">Delete note</button>
+                </form>
             </div>
         {% else %}
             <p>No notes available.</p>

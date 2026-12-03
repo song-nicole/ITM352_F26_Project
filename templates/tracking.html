@@ -1,1 +1,73 @@
-<!--HTML page for tracking expenses and comparing to the budget-->
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Expense Tracking</title>
+    </head>
+    <body>
+        <header>
+            <nav class="navbar">
+                <ul class="nav-links">
+                    <li><a href="{{ url_for('planning') }}">Planning</a></li>
+                    <li><a href="{{ url_for('scenarios') }}">Saved Scenarios</a></li>
+                    <li><a href="{{ url_for('tracking') }}">Expense Tracking</a></li>
+                    <li><a href="{{ url_for('notes') }}">Notes</a></li>
+                    <li><a href="{{ url_for('logout') }}">Logout</a></li>
+                </ul>
+            </nav>
+        </header>
+
+        <main>
+            <h1>Expense Tracking</h1>
+
+            <form method="POST" action="{{ url_for('tracking') }}">
+               
+                <label for="category">Category</label>
+                <input id="category" type="text" name="category"
+                       value="{{ form_data.get('category', '') }}" required>
+               
+                <label for="description">Description</label>
+                <input id="description" type="text" name="description"
+                       value="{{ form_data.get('description', '') }}" required>
+
+                <label for="amount">Amount</label>
+                <input id="amount" type="number" name="amount" min="0.01"
+                       max="9999999.99" step="0.01"
+                       value="{{ form_data.get('amount', '') }}" required>
+
+                <button type="submit">Add expense</button>
+            </form>
+
+            {% if error %}
+                <p role="alert">{{ error }}</p>
+            {% endif %}
+
+            <h2>Saved expenses</h2>
+            {% if expenses %}
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Description</th>
+                            <th>Category</th>
+                            <th>Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for expense in expenses %}
+                            <tr>
+                                <td>{{ expense.description }}</td>
+                                <td>{{ expense.category }}</td>
+                                <td>${{ expense.amount }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                <p><strong>Total expenses: ${{ total }}</strong></p>
+            {% else %}
+                <p>No expenses saved yet.</p>
+                <p><strong>Total expenses: ${{ total }}</strong></p>
+            {% endif %}
+        </main>
+    </body>
+</html>

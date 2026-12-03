@@ -12,8 +12,8 @@
                 <ul class="nav-links">
                     <li><a href="{{ url_for('planning') }}">Planning</a></li>
                     <li><a href="{{ url_for('scenarios') }}">Saved Scenarios</a></li>
-                    <li><a href="">Expense Tracking</a></li> <!-- Add jinja for the tracking page once developed -->
-                    <li><a href="">Notes</a></li> <!-- Add jinja for the notes page once developed -->
+                    <li><a href="{{ url_for('tracking') }}">Expense Tracking</a></li>
+                    <li><a href="{{ url_for('notes') }}">Notes</a></li>
                     <li><a href="{{ url_for('logout') }}">Logout</a></li>
                 </ul>
             </nav>
