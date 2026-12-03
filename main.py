@@ -2,7 +2,7 @@
 #Used to store sessions and manage user data
 
 #Names: Nicole Song and Kaili Takara
-#Date: November 30, 2026
+#Date: December 2, 2026
 
 from calculations import *  # Imports all functions from calculations.py
 from json_files import *  # Imports all functions from json_files.py
@@ -32,6 +32,7 @@ def index():
                 passcode_exists = True
                 usernum = user_name
                 break
+
         if name not in users:
             #User is a new collaborator of an existing travel planner
             if passcode_exists and name not in users[usernum]["collaborators"]:
@@ -45,21 +46,17 @@ def index():
                 users[name] = {"passcode": passcode, "collaborators": []}
                 save_users(users)
 
-        """The following block of code is the same as above.
-        If it's removed, the 'if name not in users' block will not work properly."""
-        #Needs furthur investigation to determine why this is the case and try to fix it
-        passcode_exists = False
-        usernum = None
-        for user_name, user_data in users.items():
-            if user_data.get("passcode") == passcode:
-                passcode_exists = True
-                usernum = user_name
-                break
         if name in users:
             #Existing user is a new collaborator of an existing travel planner
             if passcode_exists and name != users[name] and users[name]["passcode"] != passcode:
                 users[usernum]["collaborators"].append(name)
                 save_users(users)
+            #Wrong passcode for existing user
+            elif users[name].get("passcode") != passcode:
+                return render_template(
+                    "index.html",
+                    sign_in_error="Sign in failed. \n This username already exists and the access code does not match the username.",
+                )
             
     return render_template(
         "index.html",
@@ -246,6 +243,11 @@ def activities():
 
     return redirect(url_for("planning"))
 
+'''
+The following two functions were created by Copilot using the prompt:
+"create a function and buttons that lets the user delete a flight, hotel, activity, or scenario
+ and change the loop index to match"
+'''
 #Function to delete a saved flight, hotel, activity, or scenario
 def delete_at_index(records, index):
     if index >= 0 and index < len(records):
@@ -253,7 +255,7 @@ def delete_at_index(records, index):
         return True
     return False
 
-#planning.html delete button
+#planning.html delete buttons
 @app.route("/delete_item/<item_type>/<int:index>", methods=["POST"])
 def delete_item(item_type, index):
     if "passcode" not in session:
@@ -326,6 +328,11 @@ def scenarios():
     saved_scenarios = load_scenarios().get(session["passcode"], [])
     return render_template("scenarios.html", scenarios=saved_scenarios)
 
+'''
+The function below was also created by Copilot using the prompt:
+"create a function and buttons that lets the user delete a flight, hotel, activity, or scenario
+ and change the loop index to match"
+'''
 #scenarios.html delete button
 @app.route("/delete_scenario/<int:index>", methods=["POST"])
 def delete_scenario(index):
@@ -353,3 +360,43 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+# creates a notes page where users can add and view notes
+@app.route("/notes", methods=["GET", "POST"])
+def notes():
+    notes = load_json("notes.json")
+    if request.method == "POST":
+        notes.append({
+            "title": request.form["title"],
+            "body": request.form["body"]
+        })
+        save_json("notes.json", notes)
+    return render_template("notes.html", notes=notes)
+
+
+# Creates a page where users can split the total cost of their trip evenly or by percentage among collaborators
+@app.route("/split", methods=["GET", "POST"]) 
+def split():
+    results, error = None, None
+    mode, total = "even", ""
+    people = [{"name": "", "percent": ""}, {"name": "", "percent": ""}]
+    if request.method == "POST":
+        mode = request.form.get("mode", "even")
+        total = request.form.get("total", "")
+        names = [n.strip() for n in request.form.getlist("name")]
+        percent_text = request.form.getlist("percent")
+        people = [{"name": n, "percent": p} for n, p in zip(names, percent_text)]
+        try:
+            if not names or "" in names:
+                raise ValueError("Enter a name for every person.")
+            percents = None
+            if mode == "percent":
+                try:
+                    percents = [float(p) for p in percent_text]
+                except ValueError:
+                    raise ValueError ("Enter a percent for every person")
+            results = split_bill(float(total), names, mode, percents)
+        except ValueError as e:
+            error = str(e)
+    return render_template("split.html", results=results, error=error, people=people, mode=mode, total=total)
