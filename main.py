@@ -360,3 +360,43 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+# creates a notes page where users can add and view notes
+@app.route("/notes", methods=["GET", "POST"])
+def notes():
+    notes = load_json("notes.json")
+    if request.method == "POST":
+        notes.append({
+            "title": request.form["title"],
+            "body": request.form["body"]
+        })
+        save_json("notes.json", notes)
+    return render_template("notes.html", notes=notes)
+
+
+# Creates a page where users can split the total cost of their trip evenly or by percentage among collaborators
+@app.route("/split", methods=["GET", "POST"]) 
+def split():
+    results, error = None, None
+    mode, total = "even", ""
+    people = [{"name": "", "percent": ""}, {"name": "", "percent": ""}]
+    if request.method == "POST":
+        mode = request.form.get("mode", "even")
+        total = request.form.get("total", "")
+        names = [n.strip() for n in request.form.getlist("name")]
+        percent_text = request.form.getlist("percent")
+        people = [{"name": n, "percent": p} for n, p in zip(names, percent_text)]
+        try:
+            if not names or "" in names:
+                raise ValueError("Enter a name for every person.")
+            percents = None
+            if mode == "percent":
+                try:
+                    percents = [float(p) for p in percent_text]
+                except ValueError:
+                    raise ValueError ("Enter a percent for every person")
+            results = split_bill(float(total), names, mode, percents)
+        except ValueError as e:
+            error = str(e)
+    return render_template("split.html", results=results, error=error, people=people, mode=mode, total=total)
