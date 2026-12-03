@@ -508,6 +508,7 @@ def tracking():
         split_people=split_people,
     )
 
+# Allow user to delete a saved expense
 @app.route("/delete_expense/<int:index>", methods=["POST"])
 def delete_expense(index):
     if "passcode" not in session:
