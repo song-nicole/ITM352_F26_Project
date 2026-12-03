@@ -1,1 +1,14 @@
-{}
+{
+    "1234": {
+        "flights": [
+            {
+                "destination_airport": "lax",
+                "flight_number": "HA204",
+                "departure_date": "2026-05-21",
+                "return_airport": "hnl",
+                "return_date": "2026-05-30",
+                "flight_price": "841"
+            }
+        ]
+    }
+}
