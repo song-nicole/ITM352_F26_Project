@@ -39,17 +39,73 @@
         <div class="flights section">
             <h2>Flights</h2>
             <p>Search and organize flights for your trip.</p>
-            <!-- Add API to fetch flight information -->
+            <form method="Post" action="{{url_for('flights_api')}}">
+                <label for="departure_airport_api">Departure (airport):</label>
+                <input type="text" id="departure_airport_api" name="departure_airport_api">
+                <label for="departure_date_api">Departure Date:</label>
+                <input type="date" id="departure_date_api" name="departure_date_api">
+                <label for="destination_airport_api">Destination (airport):</label>
+                <input type="text" id="destination_airport_api" name="destination_airport_api">
+                <label for="return_date_api">Return Date:</label>
+                <input type="date" id="return_date_api" name="return_date_api">
+                <button type="submit">Search</button>
+            </form>
+            {% if flight_options is defined %}
+                <div class="flight-options">
+                    <h3>Flight options</h3>
 
+                    {% if flight_options %}
+                        <ol>
+                            {% for option in flight_options %}
+                                <li>
+                                    <strong>Option {{ option.option }} — ${{ option.price }}</strong>
+
+                                    <ul>
+                                        {% for segment in option.flights %}
+                                            <li>
+                                                <span>Flight number: {{ segment.flight_number }}</span><br>
+                                                <span>Departure (airport): {{ segment.departure.airport.name }} ({{ segment.departure.airport.id }})</span><br>
+                                                <span>Departure date: {{ segment.departure.date }}</span><br>
+                                                <span>Departure time: {{ segment.departure.time }}</span><br>
+                                                <p>to</p>
+                                                <span>Arrival (airport): {{ segment.arrival.airport.name }} ({{ segment.arrival.airport.id }})</span><br>                                                ({{ segment.arrival.airport.id }})
+                                                <span>Arrival date: {{ segment.arrival.date }}</span><br>
+                                                <span>Arrival time: {{ segment.arrival.time }}</span>
+                                            </li> <br>
+                                        {% endfor %}
+                                    </ul>
+
+                                    {% if option.layovers %}
+                                        <p>Layovers:</p>
+                                        <ul>
+                                            {% for layover in option.layovers %}
+                                                <li>
+                                                    <span>Layover (airport):{{ layover.airport_name }} ({{ layover.airport_id }})</span><br>
+                                                    <span>Layover duration: {{ layover.duration_minutes }} minutes</span><br>
+                                                    {% if layover.overnight %}<span>Overnight</span>{% endif %}
+                                                </li> <br>
+                                            {% endfor %}
+                                        </ul>
+                                    {% else %}
+                                        <p>No layovers</p>
+                                    {% endif %}
+                                </li>
+                            {% endfor %}
+                        </ol>
+                    {% else %}
+                        <p>No flight options were found.</p>
+                    {% endif %}
+                </div>
+            {% endif %}
             <p>Or enter flight information manually:</p>
             <form method="POST" action="{{url_for('flights')}}">
-                <label for="destination_airport">Destination:</label> <!--Fix wording-->
+                <label for="destination_airport">Destination (airport):</label>
                 <input type="text" id="destination_airport" name="destination_airport">
                 <label for="flight_number">Flight Number:</label>
                 <input type="text" id="flight_number" name="flight_number">
                 <label for="departure_date">Departure Date:</label>
                 <input type="date" id="departure_date" name="departure_date">
-                <label for="return_airport">Return to:</label>
+                <label for="return_airport">Return (airport):</label>
                 <input type="text" id="return_airport" name="return_airport">
                 <label for="return_date">Return Date:</label>
                 <input type="date" id="return_date" name="return_date">
