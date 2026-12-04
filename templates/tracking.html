@@ -26,7 +26,10 @@
                 <p>No budget has been set yet. Set one on the planning page.</p>
             {% endif %}
             <p>Save and log your expenses here.</p>
-            <form method="POST" action="{{ url_for('tracking') }}">
+            <form id="expense-form" method="POST" action="{{ url_for('tracking') }}"
+                  data-budget="{{ budget or '' }}"
+                  data-budget-type="{{ budget_type or '' }}"
+                  data-current-total="{{ total }}">
                 <input type="hidden" name="action" value="expense">
 
                 <label for="category">Category</label>
@@ -141,6 +144,27 @@
         </main>
 
         <script>
+            const expenseForm = document.getElementById("expense-form");
+            expenseForm.addEventListener("submit", event => {
+                const budget = Number(expenseForm.dataset.budget);
+                const currentTotal = Number(expenseForm.dataset.currentTotal);
+                const amount = Number(document.getElementById("amount").value);
+                const exceedsBudget =
+                    Math.round(currentTotal * 100) + Math.round(amount * 100) >
+                    Math.round(budget * 100);
+
+                if (
+                    expenseForm.dataset.budgetType === "flexible" &&
+                    expenseForm.dataset.budget !== "" &&
+                    exceedsBudget &&
+                    !window.confirm(
+                        `This expense will exceed your flexible budget of $${budget.toFixed(2)}. Add it anyway?`
+                    )
+                ) {
+                    event.preventDefault();
+                }
+            });
+
             const people = document.getElementById("split-people");
             const mode = document.getElementById("split-mode");
             const percentTotal = document.getElementById("percent-total");
@@ -181,5 +205,12 @@
             mode.addEventListener("change", updatePercentFields);
             updatePercentFields();
         </script>
+        {% with budget_warnings = get_flashed_messages(category_filter=["budget_warning"]) %}
+            {% if budget_warnings %}
+                <script>
+                    window.alert({{ budget_warnings[0]|tojson }});
+                </script>
+            {% endif %}
+        {% endwith %}
     </body>
 </html>

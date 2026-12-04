@@ -21,9 +21,19 @@
             "amount": "800.00"
         },
         {
-            "category": "???",
-            "description": "money",
-            "amount": "4000.00"
+            "category": "test",
+            "description": "test",
+            "amount": "1000.00"
+        },
+        {
+            "category": "test 2",
+            "description": "test 2",
+            "amount": "950.00"
+        },
+        {
+            "category": "test test",
+            "description": "test test",
+            "amount": "2500.00"
         }
     ]
 }

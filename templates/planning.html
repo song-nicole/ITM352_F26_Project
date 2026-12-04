@@ -30,7 +30,43 @@
         <div class="budget section">
             <h2>Budget</h2>
             <p>Manage your travel budget here.</p>
+            {% if budget %}
+                <p>Current trip budget: ${{ budget }} ({{ budget_type }})</p>
+            {% endif %}
+
+            {% if budget and not show_budget_form %}
+                <button type="button" id="change-budget-button">Change budget</button>
+            {% endif %}
+
+            <form method="POST" action="{{ url_for('planning') }}">
+                <input type="hidden" name="action" value="save_budget">
+                <div id="budget-form-fields" {% if budget and not show_budget_form %}hidden{% endif %}>
+                    <label for="budget">Enter your budget:</label>
+                    <input type="number" id="budget" name="budget" min="0.01" step="0.01"
+                           value="{{ budget_input|default(budget, true) }}"
+                           placeholder="Enter your budget" required>
+                    <label for="budget_type">Budget Type:</label>
+                    <select id="budget_type" name="budget_type" required>
+                        <option value="strict" {% if budget_type == "strict" %}selected{% endif %}>Strict</option>
+                        <option value="flexible" {% if budget_type == "flexible" %}selected{% endif %}>Flexible</option>
+                    </select>
+                    <button type="submit">{% if budget %}Update budget{% else %}Set budget{% endif %}</button>
+                </div>
+            </form>
+
+            {% if budget_error %}
+                <p role="alert">{{ budget_error }}</p>
+            {% endif %}
         </div>
+        {% if budget and not show_budget_form %}
+            <script>
+                document.getElementById("change-budget-button").addEventListener("click", () => {
+                    document.getElementById("budget-form-fields").hidden = false;
+                    document.getElementById("change-budget-button").hidden = true;
+                    document.getElementById("budget").focus();
+                });
+            </script>
+        {% endif %}
 
 
 

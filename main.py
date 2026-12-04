@@ -7,7 +7,7 @@
 from calculations import *  # Imports all functions from calculations.py
 from json_files import *  # Imports all functions from json_files.py
 from decimal import Decimal, InvalidOperation
-from flask import Flask, render_template, request, redirect, url_for, session
+from flask import Flask, flash, render_template, request, redirect, url_for, session
 import os
 
 app = Flask(__name__)
@@ -80,10 +80,42 @@ def planning():
         return redirect(url_for("index"))
 
     if request.method == "POST":
+        if request.form.get("action") == "save_budget":
+            budget_input = request.form.get("budget", "").strip()
+            budget_type = request.form.get("budget_type", "").strip()
+
+            try:
+                budget_value = Decimal(budget_input)
+                if not budget_value.is_finite() or budget_value <= 0:
+                    raise ValueError
+                if budget_value != budget_value.quantize(Decimal("0.01")):
+                    raise ValueError
+                if budget_type not in {"strict", "flexible"}:
+                    raise ValueError
+
+                session["budget"] = format(budget_value, ".2f")
+                session["budget_type"] = budget_type
+            except (InvalidOperation, ValueError):
+                return render_template(
+                    "planning.html",
+                    **saved_items_for(session["passcode"]),
+                    budget=session.get("budget"),
+                    budget_input=budget_input,
+                    budget_type=budget_type,
+                    budget_error="Enter a valid budget greater than zero and choose strict or flexible.",
+                    show_budget_form=True,
+                )
+
+            return redirect(url_for("planning"))
+
         return calculate_total_cost() #function from calculations.py
 
     return render_template("planning.html", 
-                           **saved_items_for(session["passcode"]),)
+                           **saved_items_for(session["passcode"]),
+                           budget=session.get("budget"),
+                           budget_input=session.get("budget", ""),
+                           budget_type=session.get("budget_type"),
+                           show_budget_form=False)
 
 #Prevents user from submitting an exact copy of a saved flight, hotel, or activity
 def is_duplicate_message(records, item, fields, label):
@@ -525,14 +557,32 @@ def tracking():
                         error = "Enter an amount with no more than two decimal places."
                     else:
                         formatted_amount = format(amount.quantize(Decimal("0.01")), "f")
-                        user_expenses.append({
-                            "category": form_data["category"],
-                            "description": form_data["description"],
-                            "amount": formatted_amount,
-                        })
-                        all_expenses[session["passcode"]] = user_expenses
-                        save_expenses(all_expenses)
-                        return redirect(url_for("tracking"))
+                        previous_total = sum(
+                            (Decimal(expense["amount"]) for expense in user_expenses),
+                            Decimal("0.00"),
+                        )
+                        budget = session.get("budget")
+                        budget_value = Decimal(budget) if budget is not None else None
+                        budget_type = session.get("budget_type")
+
+                        if (
+                            budget_type == "strict"
+                            and budget_value is not None
+                            and previous_total + amount > budget_value
+                        ):
+                            flash(
+                                "Failed to add expense: Strict budget exceeded.",
+                                "budget_warning",
+                            )
+                        else:
+                            user_expenses.append({
+                                "category": form_data["category"],
+                                "description": form_data["description"],
+                                "amount": formatted_amount,
+                            })
+                            all_expenses[session["passcode"]] = user_expenses
+                            save_expenses(all_expenses)
+                            return redirect(url_for("tracking"))
                 except InvalidOperation:
                     error = "Enter a valid expense amount."
 
@@ -541,6 +591,8 @@ def tracking():
         "tracking.html",
         expenses=user_expenses,
         total=total,
+        budget=session.get("budget"),
+        budget_type=session.get("budget_type"),
         error=error,
         form_data=form_data,
         split_error=split_error,
