@@ -123,11 +123,62 @@ def flights_api():
         return_date or None,
     )
 
+    flight_options = create_flight_options(results)
+    session["api_flight_options"] = flight_options
+
     return render_template(
         "planning.html",
         **saved_items_for(session["passcode"]),
-        flight_options=create_flight_options(results),
+        flight_options=flight_options,
+        selected_api_flights=[],
     )
+
+'''
+The function below was created by Copilot using the prompt:
+"add code that saves the information for the api flights the user selects with the checkbox"
+'''
+#planning.html save selected api flights form
+@app.route("/save_api_flights", methods=["POST"])
+def save_api_flights():
+    if "passcode" not in session:
+        return redirect(url_for("index"))
+
+    passcode = session["passcode"]
+    options = session.get("api_flight_options", [])
+    selected_values = request.form.getlist("selected_api_flights")
+
+    if not selected_values:
+        return redirect(url_for("planning"))
+
+    if not all(
+        value.isdecimal() and int(value) < len(options)
+        for value in selected_values
+    ):
+        return render_template(
+            "planning.html",
+            **saved_items_for(passcode),
+            flight_options=options,
+            selected_api_flights=selected_values,
+            flights_error="Invalid flight selection.",
+        )
+
+    data = load_flights()
+    records = data.setdefault(passcode, {}).setdefault("flights", [])
+
+    for index in dict.fromkeys(int(value) for value in selected_values):
+        option = options[index]
+        record = {
+            "source": "api",
+            "flight_price": str(option.get("price") or ""),
+            "api_details": option,
+        }
+
+        if not any(saved.get("api_details") == option for saved in records):
+            records.append(record)
+
+    save_flights(data)
+    session.pop("api_flight_options", None)
+    return redirect(url_for("planning"))
 
 #planning.html flights form
 @app.route('/flights', methods=["GET", "POST"])
@@ -386,15 +437,6 @@ def delete_scenario(index):
     return redirect(url_for("scenarios"))
 
 
-#Allows user to log out
-@app.route("/logout")
-def logout():
-    session.pop("name", None)
-    session.pop("passcode", None)
-    return redirect(url_for("index"))
-
-def main():
-    app.run(debug=True)
 
 '''
 Tracks expenses for the signed-in user, Copiolt was used to help merge 
@@ -562,6 +604,16 @@ def delete_note(index):
 
     return redirect(url_for("notes"))
 
+
+#Allows user to log out
+@app.route("/logout")
+def logout():
+    session.pop("name", None)
+    session.pop("passcode", None)
+    return redirect(url_for("index"))
+
+def main():
+    app.run(debug=True)
 
 if __name__ == "__main__":
     main()

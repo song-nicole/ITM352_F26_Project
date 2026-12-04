@@ -30,7 +30,6 @@
         <div class="budget section">
             <h2>Budget</h2>
             <p>Manage your travel budget here.</p>
-        </form>
         </div>
 
 
@@ -58,40 +57,41 @@
                         <ol>
                             {% for option in flight_options %}
                                 <li>
+                                    <input type="checkbox" form="selection-form" name="selected_api_flights" value="{{ loop.index0 }}" {% if loop.index0|string in selected_api_flights %}checked{% endif %}>
                                     <strong>Option {{ option.option }} — ${{ option.price }}</strong>
-
-                                    <ul>
-                                        {% for segment in option.flights %}
-                                            <li>
-                                                <span>Flight number: {{ segment.flight_number }}</span><br>
-                                                <span>Departure (airport): {{ segment.departure.airport.name }} ({{ segment.departure.airport.id }})</span><br>
-                                                <span>Departure date: {{ segment.departure.date }}</span><br>
-                                                <span>Departure time: {{ segment.departure.time }}</span><br>
-                                                <p>to</p>
-                                                <span>Arrival (airport): {{ segment.arrival.airport.name }} ({{ segment.arrival.airport.id }})</span><br>                                                ({{ segment.arrival.airport.id }})
-                                                <span>Arrival date: {{ segment.arrival.date }}</span><br>
-                                                <span>Arrival time: {{ segment.arrival.time }}</span>
-                                            </li> <br>
-                                        {% endfor %}
-                                    </ul>
-
-                                    {% if option.layovers %}
-                                        <p>Layovers:</p>
                                         <ul>
-                                            {% for layover in option.layovers %}
+                                            {% for segment in option.flights %}
                                                 <li>
-                                                    <span>Layover (airport):{{ layover.airport_name }} ({{ layover.airport_id }})</span><br>
-                                                    <span>Layover duration: {{ layover.duration_minutes }} minutes</span><br>
-                                                    {% if layover.overnight %}<span>Overnight</span>{% endif %}
+                                                    <span>Flight number: {{ segment.flight_number }}</span><br>
+                                                    <span>Departure (airport): {{ segment.departure.airport.name }} ({{ segment.departure.airport.id }})</span><br>
+                                                    <span>Departure date: {{ segment.departure.date }}</span><br>
+                                                    <span>Departure time: {{ segment.departure.time }}</span><br>
+                                                    <p>to</p>
+                                                    <span>Arrival (airport): {{ segment.arrival.airport.name }} ({{ segment.arrival.airport.id }})</span><br>                                                ({{ segment.arrival.airport.id }})
+                                                    <span>Arrival date: {{ segment.arrival.date }}</span><br>
+                                                    <span>Arrival time: {{ segment.arrival.time }}</span>
                                                 </li> <br>
                                             {% endfor %}
                                         </ul>
-                                    {% else %}
-                                        <p>No layovers</p>
-                                    {% endif %}
-                                </li>
+
+                                        {% if option.layovers %}
+                                            <p>Layovers:</p>
+                                            <ul>
+                                                {% for layover in option.layovers %}
+                                                    <li>
+                                                        <span>Layover (airport):{{ layover.airport_name }} ({{ layover.airport_id }})</span><br>
+                                                        <span>Layover duration: {{ layover.duration_minutes }} minutes</span><br>
+                                                        {% if layover.overnight %}<span>Overnight</span>{% endif %}
+                                                    </li> <br>
+                                                {% endfor %}
+                                            </ul>
+                                        {% else %}
+                                            <p>No layovers</p>
+                                        {% endif %}
+                                    </li>
                             {% endfor %}
                         </ol>
+                        <button type="submit" form="selection-form" formaction="{{ url_for('save_api_flights') }}">Save selected API flights</button>
                     {% else %}
                         <p>No flight options were found.</p>
                     {% endif %}
@@ -125,27 +125,46 @@
                             <li class="flight-card">
                                 <input type="checkbox" form="selection-form" id="flight-{{ loop.index }}" name="show_flights" value="{{ loop.index0 }}" {% if loop.index0|string in selected_flights %}checked{% endif %}>
                                 <label for="flight-{{ loop.index }}">
+                                    {% if flight.api_details %}
+                                        <strong>Flight {{ loop.index }}</strong><br>
+                                        {% for segment in flight.api_details.flights %}
+                                            <span>Flight number: {{ segment.flight_number }}</span><br>
+                                            <span>Departure: {{ segment.departure.airport.name }}
+                                                ({{ segment.departure.airport.id }})</span><br>
+                                            <span>Departure date: {{ segment.departure.date }}</span><br>
+                                            <span>Departure time: {{ segment.departure.time }}</span><br>
+                                            <span>Arrival: {{ segment.arrival.airport.name }}
+                                                ({{ segment.arrival.airport.id }})</span><br>
+                                            <span>Arrival date: {{ segment.arrival.date }}</span><br>
+                                            <span>Arrival time: {{ segment.arrival.time }}</span><br><br>
+                                        {% endfor %}
 
-                                    <strong>Flight {{ loop.index }}</strong><br>
+                                        {% for layover in flight.api_details.layovers %}
+                                            <span>Layover: {{ layover.airport_name }}
+                                                ({{ layover.airport_id }}), {{ layover.duration_minutes }} minutes</span><br><br>
+                                        {% endfor %}
+                                    {% else %}
+                                        <strong>Flight {{ loop.index }}</strong><br>
 
-                                    {% if flight.destination_airport %}
-                                        <span>Destination: {{ flight.destination_airport }}</span><br>
-                                    {% endif %}
+                                        {% if flight.destination_airport %}
+                                            <span>Destination: {{ flight.destination_airport }}</span><br>
+                                        {% endif %}
 
-                                    {% if flight.flight_number %}
-                                        <span>Flight: {{ flight.flight_number }}</span><br>
-                                    {% endif %}
+                                        {% if flight.flight_number %}
+                                            <span>Flight: {{ flight.flight_number }}</span><br>
+                                        {% endif %}
 
-                                    {% if flight.departure_date %}
-                                        <span>Departure date: {{ flight.departure_date }}</span><br>
-                                    {% endif %}
+                                        {% if flight.departure_date %}
+                                            <span>Departure date: {{ flight.departure_date }}</span><br>
+                                        {% endif %}
 
-                                    {% if flight.return_airport %}
-                                        <span>Return to: {{ flight.return_airport|title }}</span><br>
-                                    {% endif %}
+                                        {% if flight.return_airport %}
+                                            <span>Return to: {{ flight.return_airport|title }}</span><br>
+                                        {% endif %}
 
-                                    {% if flight.return_date %}
-                                        <span>Return date: {{ flight.return_date }}</span><br>
+                                        {% if flight.return_date %}
+                                            <span>Return date: {{ flight.return_date }}</span><br>
+                                        {% endif %}
                                     {% endif %}
 
                                     {% if flight.flight_price %}
