@@ -374,8 +374,10 @@
         </script>
         {% with budget_warnings = get_flashed_messages(category_filter=["budget_warning"]) %}
             {% if budget_warnings %}
+                <div id="budget-warning" hidden>{{ budget_warnings[0] }}</div>
                 <script>
-                    window.alert({{ budget_warnings[0]|tojson }});
+                    const budgetWarning = document.getElementById("budget-warning");
+                    window.alert(budgetWarning.textContent);
                 </script>
             {% endif %}
         {% endwith %}
