@@ -333,6 +333,7 @@
         <form id="selection-form" method="POST" action="{{ url_for('planning') }}">
             <button type="submit">Calculate total</button>
             <p>Total cost: ${{ total_cost }}</p>
+            <p> When saving a scenario, please ensure that you click the checkboxes you would like to save.</p>
             <button type="submit" formaction="{{ url_for('save_scenario') }}">Save scenario</button>
         </form>
     </body>
