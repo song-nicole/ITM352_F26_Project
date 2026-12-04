@@ -162,58 +162,109 @@
 
             <section aria-labelledby="payments-heading">
                 <h2 id="payments-heading">Payment Log</h2>
-                <p>Record each person's payment with a note for what expense it is for.</p>
+                <p>Each person has a payment column. Removing someone from new purchases keeps their previous payments in history.</p>
+
+                <h3>People</h3>
                 <form method="POST" action="{{ url_for('tracking') }}">
-                    <input type="hidden" name="action" value="payment">
-
-                    <div id="payment-people">
-                        {% for person in payment_rows %}
-                            <div class="payment-person">
-                                <label>Person
-                                    <input type="text" name="payment_name"
-                                           value="{{ person.name }}" required>
-                                </label>
-                                <label>What they paid for
-                                    <input type="text" name="payment_description"
-                                           value="{{ person.description }}" required>
-                                </label>
-                                <label>Amount paid
-                                    <input type="number" name="payment_amount" min="0.01"
-                                           max="9999999.99" step="0.01"
-                                           value="{{ person.amount }}" required>
-                                </label>
-                                <button type="button" class="remove-payment-person">
-                                    Remove person
-                                </button>
-                            </div>
-                        {% endfor %}
-                    </div>
-
-                    <button type="button" id="add-payment-person">Add person</button>
-                    <button type="submit">Save payments</button>
+                    <input type="hidden" name="action" value="add_payment_person">
+                    <label for="payment-person-name">Add a person</label>
+                    <input id="payment-person-name" type="text" name="payment_person_name" required>
+                    <button type="submit">Add person</button>
                 </form>
+
+                {% if payment_people %}
+                    <ul>
+                        {% for person in payment_people %}
+                            <li>
+                                {{ person.name }}
+                                {% if person.active %}
+                                    <form method="POST" action="{{ url_for('tracking') }}">
+                                        <input type="hidden" name="action" value="remove_payment_person">
+                                        <input type="hidden" name="payment_person_name"
+                                               value="{{ person.name }}">
+                                        <button type="submit">Remove from new purchases</button>
+                                    </form>
+                                {% else %}
+                                    <span>(removed from new purchases)</span>
+                                    <form method="POST" action="{{ url_for('tracking') }}">
+                                        <input type="hidden" name="action" value="add_payment_person">
+                                        <input type="hidden" name="payment_person_name"
+                                               value="{{ person.name }}">
+                                        <button type="submit">Restore person</button>
+                                    </form>
+                                {% endif %}
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p>Add people to create payment columns.</p>
+                {% endif %}
 
                 {% if payment_error %}
                     <p role="alert">{{ payment_error }}</p>
                 {% endif %}
 
-                <h3>Payment history</h3>
-                {% if payments %}
+                {% if active_payment_people %}
+                    <h3>Record a purchase</h3>
+                    <form method="POST" action="{{ url_for('tracking') }}">
+                        <input type="hidden" name="action" value="add_payment_purchase">
+                        <div>
+                            <label for="payment-description">What was the purchase for?</label>
+                            <input id="payment-description" type="text" name="payment_description"
+                                   value="{{ payment_purchase.description }}" required>
+                        </div>
+                        <table>
+                            <thead>
+                                <tr>
+                                    {% for person in active_payment_people %}
+                                        <th scope="col">{{ person.name }}</th>
+                                    {% endfor %}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    {% for person in active_payment_people %}
+                                        <td>
+                                            <input type="number" name="payment_amount_{{ loop.index0 }}"
+                                                   min="0" max="9999999.99" step="0.01"
+                                                   value="{{ payment_purchase.amounts.get(person.name, '') }}"
+                                                   aria-label="Amount paid by {{ person.name }}">
+                                        </td>
+                                    {% endfor %}
+                                </tr>
+                            </tbody>
+                        </table>
+                        <p>Leave the amount blank for anyone who did not pay toward this purchase.</p>
+                        <button type="submit">Save purchase</button>
+                    </form>
+                {% endif %}
+
+                <h3>Payment history and totals</h3>
+                {% if payment_people %}
                     <table>
                         <thead>
                             <tr>
-                                <th>Person</th>
-                                <th>What they paid for</th>
-                                <th>Amount paid</th>
+                                <th scope="col">Purchase</th>
+                                {% for person in payment_people %}
+                                    <th scope="col">
+                                        {{ person.name }}
+                                        {% if not person.active %}(removed){% endif %}
+                                    </th>
+                                {% endfor %}
+                                <th scope="col">Purchase total</th>
                                 <th>Action</th>
                             </tr>
                         </thead>
                         <tbody>
-                            {% for payment in payments %}
+                            {% for purchase in payment_purchases %}
                                 <tr>
-                                    <td>{{ payment.name }}</td>
-                                    <td>{{ payment.description }}</td>
-                                    <td>${{ payment.amount }}</td>
+                                    <th scope="row">{{ purchase.description }}</th>
+                                    {% for person in payment_people %}
+                                        <td>
+                                            ${{ purchase.amounts.get(person.name, "0.00") }}
+                                        </td>
+                                    {% endfor %}
+                                    <td>${{ "%.2f"|format(purchase.total) }}</td>
                                     <td>
                                         <form method="POST"
                                               action="{{ url_for('delete_payment', index=loop.index0) }}">
@@ -221,13 +272,28 @@
                                         </form>
                                     </td>
                                 </tr>
+                            {% else %}
+                                <tr>
+                                    <td colspan="{{ payment_people|length + 3 }}">
+                                        No purchases recorded yet.
+                                    </td>
+                                </tr>
                             {% endfor %}
                         </tbody>
+                        <tfoot>
+                            <tr>
+                                <th scope="row">Total paid</th>
+                                {% for person in payment_people %}
+                                    <td>${{ "%.2f"|format(person.total) }}</td>
+                                {% endfor %}
+                                <td>${{ "%.2f"|format(payment_total) }}</td>
+                                <td></td>
+                            </tr>
+                        </tfoot>
                     </table>
                 {% else %}
-                    <p>No payments recorded yet.</p>
+                    <p>Add people to start a payment history.</p>
                 {% endif %}
-                <p><strong>Total payments: ${{ payment_total }}</strong></p>
             </section>
         </main>
 
@@ -293,23 +359,6 @@
             mode.addEventListener("change", updatePercentFields);
             updatePercentFields();
 
-            const paymentPeople = document.getElementById("payment-people");
-            document.getElementById("add-payment-person").addEventListener("click", () => {
-                const person = paymentPeople.querySelector(".payment-person").cloneNode(true);
-                person.querySelectorAll("input").forEach(input => {
-                    input.value = "";
-                });
-                paymentPeople.appendChild(person);
-            });
-
-            paymentPeople.addEventListener("click", event => {
-                if (
-                    event.target.classList.contains("remove-payment-person") &&
-                    paymentPeople.children.length > 1
-                ) {
-                    event.target.closest(".payment-person").remove();
-                }
-            });
         </script>
         {% with budget_warnings = get_flashed_messages(category_filter=["budget_warning"]) %}
             {% if budget_warnings %}

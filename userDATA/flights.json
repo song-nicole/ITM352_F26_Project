@@ -163,5 +163,17 @@
                 }
             }
         ]
+    },
+    "2990": {
+        "flights": [
+            {
+                "destination_airport": "hnd",
+                "flight_number": "AA555",
+                "departure_date": "2027-04-15",
+                "return_airport": "hnl",
+                "return_date": "2027-04-22",
+                "flight_price": "2500"
+            }
+        ]
     }
 }

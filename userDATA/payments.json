@@ -1,14 +1,77 @@
 {
-    "1234": [
-        {
-            "name": "k",
-            "description": "half of hotel",
-            "amount": "300.00"
-        },
-        {
-            "name": "j",
-            "description": "half of hotel",
-            "amount": "300.00"
-        }
-    ]
+    "1234": {
+        "people": [
+            {
+                "name": "k",
+                "active": true
+            },
+            {
+                "name": "j",
+                "active": true
+            }
+        ],
+        "purchases": [
+            {
+                "description": "half of hotel",
+                "amounts": {
+                    "k": "300.00"
+                }
+            },
+            {
+                "description": "half of hotel",
+                "amounts": {
+                    "j": "300.00"
+                }
+            },
+            {
+                "description": "flight",
+                "amounts": {
+                    "k": "250.00",
+                    "j": "0.00"
+                }
+            }
+        ]
+    },
+    "2990": {
+        "people": [
+            {
+                "name": "Roy",
+                "active": true
+            },
+            {
+                "name": "Wendy",
+                "active": true
+            }
+        ],
+        "purchases": [
+            {
+                "description": "food",
+                "amounts": {
+                    "Roy": "25.00",
+                    "Wendy": "25.00"
+                }
+            }
+        ]
+    },
+    "5678": {
+        "people": [
+            {
+                "name": "boo",
+                "active": true
+            },
+            {
+                "name": "Roy",
+                "active": true
+            }
+        ],
+        "purchases": [
+            {
+                "description": "food",
+                "amounts": {
+                    "boo": "0.48",
+                    "Roy": "0.18"
+                }
+            }
+        ]
+    }
 }

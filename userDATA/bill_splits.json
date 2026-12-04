@@ -16,5 +16,44 @@
                 }
             ]
         }
+    ],
+    "2990": [
+        {
+            "total": "50",
+            "mode": "even",
+            "people": [
+                {
+                    "name": "Wendy",
+                    "amount": "25.00"
+                },
+                {
+                    "name": "Roy",
+                    "amount": "25.00"
+                }
+            ]
+        }
+    ],
+    "5678": [
+        {
+            "total": "420.91",
+            "mode": "percent",
+            "people": [
+                {
+                    "name": "Boo",
+                    "amount": "168.36",
+                    "percent": "40"
+                },
+                {
+                    "name": "Wendy",
+                    "amount": "168.36",
+                    "percent": "40"
+                },
+                {
+                    "name": "kai",
+                    "amount": "84.19",
+                    "percent": "20"
+                }
+            ]
+        }
     ]
 }

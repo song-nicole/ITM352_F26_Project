@@ -8,7 +8,7 @@ import serpapi
 
 def search_serpapi_flights(departure_airport, destination_airport,
                            departure_date, return_date=None):
-    api_key = os.environ.get("serp_api_key")
+    api_key = os.environ.get("dbe8010e5243ffb75a73845032a0aae8df257a15167da8706241910f2e6eb274")
     if not api_key:
         raise RuntimeError("Set the serp_api_key environment variable.")
 

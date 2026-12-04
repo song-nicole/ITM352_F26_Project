@@ -40,5 +40,44 @@
             "description": "room",
             "amount": "600.00"
         }
+    ],
+    "2990": [
+        {
+            "category": "food",
+            "description": "ramen",
+            "amount": "5.00"
+        },
+        {
+            "category": "entertainment",
+            "description": "movie",
+            "amount": "30.00"
+        }
+    ],
+    "5678": [
+        {
+            "category": "food",
+            "description": "lunch day 1",
+            "amount": "30.58"
+        },
+        {
+            "category": "activity",
+            "description": "event entrance fee",
+            "amount": "90.33"
+        },
+        {
+            "category": "omiyage",
+            "description": "Kaili",
+            "amount": "300.00"
+        },
+        {
+            "category": "jjj",
+            "description": "jkjjj",
+            "amount": "700.00"
+        },
+        {
+            "category": "test",
+            "description": "test",
+            "amount": "200.00"
+        }
     ]
 }

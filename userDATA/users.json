@@ -6,5 +6,13 @@
     "Drew": {
         "passcode": "bb",
         "collaborators": []
+    },
+    "Wendy": {
+        "passcode": "2990",
+        "collaborators": []
+    },
+    "Boo": {
+        "passcode": "5678",
+        "collaborators": []
     }
 }

@@ -20,5 +20,37 @@
                 "hotel_price": "350"
             }
         ]
+    },
+    "2990": {
+        "hotels": [
+            {
+                "hotel_name": "hilton",
+                "check_in_date": "2027-04-15",
+                "check_out_date": "2027-04-18",
+                "hotel_price": "500"
+            },
+            {
+                "hotel_name": "prince",
+                "check_in_date": "2026-12-18",
+                "check_out_date": "2027-04-22",
+                "hotel_price": "400"
+            }
+        ]
+    },
+    "5678": {
+        "hotels": [
+            {
+                "hotel_name": "hilton",
+                "check_in_date": "2027-01-14",
+                "check_out_date": "2027-01-30",
+                "hotel_price": "500"
+            },
+            {
+                "hotel_name": "hilton",
+                "check_in_date": "2027-01-31",
+                "check_out_date": "2027-02-13",
+                "hotel_price": "50"
+            }
+        ]
     }
 }
