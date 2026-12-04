@@ -12,7 +12,7 @@ def search_serpapi_flights(departure_airport, destination_airport,
     if not api_key:
         raise RuntimeError("Set the serp_api_key environment variable.")
     
-    api_key = "serp_api_key" 
+ 
 
     client = serpapi.Client(api_key=api_key)
     search_params = {

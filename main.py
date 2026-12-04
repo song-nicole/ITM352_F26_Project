@@ -89,6 +89,9 @@ def planning():
         session.pop("budget_type", None)
 
     if request.method == "POST":
+        if "destination" in request.form:
+            session["destination"] = request.form.get("destination", "").strip()
+
         if request.form.get("action") == "save_budget":
             budget_input = request.form.get("budget", "").strip()
             budget_type = request.form.get("budget_type", "").strip()
