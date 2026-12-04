@@ -212,15 +212,19 @@ def save_api_flights():
     records = data.setdefault(passcode, {}).setdefault("flights", [])
 
     for index in dict.fromkeys(int(value) for value in selected_values):
-        option = options[index]
-        record = {
-            "source": "api",
-            "flight_price": str(option.get("price") or ""),
-            "api_details": option,
-        }
-
-        if not any(saved.get("api_details") == option for saved in records):
-            records.append(record)
+            option = options[index]
+            api_details = {
+                "flights": option["flights"],
+                "price": option["price"],
+                "layovers": option["layovers"],
+            }
+            record = {
+                "flight_price": str(option.get("price") or ""),
+                "api_details": api_details,
+            }
+    
+            if not any(saved.get("api_details") == api_details for saved in records):
+                records.append(record)
 
     save_flights(data)
     session.pop("api_flight_options", None)
