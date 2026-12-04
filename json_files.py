@@ -9,6 +9,9 @@ activities_json = Path(__file__).parent / "userDATA" / "activities.json"
 scenarios_json = Path(__file__).parent / "userDATA" / "scenarios.json"
 notes_json = Path(__file__).parent / "userDATA" / "notes.json"
 expenses_json = Path(__file__).parent / "userDATA" / "expenses.json"
+budgets_json = Path(__file__).parent / "userDATA" / "budgets.json"
+payments_json = Path(__file__).parent / "userDATA" / "payments.json"
+bill_splits_json = Path(__file__).parent / "userDATA" / "bill_splits.json"
 
 #Access data from the JSON files
 def load_users():
@@ -37,6 +40,18 @@ def load_notes():
 
 def load_expenses():
     with open(expenses_json, "r") as file:
+        return json.load(file)
+
+def load_budgets():
+    with open(budgets_json, "r") as file:
+        return json.load(file)
+
+def load_payments():
+    with open(payments_json, "r") as file:
+        return json.load(file)
+
+def load_bill_splits():
+    with open(bill_splits_json, "r") as file:
         return json.load(file)
 
 
@@ -68,3 +83,15 @@ def save_notes(notes):
 def save_expenses(expenses):
     with open(expenses_json, "w") as file:
         json.dump(expenses, file, indent=4)
+
+def save_budgets(budgets):
+    with open(budgets_json, "w") as file:
+        json.dump(budgets, file, indent=4)
+
+def save_payments(payments):
+    with open(payments_json, "w") as file:
+        json.dump(payments, file, indent=4)
+
+def save_bill_splits(bill_splits):
+    with open(bill_splits_json, "w") as file:
+        json.dump(bill_splits, file, indent=4)

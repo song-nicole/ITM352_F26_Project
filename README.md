@@ -8,8 +8,9 @@ Main features:
 
 - Budget Control: looks at your current plan versus the budget set for the trip and warns the user if they are going over budget
 - Budget flexibility: asks the user if they have a strict or flexible budget and adjust accordingly
-- Expense log: records how much money was spent and how much is left
-- Bill splitting: splits the bill evenly among everyone in the group and tracks who paid and who didn’t
+- Expense log: records trip expenses and tracks the total against the budget
+- Payment log: records who paid, what they paid for, and how much, with the option to add or remove people
+- Bill splitting: splits bills evenly or by percentage, saves split results for the trip, and tracks who paid what
 - Comparison: ability to compare prices for different things like hotels or flights
 - Notes: notebook tab to add notes for tasks to complete later or something that might be nice to note down. (Also a place to store links and other miscellaneous things)
 - Log-in: have users log in so that planners can be saved and reaccessed

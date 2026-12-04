@@ -1,0 +1,20 @@
+{
+    "1234": [
+        {
+            "total": "6545",
+            "mode": "percent",
+            "people": [
+                {
+                    "name": "k",
+                    "amount": "4908.75",
+                    "percent": "75"
+                },
+                {
+                    "name": "j",
+                    "amount": "1636.25",
+                    "percent": "25"
+                }
+            ]
+        }
+    ]
+}

@@ -79,6 +79,15 @@ def planning():
     if "passcode" not in session:
         return redirect(url_for("index"))
 
+    all_budgets = load_budgets()
+    user_budget = all_budgets.get(session["passcode"], {})
+    if user_budget:
+        session["budget"] = user_budget["amount"]
+        session["budget_type"] = user_budget["type"]
+    else:
+        session.pop("budget", None)
+        session.pop("budget_type", None)
+
     if request.method == "POST":
         if request.form.get("action") == "save_budget":
             budget_input = request.form.get("budget", "").strip()
@@ -95,6 +104,11 @@ def planning():
 
                 session["budget"] = format(budget_value, ".2f")
                 session["budget_type"] = budget_type
+                all_budgets[session["passcode"]] = {
+                    "amount": session["budget"],
+                    "type": budget_type,
+                }
+                save_budgets(all_budgets)
             except (InvalidOperation, ValueError):
                 return render_template(
                     "planning.html",
@@ -480,15 +494,26 @@ def tracking():
     if "passcode" not in session:
         return redirect(url_for("index"))
 
+    budget_data = load_budgets().get(session["passcode"], {})
+    budget = budget_data.get("amount")
+    budget_type = budget_data.get("type")
     all_expenses = load_expenses()
     user_expenses = all_expenses.get(session["passcode"], [])
+    all_payments = load_payments()
+    user_payments = all_payments.get(session["passcode"], [])
+    all_bill_splits = load_bill_splits()
+    user_bill_splits = all_bill_splits.get(session["passcode"], [])
     error = None
     split_error = None
-    split_results = None
+    payment_error = None
     form_data = {}
     split_mode = "even"
     split_total = ""
     split_people = [{"name": "", "percent": ""}, {"name": "", "percent": ""}]
+    payment_rows = [
+        {"name": "", "description": "", "amount": ""},
+        {"name": "", "description": "", "amount": ""},
+    ]
 
     if request.method == "POST":
         action = request.form.get(
@@ -537,8 +562,73 @@ def tracking():
                     split_mode,
                     percents,
                 )
+                saved_people = []
+                for index, (name, amount) in enumerate(split_results):
+                    person = {"name": name, "amount": f"{amount:.2f}"}
+                    if split_mode == "percent":
+                        person["percent"] = format(decimal_percents[index], "f")
+                    saved_people.append(person)
+
+                user_bill_splits.append({
+                    "total": format(total_amount, "f"),
+                    "mode": split_mode,
+                    "people": saved_people,
+                })
+                all_bill_splits[session["passcode"]] = user_bill_splits
+                save_bill_splits(all_bill_splits)
+                return redirect(url_for("tracking"))
             except (InvalidOperation, ValueError) as exception:
                 split_error = str(exception) or "Enter a valid total and percentages."
+        elif action == "payment":
+            names = request.form.getlist("payment_name")
+            descriptions = request.form.getlist("payment_description")
+            amounts = request.form.getlist("payment_amount")
+            payment_rows = [
+                {
+                    "name": name.strip(),
+                    "description": descriptions[index].strip() if index < len(descriptions) else "",
+                    "amount": amounts[index].strip() if index < len(amounts) else "",
+                }
+                for index, name in enumerate(names)
+            ]
+
+            if not payment_rows:
+                payment_error = "Add at least one person to record a payment."
+                payment_rows = [{"name": "", "description": "", "amount": ""}]
+            elif any(
+                not row["name"] or not row["description"] or not row["amount"]
+                for row in payment_rows
+            ):
+                payment_error = "Complete the person, what they paid for, and amount for every row."
+            else:
+                try:
+                    validated_payments = []
+                    for row in payment_rows:
+                        amount = Decimal(row["amount"])
+                        if (
+                            not amount.is_finite()
+                            or amount <= 0
+                            or amount > Decimal("9999999.99")
+                        ):
+                            raise ValueError(
+                                "Enter an amount greater than zero and no more than 9,999,999.99."
+                            )
+                        if amount != amount.quantize(Decimal("0.01")):
+                            raise ValueError("Enter an amount with no more than two decimal places.")
+                        validated_payments.append({
+                            "name": row["name"],
+                            "description": row["description"],
+                            "amount": format(amount.quantize(Decimal("0.01")), "f"),
+                        })
+
+                    user_payments.extend(validated_payments)
+                    all_payments[session["passcode"]] = user_payments
+                    save_payments(all_payments)
+                    return redirect(url_for("tracking"))
+                except InvalidOperation:
+                    payment_error = "Enter a valid payment amount."
+                except ValueError as exception:
+                    payment_error = str(exception)
         else:
             form_data = {
                 "category": request.form.get("category", "").strip(),
@@ -561,9 +651,7 @@ def tracking():
                             (Decimal(expense["amount"]) for expense in user_expenses),
                             Decimal("0.00"),
                         )
-                        budget = session.get("budget")
                         budget_value = Decimal(budget) if budget is not None else None
-                        budget_type = session.get("budget_type")
 
                         if (
                             budget_type == "strict"
@@ -587,16 +675,24 @@ def tracking():
                     error = "Enter a valid expense amount."
 
     total = sum((Decimal(expense["amount"]) for expense in user_expenses), Decimal("0.00"))
+    payment_total = sum(
+        (Decimal(payment["amount"]) for payment in user_payments),
+        Decimal("0.00"),
+    )
     return render_template(
         "tracking.html",
         expenses=user_expenses,
         total=total,
-        budget=session.get("budget"),
-        budget_type=session.get("budget_type"),
+        payments=user_payments,
+        payment_total=payment_total,
+        payment_error=payment_error,
+        payment_rows=payment_rows,
+        budget=budget,
+        budget_type=budget_type,
         error=error,
         form_data=form_data,
         split_error=split_error,
-        split_results=split_results,
+        saved_bill_splits=user_bill_splits,
         split_mode=split_mode,
         split_total=split_total,
         split_people=split_people,
@@ -613,6 +709,32 @@ def delete_expense(index):
 
     if delete_at_index(user_expenses, index):
         save_expenses(all_expenses)
+
+    return redirect(url_for("tracking"))
+
+@app.route("/delete_payment/<int:index>", methods=["POST"])
+def delete_payment(index):
+    if "passcode" not in session:
+        return redirect(url_for("index"))
+
+    all_payments = load_payments()
+    user_payments = all_payments.get(session["passcode"], [])
+
+    if delete_at_index(user_payments, index):
+        save_payments(all_payments)
+
+    return redirect(url_for("tracking"))
+
+@app.route("/delete_bill_split/<int:index>", methods=["POST"])
+def delete_bill_split(index):
+    if "passcode" not in session:
+        return redirect(url_for("index"))
+
+    all_bill_splits = load_bill_splits()
+    user_bill_splits = all_bill_splits.get(session["passcode"], [])
+
+    if delete_at_index(user_bill_splits, index):
+        save_bill_splits(all_bill_splits)
 
     return redirect(url_for("tracking"))
 

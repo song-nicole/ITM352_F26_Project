@@ -1,0 +1,14 @@
+{
+    "1234": [
+        {
+            "name": "k",
+            "description": "half of hotel",
+            "amount": "300.00"
+        },
+        {
+            "name": "j",
+            "description": "half of hotel",
+            "amount": "300.00"
+        }
+    ]
+}
