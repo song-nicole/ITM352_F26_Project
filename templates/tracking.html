@@ -86,9 +86,8 @@
             {% endif %}
 
             <section aria-labelledby="split-heading">
-                <h2 id="split-heading">Split a bill</h2>
+                <h2 id="split-heading">Bill Splitting</h2>
                 <p>Split the cost either evenly or based on percentages.</p>
-                <p>Successful splits are saved for this trip so you can view them later.</p>
                 <form method="POST" action="{{ url_for('tracking') }}">
                     <input type="hidden" name="action" value="split">
 
@@ -162,8 +161,8 @@
             </section>
 
             <section aria-labelledby="payments-heading">
-                <h2 id="payments-heading">Who paid what</h2>
-                <p>Record each person's payment and what it was for. Payments are saved for this trip.</p>
+                <h2 id="payments-heading">Payment Log</h2>
+                <p>Record each person's payment with a note for what expense it is for.</p>
                 <form method="POST" action="{{ url_for('tracking') }}">
                     <input type="hidden" name="action" value="payment">
 
