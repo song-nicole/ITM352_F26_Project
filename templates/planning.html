@@ -30,7 +30,25 @@
         <div class="budget section">
             <h2>Budget</h2>
             <p>Manage your travel budget here.</p>
-        </form>
+            <form method="POST" action="{{ url_for('planning') }}">
+                <input type="hidden" name="action" value="save_budget">
+                <label for="budget">Enter your budget:</label>
+                <input type="number" id="budget" name="budget" min="0.01" step="0.01"
+                       value="{{ budget_input|default(budget, true) }}"
+                       placeholder="Enter your budget">
+                <label for="budget_type">Budget Type:</label>
+                <select id="budget_type" name="budget_type">
+                    <option value="strict" {% if budget_type == "strict" %}selected{% endif %}>Strict</option>
+                    <option value="flexible" {% if budget_type == "flexible" %}selected{% endif %}>Flexible</option>
+                </select>
+                <button type="submit">Save</button>
+            </form>
+            {% if budget_error %}
+                <p role="alert">{{ budget_error }}</p>
+            {% endif %}
+            {% if budget %}
+                <p>Current budget: ${{ budget }} ({{ budget_type }})</p>
+            {% endif %}
         </div>
 
 

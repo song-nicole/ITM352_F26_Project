@@ -19,6 +19,11 @@
             "category": "gifts",
             "description": "gift savings",
             "amount": "800.00"
+        },
+        {
+            "category": "???",
+            "description": "money",
+            "amount": "4000.00"
         }
     ]
 }

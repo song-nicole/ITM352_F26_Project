@@ -64,4 +64,7 @@ def calculate_total_cost(return_total=False):
         selected_hotels=selected_hotels,
         selected_activities=selected_activities,
         total_cost=f"{total:.2f}",
+        budget=session.get("budget"),
+        budget_input=session.get("budget", ""),
+        budget_type=session.get("budget_type"),
     )
