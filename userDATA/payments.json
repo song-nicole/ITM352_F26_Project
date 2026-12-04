@@ -22,13 +22,6 @@
                 "amounts": {
                     "j": "300.00"
                 }
-            },
-            {
-                "description": "flight",
-                "amounts": {
-                    "k": "250.00",
-                    "j": "0.00"
-                }
             }
         ]
     },

@@ -34,11 +34,6 @@
             "category": "test test",
             "description": "test test",
             "amount": "2500.00"
-        },
-        {
-            "category": "hotel",
-            "description": "room",
-            "amount": "600.00"
         }
     ],
     "2990": [

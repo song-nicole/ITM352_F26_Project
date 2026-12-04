@@ -71,8 +71,8 @@
                     <tbody>
                         {% for expense in expenses %}
                             <tr>
-                                <td>{{ expense.description }}</td>
                                 <td>{{ expense.category }}</td>
+                                <td>{{ expense.description }}</td>
                                 <td>${{ expense.amount }}</td>
                                 <td>
                                     <form method="POST"
@@ -113,20 +113,24 @@
                     <div id="split-people">
                         {% for person in split_people %}
                             <div class="split-person">
-                                <label>Name</label>
-                                <input type="text" name="name" value="{{ person.name }}" required>
+                                <label>
+                                    Name
+                                    <input type="text" name="name" value="{{ person.name }}" required>
+                                </label>
                                 <label class="percent-label"
                                        {% if split_mode != "percent" %}hidden{% endif %}>
                                     Percentage
+                                    <input class="percent-input" type="number" name="percent"
+                                           min="0" max="100" step="0.01"
+                                           value="{{ person.percent }}"
+                                           {% if split_mode != "percent" %}disabled{% else %}required{% endif %}>
                                 </label>
-                                <input class="percent-input" type="number" name="percent"
-                                       min="0" max="100" step="0.01"
-                                       value="{{ person.percent }}"
-                                       {% if split_mode != "percent" %}disabled{% else %}required{% endif %}>
-                                <button type="button" class="remove-person">Remove</button>
+                                <button type="button" class="remove-person"
+                                        {% if loop.length == 1 %}disabled{% endif %}>Remove</button>
                             </div>
                         {% endfor %}
                     </div>
+                    <p>At least one person must remain in the split.</p>
 
                     <p id="percent-total" aria-live="polite"></p>
                     <button type="button" id="add-person">Add person</button>
@@ -332,10 +336,13 @@
                 const usePercents = mode.value === "percent";
                 let total = 0;
 
-                people.querySelectorAll(".percent-input").forEach(input => {
+                people.querySelectorAll(".split-person").forEach(person => {
+                    const input = person.querySelector(".percent-input");
                     input.disabled = !usePercents;
                     input.required = usePercents;
-                    input.previousElementSibling.hidden = !usePercents;
+                    person.querySelector(".percent-label").hidden = !usePercents;
+                    person.querySelector(".remove-person").disabled =
+                        people.children.length === 1;
                     total += Number(input.value) || 0;
                 });
 
