@@ -27,9 +27,27 @@
             <h2>Budget Log</h2>
             <p>Import your trip data here. Import your selected scenario here or manually input expenses.</p>
             {% if budget %}
-                <p>The budget set for your trip is ${{ budget }}.</p>
+                <strong>The budget set for your trip is ${{ budget }}.</strong>
             {% else %}
                 <p>No budget has been set yet. Set one on the planning page.</p>
+            {% endif %}
+            <h3>Import a saved scenario</h3>
+            {% if saved_scenarios %}
+                <p>Each flight, hotel, and activity will be added as a separate expense. Importing again adds another copy.</p>
+                <form method="POST" action="{{ url_for('tracking') }}">
+                    <input type="hidden" name="action" value="import_scenario">
+                    <label for="scenario-index">Saved scenario</label>
+                    <select id="scenario-index" name="scenario_index" required>
+                        {% for scenario in saved_scenarios %}
+                            <option value="{{ loop.index0 }}">
+                                Scenario {{ loop.index }} - ${{ scenario.total_cost }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                    <button type="submit">Import scenario</button>
+                </form>
+            {% else %}
+                <p>You have no saved scenarios to import. <a href="{{ url_for('scenarios') }}">View saved scenarios</a>.</p>
             {% endif %}
             <form id="expense-form" method="POST" action="{{ url_for('tracking') }}"
                   data-budget="{{ budget or '' }}"
@@ -85,6 +103,7 @@
                     </tbody>
                 </table>
                 <p><strong>Total expenses: ${{ total }}</strong></p>
+                   <strong>The budget set for your trip is ${{ budget }}.</strong>
             {% else %}
                 <p>No expenses saved yet.</p>
                 <p><strong>Total expenses: ${{ total }}</strong></p>

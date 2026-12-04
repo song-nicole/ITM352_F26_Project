@@ -34,6 +34,11 @@
             "category": "test test",
             "description": "test test",
             "amount": "2500.00"
+        },
+        {
+            "category": "rental car",
+            "description": "renting a midsize car",
+            "amount": "700.00"
         }
     ],
     "2990": [

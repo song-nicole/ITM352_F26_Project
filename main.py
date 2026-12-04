@@ -533,6 +533,7 @@ def tracking():
     budget_data = load_budgets().get(session["passcode"], {})
     budget = budget_data.get("amount")
     budget_type = budget_data.get("type")
+    saved_scenarios = load_scenarios().get(session["passcode"], [])
     all_expenses = load_expenses()
     user_expenses = all_expenses.get(session["passcode"], [])
     all_payments = load_payments()
@@ -555,7 +556,63 @@ def tracking():
             "action",
             "split" if request.path == url_for("split") else "expense",
         )
-        if action == "split":
+        if action == "import_scenario":
+            try:
+                scenario_index = int(request.form.get("scenario_index", ""))
+                if scenario_index < 0 or scenario_index >= len(saved_scenarios):
+                    raise ValueError
+
+                scenario = saved_scenarios[scenario_index]
+                scenario_expenses = []
+                for category, items, description_field, price_field in (
+                    ("Flight", scenario.get("flights", []), "flight_number", "flight_price"),
+                    ("Hotel", scenario.get("hotels", []), "hotel_name", "hotel_price"),
+                    ("Activity", scenario.get("activities", []), "activity_name", "activity_price"),
+                ):
+                    for item in items:
+                        amount = Decimal(str(item[price_field]))
+                        if (
+                            not amount.is_finite()
+                            or amount < 0
+                            or amount > Decimal("9999999.99")
+                            or amount != amount.quantize(Decimal("0.01"))
+                        ):
+                            raise ValueError
+                        description = item[description_field].strip()
+                        if not description:
+                            raise ValueError
+                        scenario_expenses.append({
+                            "category": category,
+                            "description": description,
+                            "amount": format(amount, ".2f"),
+                        })
+
+                if not scenario_expenses:
+                    error = "The selected scenario has no items to import."
+                else:
+                    scenario_total = sum(
+                        (Decimal(expense["amount"]) for expense in scenario_expenses),
+                        Decimal("0.00"),
+                    )
+                    previous_total = sum(
+                        (Decimal(expense["amount"]) for expense in user_expenses),
+                        Decimal("0.00"),
+                    )
+                    budget_value = Decimal(budget) if budget is not None else None
+                    if (
+                        budget_type == "strict"
+                        and budget_value is not None
+                        and previous_total + scenario_total > budget_value
+                    ):
+                        error = "The selected scenario would exceed your strict budget."
+                    else:
+                        user_expenses.extend(scenario_expenses)
+                        all_expenses[session["passcode"]] = user_expenses
+                        save_expenses(all_expenses)
+                        return redirect(url_for("tracking"))
+            except (InvalidOperation, KeyError, TypeError, ValueError):
+                error = "Select a valid saved scenario to import."
+        elif action == "split":
             split_mode = request.form.get("mode", "even")
             split_total = request.form.get("total", "").strip()
             names = [name.strip() for name in request.form.getlist("name")]
@@ -786,6 +843,7 @@ def tracking():
         payment_purchase=payment_purchase,
         budget=budget,
         budget_type=budget_type,
+        saved_scenarios=saved_scenarios,
         error=error,
         form_data=form_data,
         split_error=split_error,
