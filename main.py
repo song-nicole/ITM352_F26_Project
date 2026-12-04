@@ -80,43 +80,10 @@ def planning():
         return redirect(url_for("index"))
 
     if request.method == "POST":
-        if request.form.get("action") == "save_budget":
-            budget = request.form.get("budget", "").strip()
-            budget_type = request.form.get("budget_type", "").strip()
-
-            if not budget:
-                session.pop("budget", None)
-                session.pop("budget_type", None)
-                return redirect(url_for("planning"))
-
-            try:
-                budget_value = Decimal(budget)
-                if not budget_value.is_finite() or budget_value <= 0:
-                    raise ValueError
-                if budget_value != budget_value.quantize(Decimal("0.01")):
-                    raise ValueError
-                if budget_type not in {"strict", "flexible"}:
-                    raise ValueError
-                session["budget"] = str(budget_value.quantize(Decimal("0.01")))
-                session["budget_type"] = budget_type
-            except (InvalidOperation, ValueError):
-                return render_template(
-                    "planning.html",
-                    **saved_items_for(session["passcode"]),
-                    budget=session.get("budget"),
-                    budget_input=budget,
-                    budget_type=budget_type,
-                    budget_error="Enter a valid positive budget with up to two decimal places and choose a budget type.",
-                )
-            return redirect(url_for("planning"))
-
         return calculate_total_cost() #function from calculations.py
 
     return render_template("planning.html", 
-                           **saved_items_for(session["passcode"]),
-                           budget=session.get("budget"),
-                           budget_input=session.get("budget", ""),
-                           budget_type=session.get("budget_type"))
+                           **saved_items_for(session["passcode"]),)
 
 #Prevents user from submitting an exact copy of a saved flight, hotel, or activity
 def is_duplicate_message(records, item, fields, label):
@@ -156,11 +123,62 @@ def flights_api():
         return_date or None,
     )
 
+    flight_options = create_flight_options(results)
+    session["api_flight_options"] = flight_options
+
     return render_template(
         "planning.html",
         **saved_items_for(session["passcode"]),
-        flight_options=create_flight_options(results),
+        flight_options=flight_options,
+        selected_api_flights=[],
     )
+
+'''
+The function below was created by Copilot using the prompt:
+"add code that saves the information for the api flights the user selects with the checkbox"
+'''
+#planning.html save selected api flights form
+@app.route("/save_api_flights", methods=["POST"])
+def save_api_flights():
+    if "passcode" not in session:
+        return redirect(url_for("index"))
+
+    passcode = session["passcode"]
+    options = session.get("api_flight_options", [])
+    selected_values = request.form.getlist("selected_api_flights")
+
+    if not selected_values:
+        return redirect(url_for("planning"))
+
+    if not all(
+        value.isdecimal() and int(value) < len(options)
+        for value in selected_values
+    ):
+        return render_template(
+            "planning.html",
+            **saved_items_for(passcode),
+            flight_options=options,
+            selected_api_flights=selected_values,
+            flights_error="Invalid flight selection.",
+        )
+
+    data = load_flights()
+    records = data.setdefault(passcode, {}).setdefault("flights", [])
+
+    for index in dict.fromkeys(int(value) for value in selected_values):
+        option = options[index]
+        record = {
+            "source": "api",
+            "flight_price": str(option.get("price") or ""),
+            "api_details": option,
+        }
+
+        if not any(saved.get("api_details") == option for saved in records):
+            records.append(record)
+
+    save_flights(data)
+    session.pop("api_flight_options", None)
+    return redirect(url_for("planning"))
 
 #planning.html flights form
 @app.route('/flights', methods=["GET", "POST"])
@@ -419,15 +437,6 @@ def delete_scenario(index):
     return redirect(url_for("scenarios"))
 
 
-#Allows user to log out
-@app.route("/logout")
-def logout():
-    session.pop("name", None)
-    session.pop("passcode", None)
-    return redirect(url_for("index"))
-
-def main():
-    app.run(debug=True)
 
 '''
 Tracks expenses for the signed-in user, Copiolt was used to help merge 
@@ -532,7 +541,6 @@ def tracking():
         "tracking.html",
         expenses=user_expenses,
         total=total,
-        budget=session.get("budget"),
         error=error,
         form_data=form_data,
         split_error=split_error,
@@ -595,6 +603,17 @@ def delete_note(index):
         save_notes(data)
 
     return redirect(url_for("notes"))
+
+
+#Allows user to log out
+@app.route("/logout")
+def logout():
+    session.pop("name", None)
+    session.pop("passcode", None)
+    return redirect(url_for("index"))
+
+def main():
+    app.run(debug=True)
 
 if __name__ == "__main__":
     main()
