@@ -19,13 +19,18 @@
         </header>
 
         <main>
-            <h1>Expense Tracking</h1>
+            <h1>Expense Log</h1>
+            <p>This page is used to log what scenario you have chosen. Use this page to track what you would like to spend.</p>
+            <p> - Budget log is where you will input your chosen scenario or manually add or remove a purchase.</p>
+            <p> - Bill splitting is where you can split the cost of your trip either evenly or based on percentages.</p>
+            <p> - Payment log is where you can log your payments as you deposit or pay your portion of your trip.</p>
+            <h2>Budget Log</h2>
+            <p>Import your trip data here. Import your selected scenario here or manually input expenses.</p>
             {% if budget %}
                 <p>The budget set for your trip is ${{ budget }}.</p>
             {% else %}
                 <p>No budget has been set yet. Set one on the planning page.</p>
             {% endif %}
-            <p>Save and log your expenses here.</p>
             <form id="expense-form" method="POST" action="{{ url_for('tracking') }}"
                   data-budget="{{ budget or '' }}"
                   data-budget-type="{{ budget_type or '' }}"
@@ -57,8 +62,8 @@
                 <table>
                     <thead>
                         <tr>
-                            <th>Description</th>
                             <th>Category</th>
+                            <th>Description</th>
                             <th>Amount</th>
                             <th>Action</th>
                         </tr>
@@ -162,7 +167,7 @@
 
             <section aria-labelledby="payments-heading">
                 <h2 id="payments-heading">Payment Log</h2>
-                <p>Each person has a payment column. Removing someone from new purchases keeps their previous payments in history.</p>
+                <p>Log your payments here as you deposit or pay your portion of your trip.</p>
 
                 <h3>People</h3>
                 <form method="POST" action="{{ url_for('tracking') }}">
