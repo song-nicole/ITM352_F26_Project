@@ -2,15 +2,16 @@
 #Used to store sessions and manage user data
 
 #Names: Nicole Song and Kaili Takara
-#Date: December 2, 2026
+#Date: December 4, 2026
 
 from calculations import *  # Imports all functions from calculations.py
 from json_files import *  # Imports all functions from json_files.py
 from decimal import Decimal, InvalidOperation
+from datetime import date
+import os
 from flask import Flask, flash, jsonify, render_template, request, redirect, url_for, session
 from flights_and_hotels_search import (create_flight_options, search_serpapi_flights, create_hotel_options, search_serpapi_hotels, 
                                        search_serpapi_hotel_suggestions, search_serpapi_flight_suggestions)
-import os
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY", "development-only-secret-key")
@@ -153,14 +154,24 @@ def flight_suggestions():
     suggestions = search_serpapi_flight_suggestions(query) if len(query) >= 2 else []
     return jsonify(suggestions=suggestions)
 
+#Checks if user inputted airport ID exists in SerpApi flight suggestions
+def airport_id_exists(airport_id):
+    suggestions = search_serpapi_flight_suggestions(airport_id)
+
+    return any(
+        str(airport.get("id") or "").upper() == airport_id
+        for suggestion in suggestions
+        for airport in (suggestion.get("airports") or [])
+    )
+
 #planning.html flights api search form
 @app.route("/flights/api", methods=["POST"])
 def flights_api():
     if "passcode" not in session:
         return redirect(url_for("index"))
 
-    departure_airport = request.form.get("departure_airport_api", "").strip()
-    destination_airport = request.form.get("destination_airport_api", "").strip()
+    departure_airport = request.form.get("departure_airport_api", "").strip().upper()
+    destination_airport = request.form.get("destination_airport_api", "").strip().upper()
     departure_date = request.form.get("departure_date_api", "").strip()
     return_date = request.form.get("return_date_api", "").strip()
 
@@ -168,6 +179,49 @@ def flights_api():
         return render_template(
             "planning.html",
             flights_error="Enter departure airport, destination airport, and departure date.",
+            **saved_items_for(session["passcode"]),
+        )
+
+    if not all(
+            len(code) == 3 and code.isascii() and code.isalpha()
+            for code in (departure_airport, destination_airport)
+        ):
+            return render_template(
+                "planning.html",
+                flights_error="Enter 3-letter airport codes.",
+                **saved_items_for(session["passcode"]),
+            )
+
+    try:
+        outbound = date.fromisoformat(departure_date)
+        inbound = date.fromisoformat(return_date) if return_date else None
+    except ValueError:
+        return render_template(
+            "planning.html",
+            flights_error="Enter valid departure and return dates.",
+            **saved_items_for(session["passcode"]),
+        )
+
+    if outbound < date.today():
+            return render_template(
+                "planning.html",
+                flights_error="Departure date cannot be in the past.",
+                **saved_items_for(session["passcode"]),
+            )
+
+    if inbound and inbound < outbound:
+        return render_template(
+            "planning.html",
+            flights_error="Return date cannot be before the departure date.",
+            **saved_items_for(session["passcode"]),
+        )
+
+    if not airport_id_exists(departure_airport) or not airport_id_exists(
+        destination_airport
+    ):
+        return render_template(
+            "planning.html",
+            flights_error="Enter valid airport IDs.",
             **saved_items_for(session["passcode"]),
         )
 
@@ -316,9 +370,9 @@ def hotels_api():
     if "passcode" not in session:
         return redirect(url_for("index"))
 
-    hotel_name = request.form.get("hotel_name_api")
-    check_in_date = request.form.get("check_in_date_api")
-    check_out_date = request.form.get("check_out_date_api")
+    hotel_name = request.form.get("hotel_name_api").strip().lower().capitalize()
+    check_in_date = request.form.get("check_in_date_api").strip()
+    check_out_date = request.form.get("check_out_date_api").strip()
 
     if not all([hotel_name, check_in_date, check_out_date]):
             return render_template(
@@ -326,6 +380,30 @@ def hotels_api():
                 hotels_error="Enter hotel name, check-in date, and check-out date.",
                 **saved_items_for(session["passcode"]),
             )
+
+    try:
+        check_in = date.fromisoformat(check_in_date)
+        check_out = date.fromisoformat(check_out_date)
+    except ValueError:
+        return render_template(
+            "planning.html",
+            hotels_error="Enter valid check-in and check-out dates.",
+            **saved_items_for(session["passcode"]),
+        )
+
+    if check_in < date.today():
+        return render_template(
+            "planning.html",
+            hotels_error="Check-in date cannot be in the past.",
+            **saved_items_for(session["passcode"]),
+        )
+
+    if check_out <= check_in:
+        return render_template(
+            "planning.html",
+            hotels_error="Check-out date must be after check-in.",
+            **saved_items_for(session["passcode"]),
+        )
 
     results = search_serpapi_hotels(hotel_name, check_in_date, check_out_date)
     hotel_options = create_hotel_options(results)
@@ -565,6 +643,8 @@ def save_scenario():
                            selected_hotels=selected_hotels,
                            selected_activities=selected_activities,)
 
+
+
 #scenarios.html
 @app.route("/scenarios")
 def scenarios():
@@ -593,9 +673,10 @@ def delete_scenario(index):
 
     return redirect(url_for("scenarios"))
 
+
+
 # Ledger for payment log, copiolt was used to help create the format of what is desired for the payment log.
 # Copiolt helps assist with creating each person's log and saving it for tracking purposes
-
 def payment_ledger_for(all_payment_data, passcode):
     if passcode not in all_payment_data:
         return {"people": [], "purchases": []}
@@ -625,7 +706,6 @@ def payment_ledger_for(all_payment_data, passcode):
         save_payments(all_payment_data)
 
     return ledger
-
 
 '''
 Tracks expenses for the signed-in user, Copiolt was used to help merge 
@@ -1007,6 +1087,8 @@ def split():
         return tracking()
     return redirect(url_for("tracking"))
 
+
+
 # Routing for the notes page and add notes functionality
 @app.route('/notes', methods=["GET", "POST"])
 def notes():
@@ -1040,6 +1122,7 @@ def delete_note(index):
         save_notes(data)
 
     return redirect(url_for("notes"))
+
 
 
 #Allows user to log out

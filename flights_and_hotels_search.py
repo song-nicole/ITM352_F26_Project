@@ -36,6 +36,8 @@ def search_serpapi_flights(departure_airport, destination_airport,
     }
     if return_date:
         search_params["return_date"] = return_date
+    else:
+        search_params["type"] = "2"  # One-way flight
 
     return client.search(search_params)
 

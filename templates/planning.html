@@ -76,6 +76,9 @@
         <!-- Flights section -->
         <div class="flights section">
             <h2>Flights</h2>
+            {% if flights_error %}
+                <p class="error" role="alert">{{ flights_error }}</p>
+            {% endif %}
             <h3>Search and organize flights for your trip.</h3>
             <form method="Post" action="{{url_for('flights_api')}}" id="flight-search-form" data-suggestions-url="{{ url_for('flight_suggestions') }}">
                 <label for="departure_airport_api">Departure (airport):</label>
@@ -208,9 +211,6 @@
                 <input type="number" id="flight_price" name="flight_price" step="1.00">
                 <button type="submit">Save</button>
             </form>
-            {% if flights_error %}
-                <p class="error" role="alert">{{ flights_error }}</p>
-            {% endif %}
 
             <div class="saved-flights inner-section"> <!-- Saved flights section ..Needs styling -->
                 {% if saved_flights %}
@@ -281,6 +281,9 @@
         <!-- Hotels section -->
         <div class="hotels section">
             <h2>Hotels</h2>
+            {% if hotels_error %}
+                <p class="error" role="alert">{{ hotels_error }}</p>
+            {% endif %}
             <h3>Find and plan hotels for your stay.</h3>
             <form method="POST" action="{{url_for('hotels_api')}}">
                 <label for="hotel_name_api">Hotel Name:</label>
@@ -354,9 +357,9 @@
                                         <span>Check-in date: {{ option.check_in_date }}</span><br>
                                         <span>Check-out date: {{ option.check_out_date }}</span><br>
                                         {% if option.total_price %}
-                                            <span>Price: {{ option.total_price }}</span>
+                                            <span>Price: ${{ option.total_price }}</span>
                                         {% elif option.price_per_night %}
-                                            <span>Price per night: {{ option.price_per_night }}</span>
+                                            <span>Price per night: ${{ option.price_per_night }}</span>
                                         {% endif %}
                                     </label>
                                 </li>
@@ -380,9 +383,6 @@
                 <input type="number" id="hotel_price" name="hotel_price" step="1.00">
                 <button type="submit">Save</button>
             </form>
-            {% if hotels_error %}
-                <p class="error" role="alert">{{ hotels_error }}</p>
-            {% endif %}
 
             <div class="saved-hotels inner-section"> <!-- Saved hotels section ..Needs styling -->
                 {% if saved_hotels %}
