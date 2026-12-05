@@ -1,7 +1,7 @@
 {
     "1234": {
         "amount": "7500.00",
-        "type": "strict"
+        "type": "flexible"
     },
     "2990": {
         "amount": "4000.00",

@@ -15,6 +15,22 @@
                     "percent": "25"
                 }
             ]
+        },
+        {
+            "total": "8681",
+            "mode": "percent",
+            "people": [
+                {
+                    "name": "k",
+                    "amount": "6944.80",
+                    "percent": "80"
+                },
+                {
+                    "name": "m",
+                    "amount": "1736.20",
+                    "percent": "20"
+                }
+            ]
         }
     ],
     "2990": [

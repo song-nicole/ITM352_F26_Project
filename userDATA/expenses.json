@@ -1,44 +1,34 @@
 {
     "1234": [
         {
-            "category": "Flights",
-            "description": "Round trip HNL to LAX",
-            "amount": "650.00"
-        },
-        {
-            "category": "Activity",
-            "description": "Universal",
-            "amount": "145.00"
-        },
-        {
-            "category": "Food",
-            "description": "Food Savings",
-            "amount": "500.00"
-        },
-        {
-            "category": "gifts",
-            "description": "gift savings",
-            "amount": "800.00"
-        },
-        {
-            "category": "test",
-            "description": "test",
-            "amount": "1000.00"
-        },
-        {
             "category": "test 2",
             "description": "test 2",
             "amount": "950.00"
         },
         {
-            "category": "test test",
-            "description": "test test",
-            "amount": "2500.00"
-        },
-        {
             "category": "rental car",
             "description": "renting a midsize car",
             "amount": "700.00"
+        },
+        {
+            "category": "Flight",
+            "description": "HA204",
+            "amount": "841.00"
+        },
+        {
+            "category": "Hotel",
+            "description": "marriott suites",
+            "amount": "1340.00"
+        },
+        {
+            "category": "Activity",
+            "description": "disney",
+            "amount": "850.00"
+        },
+        {
+            "category": "test",
+            "description": "test",
+            "amount": "4000.00"
         }
     ],
     "2990": [

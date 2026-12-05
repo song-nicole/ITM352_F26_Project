@@ -66,6 +66,56 @@
                 }
             ],
             "total_cost": "3561.00"
+        },
+        {
+            "flights": [
+                {
+                    "destination_airport": "lax",
+                    "flight_number": "HA204",
+                    "departure_date": "2026-05-21",
+                    "return_airport": "hnl",
+                    "return_date": "2026-05-30",
+                    "flight_price": "841"
+                }
+            ],
+            "hotels": [
+                {
+                    "hotel_name": "marriott suites",
+                    "check_in_date": "2026-05-23",
+                    "check_out_date": "2026-05-28",
+                    "hotel_price": "1340"
+                },
+                {
+                    "hotel_name": "spark by hilton",
+                    "check_in_date": "2027-05-12",
+                    "check_out_date": "2027-05-23",
+                    "hotel_price": "400"
+                },
+                {
+                    "hotel_name": "hilton garden inn",
+                    "check_in_date": "2027-05-28",
+                    "check_out_date": "2027-05-30",
+                    "hotel_price": "350"
+                }
+            ],
+            "activities": [
+                {
+                    "activity_name": "disney",
+                    "activity_date": "2026-05-26",
+                    "activity_price": "850"
+                },
+                {
+                    "activity_name": "universal",
+                    "activity_date": "2027-05-24",
+                    "activity_price": "130"
+                },
+                {
+                    "activity_name": "dodger game",
+                    "activity_date": "2027-05-23",
+                    "activity_price": "200"
+                }
+            ],
+            "total_cost": "4111.00"
         }
     ],
     "2990": [
