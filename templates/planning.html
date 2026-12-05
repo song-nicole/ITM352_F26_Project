@@ -228,13 +228,61 @@
             <h3>Find and plan hotels for your stay.</h3>
             <form method="POST" action="{{url_for('hotels_api')}}">
                 <label for="hotel_name_api">Hotel Name:</label>
-                <input type="text" id="hotel_name_api" name="hotel_name_api">
+                <input type="text" id="hotel_name_api" name="hotel_name_api" list="hotel-suggestions" autocomplete="off">
+                <datalist id="hotel-suggestions"></datalist>
+                <span id="suggestion-status" role="status"></span>
                 <label for="check_in_date_api">Check-in Date:</label>
                 <input type="date" id="check_in_date_api" name="check_in_date_api">
                 <label for="check_out_date_api">Check-out Date:</label>
                 <input type="date" id="check_out_date_api" name="check_out_date_api">
                 <button type="submit">Search</button>
             </form>
+
+        <!-- Hotel input suggestions -->
+        <!-- The javascript below was created by copilot using the prompt:
+            "how can i use the search_serpapi_hotel_suggestions(query) function
+             so that it works for the user in real time"-->
+            <script>
+                const input = document.getElementById("hotel_name_api");
+                const list = document.getElementById("hotel-suggestions");
+                const status = document.getElementById("suggestion-status");
+                let timer;
+
+                input.addEventListener("input", () => {
+                    clearTimeout(timer);
+                    const query = input.value.trim();
+
+                    if (query.length < 2) {
+                        list.replaceChildren();
+                        return;
+                    }
+
+                    timer = setTimeout(async () => {
+                        try {
+                            const response = await fetch(
+                                `{{ url_for('hotel_suggestions') }}?q=${encodeURIComponent(query)}`
+                            );
+                            if (!response.ok) throw new Error("Suggestions request failed.");
+
+                            const data = await response.json();
+                            if (input.value.trim() !== query) return;
+
+                            list.replaceChildren();
+                            (data.suggestions || []).forEach(suggestion => {
+                                if (suggestion.value) {
+                                    const option = document.createElement("option");
+                                    option.value = suggestion.value;
+                                    list.appendChild(option);
+                                }
+                            });
+                            status.textContent = "";
+                        } catch (error) {
+                            status.textContent = "Suggestions unavailable; enter the hotel name manually.";
+                        }
+                    }, 100);
+                });
+            </script>
+
             {% if hotel_options is defined %}
                 <div class="hotel-options">
                     <h4>Hotel options</h4>

@@ -93,6 +93,19 @@ def create_flight_options(flight_results):
 
 
 
+# Used to find hotel suggestions (autocomplete) through SerpApi
+def search_serpapi_hotel_suggestions(query):
+    api_key = os.environ.get("serp_api_key")
+    if not api_key:
+        raise RuntimeError("Set the serp_api_key environment variable.")
+
+    client = serpapi.Client(api_key=api_key)
+    results = client.search({
+        "engine": "google_hotels_autocomplete",
+        "q": query,
+    })
+    return results.get("suggestions", [])
+
 #Used to find hotels through SerpApi
 def search_serpapi_hotels(hotel_name, check_in_date, check_out_date):
     api_key = os.environ.get("serp_api_key")

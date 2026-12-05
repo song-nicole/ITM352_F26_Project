@@ -7,8 +7,8 @@
 from calculations import *  # Imports all functions from calculations.py
 from json_files import *  # Imports all functions from json_files.py
 from decimal import Decimal, InvalidOperation
-from flask import Flask, flash, render_template, request, redirect, url_for, session
-from flights_and_hotels_search import create_flight_options, search_serpapi_flights, create_hotel_options, search_serpapi_hotels
+from flask import Flask, flash, jsonify, render_template, request, redirect, url_for, session
+from flights_and_hotels_search import create_flight_options, search_serpapi_flights, create_hotel_options, search_serpapi_hotels, search_serpapi_hotel_suggestions
 import os
 
 app = Flask(__name__)
@@ -281,6 +281,23 @@ def flights():
             save_flights(flights)
 
     return redirect(url_for("planning"))
+
+
+
+'''
+The function, hotel_suggestions(), was created by copilot using the prompt:
+"how can i use the search_serpapi_hotel_suggestions(query) function 
+so that it works for the user in real time"
+'''
+#planning.html hotels api search form suggestions (autocomplete)
+@app.get("/api/hotel-suggestions")
+def hotel_suggestions():
+    if "passcode" not in session:
+        return jsonify(suggestions=[]), 401
+
+    query = request.args.get("q", "").strip()
+    suggestions = search_serpapi_hotel_suggestions(query) if len(query) >= 2 else []
+    return jsonify(suggestions=suggestions)
 
 #planning.html hotels api seach form
 @app.route("/hotels/api", methods=["POST"])
