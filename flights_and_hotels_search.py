@@ -5,6 +5,19 @@
 import os
 import serpapi
 
+#Used to find flight suggestions (autocomplete) through SerpApi
+def search_serpapi_flight_suggestions(query):
+    api_key = os.environ.get("serp_api_key")
+    if not api_key:
+        raise RuntimeError("Set the serp_api_key environment variable.")
+
+    client = serpapi.Client(api_key=api_key)
+    results = client.search({
+        "engine": "google_flights_autocomplete",
+        "q": query,
+    })
+    return results.get("suggestions", [])
+
 #Used to find flights through SerpApi
 def search_serpapi_flights(departure_airport, destination_airport,
                            departure_date, return_date=None):
@@ -93,7 +106,7 @@ def create_flight_options(flight_results):
 
 
 
-# Used to find hotel suggestions (autocomplete) through SerpApi
+#Used to find hotel suggestions (autocomplete) through SerpApi
 def search_serpapi_hotel_suggestions(query):
     api_key = os.environ.get("serp_api_key")
     if not api_key:

@@ -77,17 +77,73 @@
         <div class="flights section">
             <h2>Flights</h2>
             <h3>Search and organize flights for your trip.</h3>
-            <form method="Post" action="{{url_for('flights_api')}}">
+            <form method="Post" action="{{url_for('flights_api')}}" id="flight-search-form" data-suggestions-url="{{ url_for('flight_suggestions') }}">
                 <label for="departure_airport_api">Departure (airport):</label>
-                <input type="text" id="departure_airport_api" name="departure_airport_api">
+                <input type="text" id="departure_airport_api" name="departure_airport_api" 
+                list="departure-airports" data-flight-suggestions="departure-airports" autocomplete="off">
+                <datalist id="departure-airports"></datalist>
                 <label for="departure_date_api">Departure Date:</label>
                 <input type="date" id="departure_date_api" name="departure_date_api">
                 <label for="destination_airport_api">Destination (airport):</label>
-                <input type="text" id="destination_airport_api" name="destination_airport_api">
+                <input type="text" id="destination_airport_api" name="destination_airport_api" 
+                list="destination-airports" data-flight-suggestions="destination-airports" autocomplete="off">
+                <datalist id="destination-airports"></datalist>
                 <label for="return_date_api">Return Date:</label>
                 <input type="date" id="return_date_api" name="return_date_api">
                 <button type="submit">Search</button>
             </form>
+
+            <!-- Flight input suggestions -->
+            <!-- The javascript below was created by copilot using the prompt:
+                "how can i use the search_serpapi_flight_suggestions(query) function
+                so that it works for the user in real time"-->
+
+            <script>
+                const suggestionUrl = document.getElementById("flight-search-form").dataset.suggestionsUrl;
+
+                document.querySelectorAll("[data-flight-suggestions]").forEach(input => {
+                    const list = document.getElementById(input.dataset.flightSuggestions);
+                    let timer;
+
+                    input.addEventListener("input", () => {
+                        clearTimeout(timer);
+                        const query = input.value.trim();
+
+                        if (query.length < 2) {
+                            list.replaceChildren();
+                            return;
+                        }
+
+                        timer = setTimeout(async () => {
+                            try {
+                                const response = await fetch(
+                                    `${suggestionUrl}?q=${encodeURIComponent(query)}`
+                                );
+                                if (!response.ok) throw new Error("Suggestions request failed.");
+
+                                const data = await response.json();
+                                if (input.value.trim() !== query) return;
+
+                                const options = (data.suggestions || [])
+                                    .flatMap(suggestion => suggestion.airports || [])
+                                    .filter(airport => airport.id)
+                                    .map(airport => {
+                                        const option = new Option(airport.id);
+                                        option.label = [airport.name, airport.city]
+                                            .filter(Boolean)
+                                            .join(" — ");
+                                        return option;
+                                    });
+
+                                list.replaceChildren(...options);
+                            } catch (error) {
+                                console.error(error);
+                            }
+                        }, 100);
+                    });
+                });
+            </script>
+
             {% if flight_options is defined %}
                 <div class="flight-options">
                     <h4>Flight options</h4>

@@ -8,7 +8,8 @@ from calculations import *  # Imports all functions from calculations.py
 from json_files import *  # Imports all functions from json_files.py
 from decimal import Decimal, InvalidOperation
 from flask import Flask, flash, jsonify, render_template, request, redirect, url_for, session
-from flights_and_hotels_search import create_flight_options, search_serpapi_flights, create_hotel_options, search_serpapi_hotels, search_serpapi_hotel_suggestions
+from flights_and_hotels_search import (create_flight_options, search_serpapi_flights, create_hotel_options, search_serpapi_hotels, 
+                                       search_serpapi_hotel_suggestions, search_serpapi_flight_suggestions)
 import os
 
 app = Flask(__name__)
@@ -141,6 +142,16 @@ def is_duplicate_message(records, item, fields, label):
         if all(record.get(field) == item.get(field) for field in fields):
             return f"This {label} is already saved."
     return None
+
+#planning.html flights api search form suggestions (autocomplete)
+@app.get("/api/flight-suggestions")
+def flight_suggestions():
+    if "passcode" not in session:
+        return jsonify(suggestions=[]), 401
+
+    query = request.args.get("q", "").strip()
+    suggestions = search_serpapi_flight_suggestions(query) if len(query) >= 2 else []
+    return jsonify(suggestions=suggestions)
 
 #planning.html flights api search form
 @app.route("/flights/api", methods=["POST"])
