@@ -32,7 +32,7 @@
 
         <div class="budget section">
             <h2>Budget</h2>
-            <p>Manage your travel budget here.</p>
+            <h3>Manage your travel budget here.</h3>
             {% if budget %}
                 <p>Current trip budget: ${{ budget }} ({{ budget_type }})</p>
             {% endif %}
@@ -76,7 +76,7 @@
         <!-- Flights section -->
         <div class="flights section">
             <h2>Flights</h2>
-            <p>Search and organize flights for your trip.</p>
+            <h3>Search and organize flights for your trip.</h3>
             <form method="Post" action="{{url_for('flights_api')}}">
                 <label for="departure_airport_api">Departure (airport):</label>
                 <input type="text" id="departure_airport_api" name="departure_airport_api">
@@ -90,7 +90,7 @@
             </form>
             {% if flight_options is defined %}
                 <div class="flight-options">
-                    <h3>Flight options</h3>
+                    <h4>Flight options</h4>
 
                     {% if flight_options %}
                         <ol>
@@ -136,7 +136,7 @@
                     {% endif %}
                 </div>
             {% endif %}
-            <p>Or enter flight information manually:</p>
+            <h3>Or enter flight information manually:</h3>
             <form method="POST" action="{{url_for('flights')}}">
                 <label for="destination_airport">Destination (airport):</label>
                 <input type="text" id="destination_airport" name="destination_airport">
@@ -158,7 +158,7 @@
 
             <div class="saved-flights inner-section"> <!-- Saved flights section ..Needs styling -->
                 {% if saved_flights %}
-                    <h3>Saved flights</h3>
+                    <h4>Saved flights</h4>
                     <ul class="flight-list">
                         {% for flight in saved_flights %}
                             <li class="flight-card">
@@ -225,10 +225,46 @@
         <!-- Hotels section -->
         <div class="hotels section">
             <h2>Hotels</h2>
-            <p>Find and plan hotels for your stay.</p>
-            <!-- Add API to fetch hotel information -->
+            <h3>Find and plan hotels for your stay.</h3>
+            <form method="POST" action="{{url_for('hotels_api')}}">
+                <label for="hotel_name_api">Hotel Name:</label>
+                <input type="text" id="hotel_name_api" name="hotel_name_api">
+                <label for="check_in_date_api">Check-in Date:</label>
+                <input type="date" id="check_in_date_api" name="check_in_date_api">
+                <label for="check_out_date_api">Check-out Date:</label>
+                <input type="date" id="check_out_date_api" name="check_out_date_api">
+                <button type="submit">Search</button>
+            </form>
+            {% if hotel_options is defined %}
+                <div class="hotel-options">
+                    <h4>Hotel options</h4>
 
-            <p>Or enter hotel information manually:</p>
+                    {% if hotel_options %}
+                        <ol>
+                            {% for option in hotel_options %}
+                                <li class="hotel-option">
+                                    <input type="checkbox" form="selection-form" id="api-hotel-{{ loop.index }}" name="selected_api_hotels" value="{{ loop.index0 }}" {% if loop.index0|string in selected_api_hotels %}checked{% endif %}>
+                                    <label for="api-hotel-{{ loop.index }}">
+                                        <strong>Option {{ option.option }}</strong><br>
+                                        <span>Hotel name: {{ option.name }}</span><br>
+                                        <span>Check-in date: {{ option.check_in_date }}</span><br>
+                                        <span>Check-out date: {{ option.check_out_date }}</span><br>
+                                        {% if option.total_price %}
+                                            <span>Price: {{ option.total_price }}</span>
+                                        {% elif option.price_per_night %}
+                                            <span>Price per night: {{ option.price_per_night }}</span>
+                                        {% endif %}
+                                    </label>
+                                </li>
+                            {% endfor %}
+                        </ol>
+                        <button type="submit" form="selection-form" formaction="{{ url_for('save_api_hotels') }}">Save selected API hotels</button>
+                    {% else %}
+                        <p>No hotel options were found.</p>
+                    {% endif %}
+                </div>
+            {% endif %}
+            <h3>Or enter hotel information manually:</h3>
             <form method="POST" action="{{url_for('hotels')}}">
                 <label for="hotel_name">Hotel Name:</label>
                 <input type="text" id="hotel_name" name="hotel_name">
@@ -286,7 +322,7 @@
         <!-- Activities section -->
         <div class="activities section">
             <h2>Activities</h2>
-            <p>Plan activities for your trip.</p>
+            <h3>Plan activities for your trip.</h3>
             <form method="POST" action="{{url_for('activities')}}">
                 <label for="activity_name">Activity Name:</label>
                 <input type="text" id="activity_name" name="activity_name">
@@ -303,7 +339,7 @@
 
             <div class="saved-activities inner-section"><br>
                 {% if saved_activities %}
-                    <h3>Saved activities</h3>
+                    <h4>Saved activities</h4>
                     <ul class="activity-list">
                         {% for activity in saved_activities %}
                             <li class="activity-card">
@@ -336,8 +372,10 @@
         <form id="selection-form" method="POST" action="{{ url_for('planning') }}">
             <button type="submit">Calculate total</button>
             <p>Total cost: ${{ total_cost }}</p>
-            <p> When saving a scenario, please ensure that you click the checkboxes you would like to save.</p>
+            <label for="scenario_name">Scenario Name (optional):</label>
+            <input type="text" id="scenario_name" name="scenario_name">
             <button type="submit" formaction="{{ url_for('save_scenario') }}">Save scenario</button>
+            <p>** Note: When saving a scenario, please ensure that you selected the checkboxes of the items you would like to save.</p>
         </form>
     </body>
 </html>

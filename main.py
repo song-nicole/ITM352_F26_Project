@@ -8,6 +8,7 @@ from calculations import *  # Imports all functions from calculations.py
 from json_files import *  # Imports all functions from json_files.py
 from decimal import Decimal, InvalidOperation
 from flask import Flask, flash, render_template, request, redirect, url_for, session
+from flights_and_hotels_search import create_flight_options, search_serpapi_flights, create_hotel_options, search_serpapi_hotels
 import os
 
 app = Flask(__name__)
@@ -142,12 +143,6 @@ def is_duplicate_message(records, item, fields, label):
     return None
 
 #planning.html flights api search form
-from flights_and_hotels_search import (
-    create_flight_options,
-    search_serpapi_flights,
-)
-
-
 @app.route("/flights/api", methods=["POST"])
 def flights_api():
     if "passcode" not in session:
@@ -233,7 +228,7 @@ def save_api_flights():
     session.pop("api_flight_options", None)
     return redirect(url_for("planning"))
 
-#planning.html flights form
+#planning.html flights manual input form
 @app.route('/flights', methods=["GET", "POST"])
 def flights():
     if "passcode" not in session:
@@ -287,7 +282,87 @@ def flights():
 
     return redirect(url_for("planning"))
 
-#planning.html hotels form
+#planning.html hotels api seach form
+@app.route("/hotels/api", methods=["POST"])
+def hotels_api():
+    if "passcode" not in session:
+        return redirect(url_for("index"))
+
+    hotel_name = request.form.get("hotel_name_api")
+    check_in_date = request.form.get("check_in_date_api")
+    check_out_date = request.form.get("check_out_date_api")
+
+    if not all([hotel_name, check_in_date, check_out_date]):
+            return render_template(
+                "planning.html",
+                hotels_error="Enter hotel name, check-in date, and check-out date.",
+                **saved_items_for(session["passcode"]),
+            )
+
+    results = search_serpapi_hotels(hotel_name, check_in_date, check_out_date)
+    hotel_options = create_hotel_options(results)
+    for option in hotel_options:
+        option["check_in_date"] = check_in_date
+        option["check_out_date"] = check_out_date
+    
+    session["api_hotel_options"] = hotel_options
+
+    return render_template(
+            "planning.html",
+            **saved_items_for(session["passcode"]),
+            hotel_options=hotel_options,
+            selected_api_hotels=[],
+        )
+
+#planning.html save selected api hotels form
+@app.route("/save_api_hotels", methods=["POST"])
+def save_api_hotels():
+    if "passcode" not in session:
+        return redirect(url_for("index"))
+
+    passcode = session["passcode"]
+    options = session.get("api_hotel_options", [])
+    selected_values = request.form.getlist("selected_api_hotels")
+
+    if not selected_values:
+        return redirect(url_for("planning"))
+
+    if not all(
+        value.isdecimal() and int(value) < len(options)
+        for value in selected_values
+    ):
+        return render_template(
+            "planning.html",
+            **saved_items_for(passcode),
+            hotel_options=options,
+            selected_api_hotels=selected_values,
+            hotels_error="Invalid hotel selection.",
+        )
+
+    data = load_hotels()
+    records = data.setdefault(passcode, {}).setdefault("hotels", [])
+
+    for index in dict.fromkeys(int(value) for value in selected_values):
+        option = options[index]
+        record = {
+            "hotel_name": option.get("name") or "",
+            "check_in_date": option.get("check_in_date", ""),
+            "check_out_date": option.get("check_out_date", ""),
+            "hotel_price": str(
+                option.get("total_price")
+                or option.get("price_per_night")
+                or ""
+            ),
+        }
+
+        if record not in records:
+            records.append(record)
+
+    save_hotels(data)
+    session.pop("api_hotel_options", None)
+    return redirect(url_for("planning"))
+
+#planning.html hotels manual input form
 @app.route('/hotels', methods=["GET", "POST"])
 def hotels():
     if "passcode" not in session:
@@ -442,6 +517,7 @@ def save_scenario():
     total = calculate_total_cost(return_total=True)
 
     user_scenarios.append({
+        "name": request.form.get("scenario_name", "").strip().lower().capitalize(),
         "flights": selected_items(items["saved_flights"], "show_flights"),
         "hotels": selected_items(items["saved_hotels"], "show_hotels"),
         "activities": selected_items(items["saved_activities"], "show_activities"),

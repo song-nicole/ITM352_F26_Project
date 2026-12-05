@@ -23,17 +23,38 @@
         <div class="scenarios">
             {% for scenario in scenarios %}
                 <h2>Scenario {{ loop.index }}</h2>
+                <p>{{ scenario.name }}</p>
 
                 <h3>Flights</h3>
                 <ul>
                     {% for flight in scenario.flights %}
                         <li>
-                            <span>Destination: {{ flight.destination_airport }}</span><br>
-                            <span>Flight: {{ flight.flight_number }}</span><br>
-                            <span>Departure Date: {{ flight.departure_date }}</span><br>
-                            <span>Return to: {{ flight.return_airport }}</span><br>
-                            <span>Return Date: {{ flight.return_date }}</span><br>
-                            <span>Price: ${{ flight.flight_price }}</span>
+                            {% if flight.api_details %}
+                                {% for segment in flight.api_details.flights %}
+                                    {% if segment.flight_number %}
+                                        <span>Flight: {{ segment.flight_number }}</span><br>
+                                    {% endif %}
+                                    <span>Departure: {{ segment.departure.airport.name }}
+                                        ({{ segment.departure.airport.id }})</span><br>
+                                    <span>Departure date: {{ segment.departure.date }}</span><br>
+                                    <span>Departure time: {{ segment.departure.time }}</span><br>
+                                    <span>Arrival: {{ segment.arrival.airport.name }}
+                                        ({{ segment.arrival.airport.id }})</span><br>
+                                    <span>Arrival date: {{ segment.arrival.date }}</span><br>
+                                    <span>Arrival time: {{ segment.arrival.time }}</span><br><br>
+                                {% endfor %}
+
+                                {% for layover in flight.api_details.layovers %}
+                                    <span>Layover: {{ layover.airport_name }}
+                                        ({{ layover.airport_id }}), {{ layover.duration_minutes }} minutes</span><br>
+                                {% endfor %}
+                            {% else %}
+                                <span>Destination: {{ flight.destination_airport }}</span><br>
+                                <span>Flight: {{ flight.flight_number }}</span><br>
+                                <span>Departure Date: {{ flight.departure_date }}</span><br>
+                                <span>Return to: {{ flight.return_airport }}</span><br>
+                                <span>Return Date: {{ flight.return_date }}</span><br>
+                            {% endif %}
                         </li>
                     {% else %}
                         <li>No flights selected</li>

@@ -5,14 +5,12 @@
 import os
 import serpapi
 
-
+#Used to find flights through SerpApi
 def search_serpapi_flights(departure_airport, destination_airport,
                            departure_date, return_date=None):
     api_key = os.environ.get("serp_api_key")
     if not api_key:
         raise RuntimeError("Set the serp_api_key environment variable.")
-    
- 
 
     client = serpapi.Client(api_key=api_key)
     search_params = {
@@ -90,5 +88,52 @@ def create_flight_options(flight_results):
 
             if len(options) == 5:
                 return options
+
+    return options
+
+
+
+#Used to find hotels through SerpApi
+def search_serpapi_hotels(hotel_name, check_in_date, check_out_date):
+    api_key = os.environ.get("serp_api_key")
+    if not api_key:
+        raise RuntimeError("Set the serp_api_key environment variable.")
+    
+    client = serpapi.Client(api_key=api_key)
+    results = client.search({
+        "engine": "google_hotels",
+        "q": hotel_name,
+        "check_in_date": check_in_date,
+        "check_out_date": check_out_date,
+        "property_type": "12,13,14,15,16,17,18,19,23" #https://serpapi.com/google-hotels-property-types
+    })
+    return results
+
+def create_hotel_options(hotel_results):
+    properties = hotel_results.get("properties", []) or []
+    options = []
+
+    for hotel in properties[:5]:
+        rate_per_night = hotel.get("rate_per_night") or {}
+        total_rate = hotel.get("total_rate") or {}
+
+        options.append({
+            "option": len(options) + 1,
+            "name": hotel.get("name"),
+            "description": hotel.get("description"),
+            "rating": hotel.get("overall_rating"),
+            "reviews": hotel.get("reviews"),
+            "hotel_class": hotel.get("hotel_class"),
+            "price_per_night": (
+                rate_per_night.get("extracted_lowest")
+                or rate_per_night.get("lowest")
+            ),
+            "total_price": (
+                total_rate.get("extracted_lowest")
+                or total_rate.get("lowest")
+            ),
+            "check_in_time": hotel.get("check_in_time"),
+            "check_out_time": hotel.get("check_out_time"),
+        })
 
     return options

@@ -201,5 +201,50 @@
             ],
             "total_cost": "1475.00"
         }
+    ],
+    "bb": [
+        {
+            "name": "Nada",
+            "flights": [
+                {
+                    "flight_price": "664",
+                    "api_details": {
+                        "flights": [
+                            {
+                                "arrival": {
+                                    "airport": {
+                                        "id": "JFK",
+                                        "name": "John F. Kennedy International Airport"
+                                    },
+                                    "date": "2026-12-16",
+                                    "time": "15:37"
+                                },
+                                "departure": {
+                                    "airport": {
+                                        "id": "LAX",
+                                        "name": "Los Angeles International Airport"
+                                    },
+                                    "date": "2026-12-16",
+                                    "time": "07:20"
+                                },
+                                "flight_number": "DL 979"
+                            }
+                        ],
+                        "price": 664,
+                        "layovers": []
+                    }
+                }
+            ],
+            "hotels": [
+                {
+                    "hotel_name": "A Cozy and Romantic Studio at Heart of Waikiki",
+                    "check_in_date": "2026-12-16",
+                    "check_out_date": "2026-12-24",
+                    "hotel_price": "1050"
+                }
+            ],
+            "activities": [],
+            "total_cost": "1714.00"
+        }
     ]
 }
