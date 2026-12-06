@@ -76,6 +76,26 @@
                 "return_date": "",
                 "return_time": "",
                 "flight_price": ""
+            },
+            {
+                "destination_airport": "ALFALFA",
+                "flight_number": "e243",
+                "departure_date": "2026-12-16",
+                "departure_time": "",
+                "return_airport": "",
+                "return_date": "",
+                "return_time": "",
+                "flight_price": ""
+            },
+            {
+                "destination_airport": "HHH",
+                "flight_number": "",
+                "departure_date": "2026-12-21",
+                "departure_time": "",
+                "return_airport": "",
+                "return_date": "",
+                "return_time": "",
+                "flight_price": ""
             }
         ]
     }

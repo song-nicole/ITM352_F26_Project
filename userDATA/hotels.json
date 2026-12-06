@@ -72,6 +72,12 @@
                 "check_in_date": "2026-12-16",
                 "check_out_date": "",
                 "hotel_price": "54"
+            },
+            {
+                "hotel_name": "hamilton",
+                "check_in_date": "2026-12-16",
+                "check_out_date": "2026-12-25",
+                "hotel_price": "534"
             }
         ]
     }

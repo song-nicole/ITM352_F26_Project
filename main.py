@@ -76,6 +76,13 @@ def saved_items_for(passcode):
         "saved_activities": load_activities().get(passcode, {}).get("activities", []),
     }
 
+#Checks if user selected any flights, hotels, or activities
+def has_selected_items():
+    return any(
+        request.form.getlist(field)
+        for field in ("show_flights", "show_hotels", "show_activities")
+    )
+
 #planning.html
 @app.route('/planning', methods=["GET", "POST"])
 def planning():
@@ -127,6 +134,20 @@ def planning():
                 )
 
             return redirect(url_for("planning"))
+
+        if request.form.get("action") == "calculate_total":
+            if not has_selected_items():
+                return render_template(
+                    "planning.html",
+                    **saved_items_for(session["passcode"]),
+                    selected_flights=[],
+                    selected_hotels=[],
+                    selected_activities=[],
+                    selection_error="** Note: When saving a scenario or calculating the total, please ensure that you selected the checkboxes of the items you would like to save.",
+                    budget=session.get("budget"),
+                    budget_input=session.get("budget", ""),
+                    budget_type=session.get("budget_type"),
+                )
 
         return calculate_total_cost() #function from calculations.py
 
@@ -471,7 +492,7 @@ def hotels():
 
     if request.method == "POST":
         #Get the user's input for the hotel information
-        hotel_name = request.form.get("hotel_name", "").strip().lower()
+        hotel_name = request.form.get("hotel_name", "").strip().lower().capitalize()
         check_in_date = request.form.get("check_in_date", "").strip()
         check_out_date = request.form.get("check_out_date", "").strip()
         hotel_price = request.form.get("hotel_price", "").strip()
@@ -521,7 +542,7 @@ def activities():
 
     if request.method == "POST":
         #Get the user's input for the activity information
-        activity_name = request.form.get("activity_name", "").strip().lower()
+        activity_name = request.form.get("activity_name", "").strip().lower().capitalize()
         activity_date = request.form.get("activity_date", "").strip()
         activity_price = request.form.get("activity_price", "").strip()
 
@@ -609,6 +630,24 @@ def save_scenario():
 
     passcode = session["passcode"]
 
+    #Used to keep selected checkboxes checked after the user clicks 'Save Scenario'
+    selected_flights = request.form.getlist("show_flights")
+    selected_hotels = request.form.getlist("show_hotels")
+    selected_activities = request.form.getlist("show_activities")
+
+    if not (selected_flights or selected_hotels or selected_activities):
+        return render_template(
+            "planning.html",
+            **saved_items_for(passcode),
+            selected_flights=selected_flights,
+            selected_hotels=selected_hotels,
+            selected_activities=selected_activities,
+            selection_error="** Note: When saving a scenario or calculating the total, please ensure that you selected the checkboxes of the items you would like to save.",
+            budget=session.get("budget"),
+            budget_input=session.get("budget", ""),
+            budget_type=session.get("budget_type"),
+        )
+
     items = saved_items_for(passcode)
     scenarios = load_scenarios()
     user_scenarios = scenarios.setdefault(passcode, [])
@@ -621,13 +660,7 @@ def save_scenario():
         "activities": selected_items(items["saved_activities"], "show_activities"),
         "total_cost": f"{total:.2f}",
     })
-    
-    #Used to keep selected checkboxes checked after the user clicks 'Save Scenario'
-    selected_flights = request.form.getlist("show_flights")
-    selected_hotels = request.form.getlist("show_hotels")
-    selected_activities = request.form.getlist("show_activities")
-
-
+     
     save_scenarios(scenarios)
     return render_template("planning.html",
                            **saved_items_for(passcode),

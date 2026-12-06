@@ -4,13 +4,14 @@
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
         <title>Travel Planning</title>
     </head>
     <body>
-        <header> <!-- Navigation bar ..Needs styling -->
+        <header>
             <nav class="navbar">
                 <ul class="nav-links">
-                    <li><a href="{{ url_for('planning') }}">Planning</a></li>
+                    <li class="first"><a href="{{ url_for('planning') }}">Planning</a></li>
                     <li><a href="{{ url_for('scenarios') }}">Saved Scenarios</a></li>
                     <li><a href="{{ url_for('tracking') }}">Expense Tracking</a></li>
                     <li><a href="{{ url_for('notes') }}">Notes</a></li>
@@ -22,6 +23,7 @@
         <p>Here, you can view your saved travel scenarios.</p>
         <div class="scenarios">
             {% for scenario in scenarios %}
+            <div class="scenario-card">
                 <h2>Scenario {{ loop.index }}</h2>
                 <p>{{ scenario.name }}</p>
 
@@ -91,6 +93,7 @@
                 <form method="POST" action="{{ url_for('delete_scenario', index=loop.index0) }}">
                     <button type="submit">Delete scenario</button>
                 </form>
+            </div>
             {% else %}
                 <p>No scenarios saved yet.</p>
             {% endfor %}
