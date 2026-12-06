@@ -1,17 +1,17 @@
-.section {
-    background-color: #fcfcfc;
-    margin: 2% 0.5%;
-    width: 94%;
-    padding: 20px;
-    border-radius: 10px;
-}
 
 .inner-section {
-    background-color: #FFF1E5;
+    background-color: rgb(255, 251, 247);
     margin: 1.5% 0.3%;
     width: 95%;
     padding: 20px;
     border-radius: 10px;
+}
+
+.list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding: 0;
 }
 
 .option {
@@ -22,25 +22,26 @@
     padding: 20px;
     border-radius: 10px;
     list-style-type: none;
-}
-
-.list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 16px;
-    padding: 0;
-}
-
-.list > .option {
     flex: 1 1 300px;
     max-width: 500px;
     margin: 0;
 }
 
-.activity-card {
+.option:has(> input[type="checkbox"]:checked) {
+    box-shadow: 0 0 5px 3px rgba(253, 142, 24, 0.5);
+    background-color: #fee3ca;
+}
+
+.hotel-card {
     flex: 1 1 300px;
+    max-width: 350px;
+    margin: 0;
+}
+
+.activity-card {
+    flex: 1 1 200px;
     min-width: 50px;
-    max-width: 500px;
+    max-width: 250px;
     margin: 0;
 }
 
@@ -48,7 +49,7 @@
     position: sticky;
     bottom: 5%;
     left: 95%;
-    background-color: #fcdcc0;
+    background-color: #f6dfce;
     padding: 15px;
     border-radius: 10px;
     width: 300px;

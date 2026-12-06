@@ -3,19 +3,19 @@ body {
     padding: 0px 3%;
     max-width: 100%;
     height: 100%;
-    background-color:#fff7f1;
+    background-color: white;
     color: black;
     overflow: none;
 }
 
 input {
-    padding: 5px;
+    padding: 3px;
     border: 0.5px solid black;
     border-radius: 5px;
 }
 
 button {
-    background-color: #f8dcc7;
+    background-color: #ff7c35;
     color: black;
     border: 0.5px solid black;
     border-radius: 5px;
@@ -46,7 +46,7 @@ button {
 .nav-links a {
     margin: 0 10px;
     text-decoration: underline;
-    color: black;
+    color: rgb(139, 79, 0);
 }
 
 .nav-links a:hover {
@@ -56,6 +56,14 @@ button {
 
 .first {
     margin-left: -35px;
+}
+
+.section {
+    background-color: rgb(252, 242, 233);
+    margin: 2% 0.5%;
+    width: 94%;
+    padding: 20px;
+    border-radius: 10px;
 }
 
 .error {
@@ -74,7 +82,7 @@ button {
     flex: 1 1 340px;
     max-width: 500px;
     box-sizing: border-box;
-    background: #fcfcfc;
+    background-color: rgb(255, 242, 228);
     border: 1px solid #ead8c7;
     border-radius: 10px;
     padding: 20px;

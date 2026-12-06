@@ -4,6 +4,7 @@
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+        <link rel="stylesheet" href="{{ url_for('static', filename='tracking.css') }}">
         <title>Expense Tracking</title>
     </head>
     <body>
@@ -20,309 +21,316 @@
         </header>
 
         <main>
-            <h1>Expense Log</h1>
+            <h1>Expense Tracking</h1>
             <p>This page is used to log what scenario you have chosen. Use this page to track what you would like to spend.</p>
             <p> - Budget log is where you will input your chosen scenario or manually add or remove a purchase.</p>
             <p> - Bill splitting is where you can split the cost of your trip either evenly or based on percentages.</p>
             <p> - Payment log is where you can log your payments as you deposit or pay your portion of your trip.</p>
-            <h2>Budget Log</h2>
-            <p>Import your trip data here. Import your selected scenario here or manually input expenses.</p>
-            {% if budget %}
-                <strong>The budget set for your trip is ${{ budget }}.</strong>
-            {% else %}
-                <p>No budget has been set yet. Set one on the planning page.</p>
-            {% endif %}
-            <h3>Import a saved scenario</h3>
-            {% if saved_scenarios %}
-                <p>Each flight, hotel, and activity will be added as a separate expense. Importing again adds another copy.</p>
-                <form method="POST" action="{{ url_for('tracking') }}">
-                    <input type="hidden" name="action" value="import_scenario">
-                    <label for="scenario-index">Saved scenario</label>
-                    <select id="scenario-index" name="scenario_index" required>
-                        {% for scenario in saved_scenarios %}
-                            <option value="{{ loop.index0 }}">
-                                Scenario {{ loop.index }} - ${{ scenario.total_cost }}
-                            </option>
-                        {% endfor %}
-                    </select>
-                    <button type="submit">Import scenario</button>
-                </form>
-            {% else %}
-                <p>You have no saved scenarios to import. <a href="{{ url_for('scenarios') }}">View saved scenarios</a>.</p>
-            {% endif %}
-            <form id="expense-form" method="POST" action="{{ url_for('tracking') }}"
-                  data-budget="{{ budget or '' }}"
-                  data-budget-type="{{ budget_type or '' }}"
-                  data-current-total="{{ total }}">
-                <input type="hidden" name="action" value="expense">
-
-                <label for="category">Category</label>
-                <input id="category" type="text" name="category"
-                       value="{{ form_data.get('category', '') }}" required>
-
-                <label for="description">Description</label>
-                <input id="description" type="text" name="description"
-                       value="{{ form_data.get('description', '') }}" required>
-
-                <label for="amount">Amount</label>
-                <input id="amount" type="number" name="amount" min="0.01"
-                       max="9999999.99" step="0.01"
-                       value="{{ form_data.get('amount', '') }}" required>
-
-                <button type="submit">Add expense</button>
-            </form>
-
-            {% if error %}
-                <p role="alert">{{ error }}</p>
-            {% endif %}
-
-            <h2>Saved expenses</h2>
-            {% if expenses %}
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Category</th>
-                            <th>Description</th>
-                            <th>Amount</th>
-                            <th>Action</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for expense in expenses %}
-                            <tr>
-                                <td>{{ expense.category }}</td>
-                                <td>{{ expense.description }}</td>
-                                <td>${{ expense.amount }}</td>
-                                <td>
-                                    <form method="POST"
-                                          action="{{ url_for('delete_expense', index=loop.index0) }}">
-                                        <button type="submit">Remove</button>
-                                    </form>
-                                </td>
-                            </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-                <p><strong>Total expenses: ${{ total }}</strong></p>
-                   <strong>The budget set for your trip is ${{ budget }}.</strong>
-            {% else %}
-                <p>No expenses saved yet.</p>
-                <p><strong>Total expenses: ${{ total }}</strong></p>
-            {% endif %}
-
-            <section aria-labelledby="split-heading">
-                <h2 id="split-heading">Bill Splitting</h2>
-                <p>Split the cost either evenly or based on percentages.</p>
-                <form method="POST" action="{{ url_for('tracking') }}">
-                    <input type="hidden" name="action" value="split">
-
-                    <label for="split-total">Total amount</label>
-                    <input id="split-total" type="number" name="total" min="0.01"
-                           step="0.01" value="{{ split_total }}" required>
-
-                    <label for="split-mode">Split method</label>
-                    <select id="split-mode" name="mode">
-                        <option value="even" {% if split_mode == "even" %}selected{% endif %}>
-                            Even split
-                        </option>
-                        <option value="percent" {% if split_mode == "percent" %}selected{% endif %}>
-                            Percentage split
-                        </option>
-                    </select>
-
-                    <div id="split-people">
-                        {% for person in split_people %}
-                            <div class="split-person">
-                                <label>
-                                    Name
-                                    <input type="text" name="name" value="{{ person.name }}" required>
-                                </label>
-                                <label class="percent-label"
-                                       {% if split_mode != "percent" %}hidden{% endif %}>
-                                    Percentage
-                                    <input class="percent-input" type="number" name="percent"
-                                           min="0" max="100" step="0.01"
-                                           value="{{ person.percent }}"
-                                           {% if split_mode != "percent" %}disabled{% else %}required{% endif %}>
-                                </label>
-                                <button type="button" class="remove-person"
-                                        {% if loop.length == 1 %}disabled{% endif %}>Remove</button>
-                            </div>
-                        {% endfor %}
-                    </div>
-                    <p>At least one person must remain in the split.</p>
-
-                    <p id="percent-total" aria-live="polite"></p>
-                    <button type="button" id="add-person">Add person</button>
-                    <button type="submit">Split bill</button>
-                </form>
-
-                {% if split_error %}
-                    <p role="alert">{{ split_error }}</p>
-                {% endif %}
-
-                <h3>Saved bill splits</h3>
-                {% if saved_bill_splits %}
-                    {% for saved_split in saved_bill_splits %}
-                        <div>
-                            <h4>
-                                ${{ saved_split.total }}
-                                ({{ "Even split" if saved_split.mode == "even" else "Percentage split" }})
-                            </h4>
-                            <ul>
-                                {% for person in saved_split.people %}
-                                    <li>
-                                        {{ person.name }}
-                                        {% if person.percent is defined %}({{ person.percent }}%){% endif %}:
-                                        ${{ person.amount }}
-                                    </li>
-                                {% endfor %}
-                            </ul>
-                            <form method="POST"
-                                  action="{{ url_for('delete_bill_split', index=loop.index0) }}">
-                                <button type="submit">Remove saved split</button>
-                            </form>
-                        </div>
-                    {% endfor %}
+            
+            <div class="section">
+                <h2>Budget Log</h2>
+                <p>Import your selected scenario here or manually input expenses.</p>
+                {% if budget %}
+                    <strong>The budget set for your trip is ${{ budget }}.</strong>
                 {% else %}
-                    <p>No saved bill splits yet.</p>
+                    <p>No budget has been set yet. Set one on the planning page.</p>
                 {% endif %}
-            </section>
-
-            <section aria-labelledby="payments-heading">
-                <h2 id="payments-heading">Payment Log</h2>
-                <p>Log your payments here as you deposit or pay your portion of your trip.</p>
-
-                <h3>People</h3>
-                <form method="POST" action="{{ url_for('tracking') }}">
-                    <input type="hidden" name="action" value="add_payment_person">
-                    <label for="payment-person-name">Add a person</label>
-                    <input id="payment-person-name" type="text" name="payment_person_name" required>
-                    <button type="submit">Add person</button>
-                </form>
-
-                {% if payment_people %}
-                    <ul>
-                        {% for person in payment_people %}
-                            <li>
-                                {{ person.name }}
-                                {% if person.active %}
-                                    <form method="POST" action="{{ url_for('tracking') }}">
-                                        <input type="hidden" name="action" value="remove_payment_person">
-                                        <input type="hidden" name="payment_person_name"
-                                               value="{{ person.name }}">
-                                        <button type="submit">Remove from new purchases</button>
-                                    </form>
-                                {% else %}
-                                    <span>(removed from new purchases)</span>
-                                    <form method="POST" action="{{ url_for('tracking') }}">
-                                        <input type="hidden" name="action" value="add_payment_person">
-                                        <input type="hidden" name="payment_person_name"
-                                               value="{{ person.name }}">
-                                        <button type="submit">Restore person</button>
-                                    </form>
-                                {% endif %}
-                            </li>
-                        {% endfor %}
-                    </ul>
-                {% else %}
-                    <p>Add people to create payment columns.</p>
-                {% endif %}
-
-                {% if payment_error %}
-                    <p role="alert">{{ payment_error }}</p>
-                {% endif %}
-
-                {% if active_payment_people %}
-                    <h3>Record a purchase</h3>
+                <h3>Import a saved scenario</h3>
+                {% if saved_scenarios %}
+                    <p>Each flight, hotel, and activity will be added as a separate expense. Importing again adds another copy.</p>
                     <form method="POST" action="{{ url_for('tracking') }}">
-                        <input type="hidden" name="action" value="add_payment_purchase">
-                        <div>
-                            <label for="payment-description">What was the purchase for?</label>
-                            <input id="payment-description" type="text" name="payment_description"
-                                   value="{{ payment_purchase.description }}" required>
-                        </div>
-                        <table>
-                            <thead>
-                                <tr>
-                                    {% for person in active_payment_people %}
-                                        <th scope="col">{{ person.name }}</th>
-                                    {% endfor %}
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr>
-                                    {% for person in active_payment_people %}
-                                        <td>
-                                            <input type="number" name="payment_amount_{{ loop.index0 }}"
-                                                   min="0" max="9999999.99" step="0.01"
-                                                   value="{{ payment_purchase.amounts.get(person.name, '') }}"
-                                                   aria-label="Amount paid by {{ person.name }}">
-                                        </td>
-                                    {% endfor %}
-                                </tr>
-                            </tbody>
-                        </table>
-                        <p>Leave the amount blank for anyone who did not pay toward this purchase.</p>
-                        <button type="submit">Save purchase</button>
+                        <input type="hidden" name="action" value="import_scenario">
+                        <label for="scenario-index">Saved scenario</label>
+                        <select id="scenario-index" name="scenario_index" required>
+                            {% for scenario in saved_scenarios %}
+                                <option value="{{ loop.index0 }}">
+                                    Scenario {{ loop.index }} - ${{ scenario.total_cost }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                        <button type="submit">Import scenario</button>
                     </form>
+                {% else %}
+                    <p>You have no saved scenarios to import. <a href="{{ url_for('scenarios') }}">View saved scenarios</a>.</p>
+                {% endif %}
+                <form id="expense-form" method="POST" action="{{ url_for('tracking') }}"
+                    data-budget="{{ budget or '' }}"
+                    data-budget-type="{{ budget_type or '' }}"
+                    data-current-total="{{ total }}">
+                    <input type="hidden" name="action" value="expense">
+
+                    <label for="category">Category:</label>
+                    <input id="category" type="text" name="category"
+                        value="{{ form_data.get('category', '') }}" required>
+
+                    <label for="description">Description:</label>
+                    <input id="description" type="text" name="description"
+                        value="{{ form_data.get('description', '') }}" required>
+
+                    <label for="amount">Cost: $</label>
+                    <input id="amount" type="number" name="amount" min="0.01"
+                        max="9999999.99" step="0.01"
+                        value="{{ form_data.get('amount', '') }}" required>
+
+                    <button type="submit">Add expense</button>
+                </form>
+            
+                {% if error %}
+                    <p role="alert">{{ error }}</p>
                 {% endif %}
 
-                <h3>Payment history and totals</h3>
-                {% if payment_people %}
+                <h2>Saved expenses</h2>
+                {% if expenses %}
                     <table>
                         <thead>
                             <tr>
-                                <th scope="col">Purchase</th>
-                                {% for person in payment_people %}
-                                    <th scope="col">
-                                        {{ person.name }}
-                                        {% if not person.active %}(removed){% endif %}
-                                    </th>
-                                {% endfor %}
-                                <th scope="col">Purchase total</th>
-                                <th>Action</th>
+                                <th>Category</th>
+                                <th>Description</th>
+                                <th>Cost</th>
+                                <th> </th>
                             </tr>
                         </thead>
                         <tbody>
-                            {% for purchase in payment_purchases %}
+                            {% for expense in expenses %}
                                 <tr>
-                                    <th scope="row">{{ purchase.description }}</th>
-                                    {% for person in payment_people %}
-                                        <td>
-                                            ${{ purchase.amounts.get(person.name, "0.00") }}
-                                        </td>
-                                    {% endfor %}
-                                    <td>${{ "%.2f"|format(purchase.total) }}</td>
+                                    <td>{{ expense.category }}</td>
+                                    <td>{{ expense.description }}</td>
+                                    <td>${{ expense.amount }}</td>
                                     <td>
                                         <form method="POST"
-                                              action="{{ url_for('delete_payment', index=loop.index0) }}">
+                                            action="{{ url_for('delete_expense', index=loop.index0) }}">
                                             <button type="submit">Remove</button>
                                         </form>
                                     </td>
                                 </tr>
-                            {% else %}
-                                <tr>
-                                    <td colspan="{{ payment_people|length + 3 }}">
-                                        No purchases recorded yet.
-                                    </td>
-                                </tr>
                             {% endfor %}
                         </tbody>
-                        <tfoot>
-                            <tr>
-                                <th scope="row">Total paid</th>
-                                {% for person in payment_people %}
-                                    <td>${{ "%.2f"|format(person.total) }}</td>
-                                {% endfor %}
-                                <td>${{ "%.2f"|format(payment_total) }}</td>
-                                <td></td>
-                            </tr>
-                        </tfoot>
                     </table>
+                    <p><strong>Total expenses: ${{ total }}</strong></p>
+                    <strong>The budget set for your trip is ${{ budget }}.</strong>
                 {% else %}
-                    <p>Add people to start a payment history.</p>
+                    <p>No expenses saved yet.</p>
+                    <p><strong>Total expenses: ${{ total }}</strong></p>
                 {% endif %}
+            </div>
+
+            <section aria-labelledby="split-heading">
+                <div class="section">
+                    <h2 id="split-heading">Bill Splitting</h2>
+                    <p>Split the cost either evenly or based on percentages.</p>
+                    <form method="POST" action="{{ url_for('tracking') }}">
+                        <input type="hidden" name="action" value="split">
+
+                        <label for="split-total">Total amount</label>
+                        <input id="split-total" type="number" name="total" min="0.01"
+                            step="0.01" value="{{ split_total }}" required>
+
+                        <label for="split-mode">Split method</label>
+                        <select id="split-mode" name="mode">
+                            <option value="even" {% if split_mode == "even" %}selected{% endif %}>
+                                Even split
+                            </option>
+                            <option value="percent" {% if split_mode == "percent" %}selected{% endif %}>
+                                Percentage split
+                            </option>
+                        </select>
+
+                        <div id="split-people">
+                            {% for person in split_people %}
+                                <div class="split-person">
+                                    <label>
+                                        Name
+                                        <input type="text" name="name" value="{{ person.name }}" required>
+                                    </label>
+                                    <label class="percent-label"
+                                        {% if split_mode != "percent" %}hidden{% endif %}>
+                                        Percentage
+                                        <input class="percent-input" type="number" name="percent"
+                                            min="0" max="100" step="0.01"
+                                            value="{{ person.percent }}"
+                                            {% if split_mode != "percent" %}disabled{% else %}required{% endif %}>
+                                    </label>
+                                    <button type="button" class="remove-person"
+                                            {% if loop.length == 1 %}disabled{% endif %}>Remove</button>
+                                </div>
+                            {% endfor %}
+                        </div>
+                        <p>At least one person must remain in the split.</p>
+
+                        <p id="percent-total" aria-live="polite"></p>
+                        <button type="button" id="add-person">Add person</button>
+                        <button type="submit">Split bill</button>
+                    </form>
+
+                    {% if split_error %}
+                        <p role="alert">{{ split_error }}</p>
+                    {% endif %}
+
+                    <h3>Saved bill splits</h3>
+                    {% if saved_bill_splits %}
+                        {% for saved_split in saved_bill_splits %}
+                            <div>
+                                <h4>
+                                    ${{ saved_split.total }}
+                                    ({{ "Even split" if saved_split.mode == "even" else "Percentage split" }})
+                                </h4>
+                                <ul>
+                                    {% for person in saved_split.people %}
+                                        <li>
+                                            {{ person.name }}
+                                            {% if person.percent is defined %}({{ person.percent }}%){% endif %}:
+                                            ${{ person.amount }}
+                                        </li>
+                                    {% endfor %}
+                                </ul>
+                                <form method="POST"
+                                    action="{{ url_for('delete_bill_split', index=loop.index0) }}">
+                                    <button type="submit">Remove saved split</button>
+                                </form>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <p>No saved bill splits yet.</p>
+                    {% endif %}
+                </section>
+            </div>
+
+            <div class="section">
+                <section aria-labelledby="payments-heading">
+                    <h2 id="payments-heading">Payment Log</h2>
+                    <p>Log your payments here as you deposit or pay your portion of your trip.</p>
+
+                    <h3>People</h3>
+                    <form method="POST" action="{{ url_for('tracking') }}">
+                        <input type="hidden" name="action" value="add_payment_person">
+                        <label for="payment-person-name">Add a person</label>
+                        <input id="payment-person-name" type="text" name="payment_person_name" required>
+                        <button type="submit">Add person</button>
+                    </form>
+
+                    {% if payment_people %}
+                        <ul>
+                            {% for person in payment_people %}
+                                <li>
+                                    {{ person.name }}
+                                    {% if person.active %}
+                                        <form method="POST" action="{{ url_for('tracking') }}">
+                                            <input type="hidden" name="action" value="remove_payment_person">
+                                            <input type="hidden" name="payment_person_name"
+                                                value="{{ person.name }}">
+                                            <button type="submit">Remove from new purchases</button>
+                                        </form>
+                                    {% else %}
+                                        <span>(removed from new purchases)</span>
+                                        <form method="POST" action="{{ url_for('tracking') }}">
+                                            <input type="hidden" name="action" value="add_payment_person">
+                                            <input type="hidden" name="payment_person_name"
+                                                value="{{ person.name }}">
+                                            <button type="submit">Restore person</button>
+                                        </form>
+                                    {% endif %}
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <p>Add people to create payment columns.</p>
+                    {% endif %}
+
+                    {% if payment_error %}
+                        <p role="alert">{{ payment_error }}</p>
+                    {% endif %}
+
+                    {% if active_payment_people %}
+                        <h3>Record a purchase</h3>
+                        <form method="POST" action="{{ url_for('tracking') }}">
+                            <input type="hidden" name="action" value="add_payment_purchase">
+                            <div>
+                                <label for="payment-description">What was the purchase for?</label>
+                                <input id="payment-description" type="text" name="payment_description"
+                                    value="{{ payment_purchase.description }}" required>
+                            </div>
+                            <table>
+                                <thead>
+                                    <tr>
+                                        {% for person in active_payment_people %}
+                                            <th scope="col">{{ person.name }}</th>
+                                        {% endfor %}
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        {% for person in active_payment_people %}
+                                            <td>
+                                                <input type="number" name="payment_amount_{{ loop.index0 }}"
+                                                    min="0" max="9999999.99" step="0.01"
+                                                    value="{{ payment_purchase.amounts.get(person.name, '') }}"
+                                                    aria-label="Amount paid by {{ person.name }}">
+                                            </td>
+                                        {% endfor %}
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <p>Leave the amount blank for anyone who did not pay toward this purchase.</p>
+                            <button type="submit">Save purchase</button>
+                        </form>
+                    {% endif %}
+
+                    <h3>Payment history and totals</h3>
+                    {% if payment_people %}
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th scope="col">Purchase</th>
+                                    {% for person in payment_people %}
+                                        <th scope="col">
+                                            {{ person.name }}
+                                            {% if not person.active %}(removed){% endif %}
+                                        </th>
+                                    {% endfor %}
+                                    <th scope="col">Purchase total</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for purchase in payment_purchases %}
+                                    <tr>
+                                        <th scope="row">{{ purchase.description }}</th>
+                                        {% for person in payment_people %}
+                                            <td>
+                                                ${{ purchase.amounts.get(person.name, "0.00") }}
+                                            </td>
+                                        {% endfor %}
+                                        <td>${{ "%.2f"|format(purchase.total) }}</td>
+                                        <td>
+                                            <form method="POST"
+                                                action="{{ url_for('delete_payment', index=loop.index0) }}">
+                                                <button type="submit">Remove</button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                {% else %}
+                                    <tr>
+                                        <td colspan="{{ payment_people|length + 3 }}">
+                                            No purchases recorded yet.
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <th scope="row">Total paid</th>
+                                    {% for person in payment_people %}
+                                        <td>${{ "%.2f"|format(person.total) }}</td>
+                                    {% endfor %}
+                                    <td>${{ "%.2f"|format(payment_total) }}</td>
+                                    <td></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    {% else %}
+                        <p>Add people to start a payment history.</p>
+                    {% endif %}
+                </div>
             </section>
         </main>
 
