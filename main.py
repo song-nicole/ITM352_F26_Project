@@ -154,16 +154,6 @@ def flight_suggestions():
     suggestions = search_serpapi_flight_suggestions(query) if len(query) >= 2 else []
     return jsonify(suggestions=suggestions)
 
-#Checks if user inputted airport ID exists in SerpApi flight suggestions
-def airport_id_exists(airport_id):
-    suggestions = search_serpapi_flight_suggestions(airport_id)
-
-    return any(
-        str(airport.get("id") or "").upper() == airport_id
-        for suggestion in suggestions
-        for airport in (suggestion.get("airports") or [])
-    )
-
 #planning.html flights api search form
 @app.route("/flights/api", methods=["POST"])
 def flights_api():
@@ -216,21 +206,19 @@ def flights_api():
             **saved_items_for(session["passcode"]),
         )
 
-    if not airport_id_exists(departure_airport) or not airport_id_exists(
-        destination_airport
-    ):
-        return render_template(
-            "planning.html",
-            flights_error="Enter valid airport IDs.",
-            **saved_items_for(session["passcode"]),
-        )
-
     results = search_serpapi_flights(
         departure_airport,
         destination_airport,
         departure_date,
         return_date or None,
     )
+
+    if results.get("error"):
+        return render_template(
+            "planning.html",
+            flights_error=f"Flight search failed: {results['error']}",
+            **saved_items_for(session["passcode"]),
+        )
 
     flight_options = create_flight_options(results)
     session["api_flight_options"] = flight_options
@@ -304,11 +292,13 @@ def flights():
 
     if request.method == "POST":
         #Get the user's input for the airport destination
-        destination_airport = request.form.get("destination_airport", "").strip().lower()
+        destination_airport = request.form.get("destination_airport", "").strip().upper()
         flight_number = request.form.get("flight_number", "").strip()
         departure_date = request.form.get("departure_date", "").strip()
-        return_airport = request.form.get("return_airport", "").strip().lower()
+        departure_time = request.form.get("departure_time", "").strip()
+        return_airport = request.form.get("return_airport", "").strip().upper() 
         return_date = request.form.get("return_date", "").strip()
+        return_time = request.form.get("return_time", "").strip()
         flight_price = request.form.get("flight_price", "").strip()
         
         #Store the user's input in flights.json
@@ -319,8 +309,10 @@ def flights():
             "destination_airport": destination_airport,
             "flight_number": flight_number,
             "departure_date": departure_date,
+            "departure_time": departure_time,
             "return_airport": return_airport,
             "return_date": return_date,
+            "return_time": return_time,
             "flight_price": flight_price,
         }
 
@@ -341,7 +333,7 @@ def flights():
                                    flights_error="Incomplete. Please enter more information.",
                                    **saved_items_for(passcode),)
         else:
-            if any([destination_airport, flight_number, departure_date, return_airport, return_date]):
+            if any([destination_airport, flight_number, departure_date, departure_time, return_airport, return_date, return_time]):
                 flight_records.append(flight_record)
             save_flights(flights)
 

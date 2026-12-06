@@ -245,6 +245,110 @@
             ],
             "activities": [],
             "total_cost": "1714.00"
+        },
+        {
+            "name": "",
+            "flights": [
+                {
+                    "destination_airport": "JJK",
+                    "flight_number": "342",
+                    "departure_date": "2026-12-15",
+                    "departure_time": "21:45",
+                    "return_airport": "FEA",
+                    "return_date": "",
+                    "return_time": "12:24",
+                    "flight_price": "34"
+                },
+                {
+                    "flight_price": "1045",
+                    "api_details": {
+                        "flights": [
+                            {
+                                "arrival": {
+                                    "airport": {
+                                        "id": "ORD",
+                                        "name": "Chicago O'Hare International Airport"
+                                    },
+                                    "date": "2026-12-10",
+                                    "time": "07:20"
+                                },
+                                "departure": {
+                                    "airport": {
+                                        "id": "HNL",
+                                        "name": "Daniel K. Inouye International Airport"
+                                    },
+                                    "date": "2026-12-09",
+                                    "time": "19:00"
+                                },
+                                "flight_number": "AA 74"
+                            },
+                            {
+                                "arrival": {
+                                    "airport": {
+                                        "id": "CLE",
+                                        "name": "Cleveland Hopkins International Airport"
+                                    },
+                                    "date": "2026-12-10",
+                                    "time": "12:04"
+                                },
+                                "departure": {
+                                    "airport": {
+                                        "id": "ORD",
+                                        "name": "Chicago O'Hare International Airport"
+                                    },
+                                    "date": "2026-12-10",
+                                    "time": "09:30"
+                                },
+                                "flight_number": "AA 5441"
+                            },
+                            {
+                                "arrival": {
+                                    "airport": {
+                                        "id": "JFK",
+                                        "name": "John F. Kennedy International Airport"
+                                    },
+                                    "date": "2026-12-10",
+                                    "time": "19:50"
+                                },
+                                "departure": {
+                                    "airport": {
+                                        "id": "CLE",
+                                        "name": "Cleveland Hopkins International Airport"
+                                    },
+                                    "date": "2026-12-10",
+                                    "time": "17:46"
+                                },
+                                "flight_number": "AA 4670"
+                            }
+                        ],
+                        "price": 1045,
+                        "layovers": [
+                            {
+                                "airport_id": "ORD",
+                                "airport_name": "Chicago O'Hare International Airport",
+                                "duration_minutes": 130,
+                                "overnight": false
+                            },
+                            {
+                                "airport_id": "CLE",
+                                "airport_name": "Cleveland Hopkins International Airport",
+                                "duration_minutes": 342,
+                                "overnight": false
+                            }
+                        ]
+                    }
+                }
+            ],
+            "hotels": [
+                {
+                    "hotel_name": "Hilton Hawaiian Village - Many Dates Available!",
+                    "check_in_date": "2026-12-16",
+                    "check_out_date": "2026-12-24",
+                    "hotel_price": "9331"
+                }
+            ],
+            "activities": [],
+            "total_cost": "10410.00"
         }
     ]
 }
