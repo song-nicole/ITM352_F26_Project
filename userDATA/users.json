@@ -17,5 +17,11 @@
     "Boo": {
         "passcode": "5678",
         "collaborators": []
+    },
+    "test": {
+        "passcode": "4321",
+        "collaborators": [
+            "kai"
+        ]
     }
 }
