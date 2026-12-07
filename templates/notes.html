@@ -25,19 +25,22 @@
             <br><br>
             <textarea name="content" placeholder="Enter your travel notes here..." required></textarea>
             <br>
-            <input type="submit" value="Save Notes">
+            <button type="submit" value="Save Notes">
+                Save Notes
+            </button>
         </form>
-
-        {% for note in notes %}
-            <div class="note">
-                <h3>{{ note.title }}</h3>
-                <p>{{ note.content }}</p>
-                <form method="POST" action="{{ url_for('delete_note', index=loop.index0) }}">
-                    <button type="submit">Delete note</button>
-                </form>
-            </div>
-        {% else %}
-            <p>No notes available.</p>
-        {% endfor %}
+        <div class="notes">
+            {% for note in notes %}
+                <div class="note-card">
+                    <h3>{{ note.title }}</h3>
+                    <p>{{ note.content }}</p>
+                    <form method="POST" action="{{ url_for('delete_note', index=loop.index0) }}">
+                        <button type="submit">Delete note</button>
+                    </form>
+                </div>
+            {% else %}
+                <p>No saved notes.</p>
+            {% endfor %}
+        </div>
     </body>
 </html>

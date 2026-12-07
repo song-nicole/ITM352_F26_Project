@@ -235,34 +235,60 @@
     ],
     "bb": [
         {
-            "name": "Nada",
+            "name": "",
             "flights": [
                 {
-                    "flight_price": "664",
+                    "flight_price": "1142",
                     "api_details": {
                         "flights": [
+                            {
+                                "arrival": {
+                                    "airport": {
+                                        "id": "LAX",
+                                        "name": "Los Angeles International Airport"
+                                    },
+                                    "date": "2026-12-10",
+                                    "time": "06:30"
+                                },
+                                "departure": {
+                                    "airport": {
+                                        "id": "HNL",
+                                        "name": "Daniel K. Inouye International Airport"
+                                    },
+                                    "date": "2026-12-09",
+                                    "time": "22:59"
+                                },
+                                "flight_number": "DL 658"
+                            },
                             {
                                 "arrival": {
                                     "airport": {
                                         "id": "JFK",
                                         "name": "John F. Kennedy International Airport"
                                     },
-                                    "date": "2026-12-16",
-                                    "time": "15:37"
+                                    "date": "2026-12-10",
+                                    "time": "19:40"
                                 },
                                 "departure": {
                                     "airport": {
                                         "id": "LAX",
                                         "name": "Los Angeles International Airport"
                                     },
-                                    "date": "2026-12-16",
-                                    "time": "07:20"
+                                    "date": "2026-12-10",
+                                    "time": "11:20"
                                 },
-                                "flight_number": "DL 979"
+                                "flight_number": "DL 991"
                             }
                         ],
-                        "price": 664,
-                        "layovers": []
+                        "price": 1142,
+                        "layovers": [
+                            {
+                                "airport_id": "LAX",
+                                "airport_name": "Los Angeles International Airport",
+                                "duration_minutes": 290,
+                                "overnight": false
+                            }
+                        ]
                     }
                 }
             ],
@@ -272,105 +298,7 @@
                     "check_in_date": "2026-12-16",
                     "check_out_date": "2026-12-24",
                     "hotel_price": "1050"
-                }
-            ],
-            "activities": [],
-            "total_cost": "1714.00"
-        },
-        {
-            "name": "",
-            "flights": [
-                {
-                    "destination_airport": "JJK",
-                    "flight_number": "342",
-                    "departure_date": "2026-12-15",
-                    "departure_time": "21:45",
-                    "return_airport": "FEA",
-                    "return_date": "",
-                    "return_time": "12:24",
-                    "flight_price": "34"
                 },
-                {
-                    "flight_price": "1045",
-                    "api_details": {
-                        "flights": [
-                            {
-                                "arrival": {
-                                    "airport": {
-                                        "id": "ORD",
-                                        "name": "Chicago O'Hare International Airport"
-                                    },
-                                    "date": "2026-12-10",
-                                    "time": "07:20"
-                                },
-                                "departure": {
-                                    "airport": {
-                                        "id": "HNL",
-                                        "name": "Daniel K. Inouye International Airport"
-                                    },
-                                    "date": "2026-12-09",
-                                    "time": "19:00"
-                                },
-                                "flight_number": "AA 74"
-                            },
-                            {
-                                "arrival": {
-                                    "airport": {
-                                        "id": "CLE",
-                                        "name": "Cleveland Hopkins International Airport"
-                                    },
-                                    "date": "2026-12-10",
-                                    "time": "12:04"
-                                },
-                                "departure": {
-                                    "airport": {
-                                        "id": "ORD",
-                                        "name": "Chicago O'Hare International Airport"
-                                    },
-                                    "date": "2026-12-10",
-                                    "time": "09:30"
-                                },
-                                "flight_number": "AA 5441"
-                            },
-                            {
-                                "arrival": {
-                                    "airport": {
-                                        "id": "JFK",
-                                        "name": "John F. Kennedy International Airport"
-                                    },
-                                    "date": "2026-12-10",
-                                    "time": "19:50"
-                                },
-                                "departure": {
-                                    "airport": {
-                                        "id": "CLE",
-                                        "name": "Cleveland Hopkins International Airport"
-                                    },
-                                    "date": "2026-12-10",
-                                    "time": "17:46"
-                                },
-                                "flight_number": "AA 4670"
-                            }
-                        ],
-                        "price": 1045,
-                        "layovers": [
-                            {
-                                "airport_id": "ORD",
-                                "airport_name": "Chicago O'Hare International Airport",
-                                "duration_minutes": 130,
-                                "overnight": false
-                            },
-                            {
-                                "airport_id": "CLE",
-                                "airport_name": "Cleveland Hopkins International Airport",
-                                "duration_minutes": 342,
-                                "overnight": false
-                            }
-                        ]
-                    }
-                }
-            ],
-            "hotels": [
                 {
                     "hotel_name": "Hilton Hawaiian Village - Many Dates Available!",
                     "check_in_date": "2026-12-16",
@@ -379,7 +307,7 @@
                 }
             ],
             "activities": [],
-            "total_cost": "10410.00"
+            "total_cost": "11523.00"
         }
     ]
 }

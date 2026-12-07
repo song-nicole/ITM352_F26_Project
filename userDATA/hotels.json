@@ -78,6 +78,36 @@
                 "check_in_date": "2026-12-16",
                 "check_out_date": "2026-12-25",
                 "hotel_price": "534"
+            },
+            {
+                "hotel_name": "Ssrstrewr",
+                "check_in_date": "2026-12-17",
+                "check_out_date": "2026-12-23",
+                "hotel_price": "0"
+            },
+            {
+                "hotel_name": "Crowne Plaza Newark Airport, an IHG Hotel",
+                "check_in_date": "2026-12-16",
+                "check_out_date": "2026-12-24",
+                "hotel_price": "751"
+            },
+            {
+                "hotel_name": "500 Estates",
+                "check_in_date": "2026-12-16",
+                "check_out_date": "2026-12-24",
+                "hotel_price": "678"
+            },
+            {
+                "hotel_name": "Homewood Suites by Hilton Newark-Cranford",
+                "check_in_date": "2026-12-16",
+                "check_out_date": "2026-12-24",
+                "hotel_price": "1157"
+            },
+            {
+                "hotel_name": "Holiday Inn Express & Suites Linden - Newark South by IHG",
+                "check_in_date": "2026-12-16",
+                "check_out_date": "2026-12-24",
+                "hotel_price": "1078"
             }
         ]
     }

@@ -78,16 +78,6 @@
                 "flight_price": ""
             },
             {
-                "destination_airport": "ALFALFA",
-                "flight_number": "e243",
-                "departure_date": "2026-12-16",
-                "departure_time": "",
-                "return_airport": "",
-                "return_date": "",
-                "return_time": "",
-                "flight_price": ""
-            },
-            {
                 "destination_airport": "HHH",
                 "flight_number": "",
                 "departure_date": "2026-12-21",
@@ -96,6 +86,246 @@
                 "return_date": "",
                 "return_time": "",
                 "flight_price": ""
+            },
+            {
+                "flight_price": "743",
+                "api_details": {
+                    "flights": [
+                        {
+                            "arrival": {
+                                "airport": {
+                                    "id": "SEA",
+                                    "name": "Seattle-Tacoma International Airport"
+                                },
+                                "date": "2026-12-15",
+                                "time": "10:37"
+                            },
+                            "departure": {
+                                "airport": {
+                                    "id": "JFK",
+                                    "name": "John F. Kennedy International Airport"
+                                },
+                                "date": "2026-12-15",
+                                "time": "07:00"
+                            },
+                            "flight_number": "AS 21"
+                        },
+                        {
+                            "arrival": {
+                                "airport": {
+                                    "id": "OGG",
+                                    "name": "Kahului Airport"
+                                },
+                                "date": "2026-12-15",
+                                "time": "18:56"
+                            },
+                            "departure": {
+                                "airport": {
+                                    "id": "SEA",
+                                    "name": "Seattle-Tacoma International Airport"
+                                },
+                                "date": "2026-12-15",
+                                "time": "14:35"
+                            },
+                            "flight_number": "AS 223"
+                        },
+                        {
+                            "arrival": {
+                                "airport": {
+                                    "id": "HNL",
+                                    "name": "Daniel K. Inouye International Airport"
+                                },
+                                "date": "2026-12-15",
+                                "time": "20:26"
+                            },
+                            "departure": {
+                                "airport": {
+                                    "id": "OGG",
+                                    "name": "Kahului Airport"
+                                },
+                                "date": "2026-12-15",
+                                "time": "19:43"
+                            },
+                            "flight_number": "AS 1175"
+                        }
+                    ],
+                    "price": 743,
+                    "layovers": [
+                        {
+                            "airport_id": "SEA",
+                            "airport_name": "Seattle-Tacoma International Airport",
+                            "duration_minutes": 238,
+                            "overnight": false
+                        },
+                        {
+                            "airport_id": "OGG",
+                            "airport_name": "Kahului Airport",
+                            "duration_minutes": 47,
+                            "overnight": false
+                        }
+                    ]
+                }
+            },
+            {
+                "flight_price": "871",
+                "api_details": {
+                    "flights": [
+                        {
+                            "arrival": {
+                                "airport": {
+                                    "id": "HNL",
+                                    "name": "Daniel K. Inouye International Airport"
+                                },
+                                "date": "2026-12-15",
+                                "time": "14:55"
+                            },
+                            "departure": {
+                                "airport": {
+                                    "id": "JFK",
+                                    "name": "John F. Kennedy International Airport"
+                                },
+                                "date": "2026-12-15",
+                                "time": "08:40"
+                            },
+                            "flight_number": "AS 829"
+                        }
+                    ],
+                    "price": 871,
+                    "layovers": []
+                }
+            },
+            {
+                "flight_price": "969",
+                "api_details": {
+                    "flights": [
+                        {
+                            "arrival": {
+                                "airport": {
+                                    "id": "ORD",
+                                    "name": "Chicago O'Hare International Airport"
+                                },
+                                "date": "2026-12-15",
+                                "time": "09:42"
+                            },
+                            "departure": {
+                                "airport": {
+                                    "id": "JFK",
+                                    "name": "John F. Kennedy International Airport"
+                                },
+                                "date": "2026-12-15",
+                                "time": "07:27"
+                            },
+                            "flight_number": "AA 2819"
+                        },
+                        {
+                            "arrival": {
+                                "airport": {
+                                    "id": "HNL",
+                                    "name": "Daniel K. Inouye International Airport"
+                                },
+                                "date": "2026-12-15",
+                                "time": "16:48"
+                            },
+                            "departure": {
+                                "airport": {
+                                    "id": "ORD",
+                                    "name": "Chicago O'Hare International Airport"
+                                },
+                                "date": "2026-12-15",
+                                "time": "11:10"
+                            },
+                            "flight_number": "AA 75"
+                        }
+                    ],
+                    "price": 969,
+                    "layovers": [
+                        {
+                            "airport_id": "ORD",
+                            "airport_name": "Chicago O'Hare International Airport",
+                            "duration_minutes": 88,
+                            "overnight": false
+                        }
+                    ]
+                }
+            },
+            {
+                "flight_price": "1012",
+                "api_details": {
+                    "flights": [
+                        {
+                            "arrival": {
+                                "airport": {
+                                    "id": "SFO",
+                                    "name": "San Francisco International Airport"
+                                },
+                                "date": "2026-12-15",
+                                "time": "13:06"
+                            },
+                            "departure": {
+                                "airport": {
+                                    "id": "JFK",
+                                    "name": "John F. Kennedy International Airport"
+                                },
+                                "date": "2026-12-15",
+                                "time": "09:30"
+                            },
+                            "flight_number": "AS 227"
+                        },
+                        {
+                            "arrival": {
+                                "airport": {
+                                    "id": "LAX",
+                                    "name": "Los Angeles International Airport"
+                                },
+                                "date": "2026-12-15",
+                                "time": "16:32"
+                            },
+                            "departure": {
+                                "airport": {
+                                    "id": "SFO",
+                                    "name": "San Francisco International Airport"
+                                },
+                                "date": "2026-12-15",
+                                "time": "15:07"
+                            },
+                            "flight_number": "AS 658"
+                        },
+                        {
+                            "arrival": {
+                                "airport": {
+                                    "id": "HNL",
+                                    "name": "Daniel K. Inouye International Airport"
+                                },
+                                "date": "2026-12-15",
+                                "time": "21:12"
+                            },
+                            "departure": {
+                                "airport": {
+                                    "id": "LAX",
+                                    "name": "Los Angeles International Airport"
+                                },
+                                "date": "2026-12-15",
+                                "time": "17:10"
+                            },
+                            "flight_number": "AS 809"
+                        }
+                    ],
+                    "price": 1012,
+                    "layovers": [
+                        {
+                            "airport_id": "SFO",
+                            "airport_name": "San Francisco International Airport",
+                            "duration_minutes": 121,
+                            "overnight": false
+                        },
+                        {
+                            "airport_id": "LAX",
+                            "airport_name": "Los Angeles International Airport",
+                            "duration_minutes": 38,
+                            "overnight": false
+                        }
+                    ]
+                }
             }
         ]
     }

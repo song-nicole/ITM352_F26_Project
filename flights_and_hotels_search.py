@@ -101,7 +101,7 @@ def create_flight_options(flight_results):
                 ],
             })
 
-            if len(options) == 5:
+            if len(options) == 6:
                 return options
 
     return options
@@ -141,7 +141,7 @@ def create_hotel_options(hotel_results):
     properties = hotel_results.get("properties", []) or []
     options = []
 
-    for hotel in properties[:5]:
+    for hotel in properties[:6]:
         rate_per_night = hotel.get("rate_per_night") or {}
         total_rate = hotel.get("total_rate") or {}
 

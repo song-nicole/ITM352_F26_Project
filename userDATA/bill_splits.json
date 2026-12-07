@@ -71,5 +71,43 @@
                 }
             ]
         }
+    ],
+    "bb": [
+        {
+            "total": "100.00",
+            "mode": "even",
+            "people": [
+                {
+                    "name": "lisa",
+                    "amount": "50.00"
+                },
+                {
+                    "name": "min",
+                    "amount": "50.00"
+                }
+            ]
+        },
+        {
+            "total": "11523.00",
+            "mode": "even",
+            "people": [
+                {
+                    "name": "Tamin",
+                    "amount": "2880.75"
+                },
+                {
+                    "name": "Rin",
+                    "amount": "2880.75"
+                },
+                {
+                    "name": "Jessie",
+                    "amount": "2880.75"
+                },
+                {
+                    "name": "Mark",
+                    "amount": "2880.75"
+                }
+            ]
+        }
     ]
 }

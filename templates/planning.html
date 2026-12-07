@@ -29,7 +29,7 @@
                    value="{{ session.get('destination', '') }}"
                    placeholder="Enter your trip destination">
             <button type="submit">Save</button>
-            <p>Current trip destination: <strong>{{ session.get('destination', '') }}</strong></p>
+            <p>Destination: <strong>{{ session.get('destination', '') }}</strong></p>
         </form>
 
         <div class="budget section">
@@ -150,7 +150,7 @@
             </script>
 
             {% if flight_options is defined %}
-                <div class="flight-options">
+                <div class="flight-options inner-section">
                     <h4>Flight options</h4>
 
                     {% if flight_options %}
@@ -357,7 +357,7 @@
             </script>
 
             {% if hotel_options is defined %}
-                <div class="hotel-options">
+                <div class="hotel-options inner-section">
                     <h4>Hotel options</h4>
 
                     {% if hotel_options %}

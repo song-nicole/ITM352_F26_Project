@@ -94,5 +94,22 @@
             "description": "test",
             "amount": "200.00"
         }
+    ],
+    "bb": [
+        {
+            "category": "Flight",
+            "description": "DL 658, DL 991",
+            "amount": "1142.00"
+        },
+        {
+            "category": "Hotel",
+            "description": "A Cozy and Romantic Studio at Heart of Waikiki",
+            "amount": "1050.00"
+        },
+        {
+            "category": "Hotel",
+            "description": "Hilton Hawaiian Village - Many Dates Available!",
+            "amount": "9331.00"
+        }
     ]
 }

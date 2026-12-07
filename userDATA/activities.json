@@ -64,14 +64,9 @@
                 "activity_price": ""
             },
             {
-                "activity_name": "ee",
-                "activity_date": "",
-                "activity_price": ""
-            },
-            {
-                "activity_name": "tim",
-                "activity_date": "",
-                "activity_price": ""
+                "activity_name": "Trials",
+                "activity_date": "2026-12-16",
+                "activity_price": "22"
             }
         ]
     }

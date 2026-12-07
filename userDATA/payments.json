@@ -73,5 +73,31 @@
                 }
             }
         ]
+    },
+    "bb": {
+        "people": [
+            {
+                "name": "Hina",
+                "active": true
+            },
+            {
+                "name": "Kent",
+                "active": true
+            },
+            {
+                "name": "Natalia",
+                "active": true
+            }
+        ],
+        "purchases": [
+            {
+                "description": "Campsite",
+                "amounts": {
+                    "Hina": "50.00",
+                    "Kent": "100.00",
+                    "Natalia": "0.00"
+                }
+            }
+        ]
     }
 }
