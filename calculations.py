@@ -27,9 +27,6 @@ def split_bill(total, names, mode, percents=None):
     amounts[-1] = round(amounts[-1] + total - sum(amounts), 2)
     return list(zip(names, amounts))
 
-
-
-
 #Calculates the total cost of user's selected flights, hotels, and activities in planning.html
 def calculate_total_cost(return_total=False):
     from main import saved_items_for

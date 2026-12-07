@@ -52,5 +52,33 @@
                 "hotel_price": "50"
             }
         ]
+    },
+    "bb": {
+        "hotels": [
+            {
+                "hotel_name": "A Cozy and Romantic Studio at Heart of Waikiki",
+                "check_in_date": "2026-12-16",
+                "check_out_date": "2026-12-24",
+                "hotel_price": "1050"
+            },
+            {
+                "hotel_name": "Hilton Hawaiian Village - Many Dates Available!",
+                "check_in_date": "2026-12-16",
+                "check_out_date": "2026-12-24",
+                "hotel_price": "9331"
+            },
+            {
+                "hotel_name": "hilton hawaiian village",
+                "check_in_date": "2026-12-16",
+                "check_out_date": "",
+                "hotel_price": "54"
+            },
+            {
+                "hotel_name": "hamilton",
+                "check_in_date": "2026-12-16",
+                "check_out_date": "2026-12-25",
+                "hotel_price": "534"
+            }
+        ]
     }
 }

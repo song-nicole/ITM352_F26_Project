@@ -10,5 +10,93 @@
                 "flight_price": "841"
             }
         ]
+    },
+    "bb": {
+        "flights": [
+            {
+                "flight_price": "1142",
+                "api_details": {
+                    "flights": [
+                        {
+                            "arrival": {
+                                "airport": {
+                                    "id": "LAX",
+                                    "name": "Los Angeles International Airport"
+                                },
+                                "date": "2026-12-10",
+                                "time": "06:30"
+                            },
+                            "departure": {
+                                "airport": {
+                                    "id": "HNL",
+                                    "name": "Daniel K. Inouye International Airport"
+                                },
+                                "date": "2026-12-09",
+                                "time": "22:59"
+                            },
+                            "flight_number": "DL 658"
+                        },
+                        {
+                            "arrival": {
+                                "airport": {
+                                    "id": "JFK",
+                                    "name": "John F. Kennedy International Airport"
+                                },
+                                "date": "2026-12-10",
+                                "time": "19:40"
+                            },
+                            "departure": {
+                                "airport": {
+                                    "id": "LAX",
+                                    "name": "Los Angeles International Airport"
+                                },
+                                "date": "2026-12-10",
+                                "time": "11:20"
+                            },
+                            "flight_number": "DL 991"
+                        }
+                    ],
+                    "price": 1142,
+                    "layovers": [
+                        {
+                            "airport_id": "LAX",
+                            "airport_name": "Los Angeles International Airport",
+                            "duration_minutes": 290,
+                            "overnight": false
+                        }
+                    ]
+                }
+            },
+            {
+                "destination_airport": "DEF",
+                "flight_number": "424",
+                "departure_date": "2026-12-15",
+                "departure_time": "",
+                "return_airport": "FEA",
+                "return_date": "",
+                "return_time": "",
+                "flight_price": ""
+            },
+            {
+                "destination_airport": "ALFALFA",
+                "flight_number": "e243",
+                "departure_date": "2026-12-16",
+                "departure_time": "",
+                "return_airport": "",
+                "return_date": "",
+                "return_time": "",
+                "flight_price": ""
+            },
+            {
+                "destination_airport": "HHH",
+                "flight_number": "",
+                "departure_date": "2026-12-21",
+                "departure_time": "",
+                "return_airport": "",
+                "return_date": "",
+                "return_time": "",
+                "flight_price": ""
+            }
+        ]
     }
 }

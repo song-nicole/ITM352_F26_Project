@@ -1,0 +1,97 @@
+body {
+    margin-top: 90px;
+    padding: 0px 3%;
+    max-width: 100%;
+    height: 100%;
+    background-color: white;
+    color: black;
+    overflow: none;
+}
+
+input {
+    padding: 3px;
+    border: 0.5px solid black;
+    border-radius: 5px;
+}
+
+button {
+    background-color: #ff7c35;
+    color: black;
+    border: 0.5px solid black;
+    border-radius: 5px;
+    padding: 5px 10px;
+    margin: 5px;
+    cursor: pointer;
+}
+
+.navbar {
+    background-color: #f6dfce;
+    width: 100%;
+    padding: 15px;
+    text-align: center;
+    width: 100%;
+    margin: 0px;
+    position: absolute;
+    top: 0;
+    left: 0;
+}
+
+.nav-links {
+    display: flex;
+    justify-content: left;
+    list-style: none;
+    margin: 5px 10px;
+}
+
+.nav-links a {
+    margin: 0 10px;
+    text-decoration: underline;
+    color: rgb(139, 79, 0);
+}
+
+.nav-links a:hover {
+    text-decoration: underline;
+    color: #e87a30;
+}
+
+.first {
+    margin-left: -35px;
+}
+
+.section {
+    background-color: rgb(252, 242, 233);
+    margin: 2% 0.5%;
+    width: 94%;
+    padding: 20px;
+    border-radius: 10px;
+}
+
+.error {
+    color: rgb(223, 20, 20);
+    font-weight: bold;
+}
+
+.scenarios {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    align-items: flex-start;
+}
+
+.scenario-card {
+    flex: 1 1 340px;
+    max-width: 500px;
+    box-sizing: border-box;
+    background-color: rgb(255, 242, 228);
+    border: 1px solid #ead8c7;
+    border-radius: 10px;
+    padding: 20px;
+}
+
+textarea {
+    min-width: 30%;
+    min-height: 150px;
+    padding: 10px;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+}

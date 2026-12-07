@@ -4,13 +4,14 @@
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
         <title>Travel Planning</title>
     </head>
     <body>
-        <header> <!-- Navigation bar ..Needs styling -->
+        <header>
             <nav class="navbar">
                 <ul class="nav-links">
-                    <li><a href="{{ url_for('planning') }}">Planning</a></li>
+                    <li class="first"><a href="{{ url_for('planning') }}">Planning</a></li>
                     <li><a href="{{ url_for('scenarios') }}">Saved Scenarios</a></li>
                     <li><a href="{{ url_for('tracking') }}">Expense Tracking</a></li>
                     <li><a href="{{ url_for('notes') }}">Notes</a></li>
@@ -22,18 +23,40 @@
         <p>Here, you can view your saved travel scenarios.</p>
         <div class="scenarios">
             {% for scenario in scenarios %}
+            <div class="scenario-card">
                 <h2>Scenario {{ loop.index }}</h2>
+                <p>{{ scenario.name }}</p>
 
                 <h3>Flights</h3>
                 <ul>
                     {% for flight in scenario.flights %}
                         <li>
-                            <span>Destination: {{ flight.destination_airport }}</span><br>
-                            <span>Flight: {{ flight.flight_number }}</span><br>
-                            <span>Departure Date: {{ flight.departure_date }}</span><br>
-                            <span>Return to: {{ flight.return_airport }}</span><br>
-                            <span>Return Date: {{ flight.return_date }}</span><br>
-                            <span>Price: ${{ flight.flight_price }}</span>
+                            {% if flight.api_details %}
+                                {% for segment in flight.api_details.flights %}
+                                    {% if segment.flight_number %}
+                                        <span>Flight: {{ segment.flight_number }}</span><br>
+                                    {% endif %}
+                                    <span>Departure: {{ segment.departure.airport.name }}
+                                        ({{ segment.departure.airport.id }})</span><br>
+                                    <span>Departure date: {{ segment.departure.date }}</span><br>
+                                    <span>Departure time: {{ segment.departure.time }}</span><br>
+                                    <span>Arrival: {{ segment.arrival.airport.name }}
+                                        ({{ segment.arrival.airport.id }})</span><br>
+                                    <span>Arrival date: {{ segment.arrival.date }}</span><br>
+                                    <span>Arrival time: {{ segment.arrival.time }}</span><br><br>
+                                {% endfor %}
+
+                                {% for layover in flight.api_details.layovers %}
+                                    <span>Layover: {{ layover.airport_name }}
+                                        ({{ layover.airport_id }}), {{ layover.duration_minutes }} minutes</span><br>
+                                {% endfor %}
+                            {% else %}
+                                <span>Destination: {{ flight.destination_airport }}</span><br>
+                                <span>Flight: {{ flight.flight_number }}</span><br>
+                                <span>Departure Date: {{ flight.departure_date }}</span><br>
+                                <span>Return to: {{ flight.return_airport }}</span><br>
+                                <span>Return Date: {{ flight.return_date }}</span><br>
+                            {% endif %}
                         </li>
                     {% else %}
                         <li>No flights selected</li>
@@ -70,6 +93,7 @@
                 <form method="POST" action="{{ url_for('delete_scenario', index=loop.index0) }}">
                     <button type="submit">Delete scenario</button>
                 </form>
+            </div>
             {% else %}
                 <p>No scenarios saved yet.</p>
             {% endfor %}

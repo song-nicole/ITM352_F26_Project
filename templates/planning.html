@@ -5,12 +5,14 @@
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>Travel Planning</title>
+        <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+        <link rel="stylesheet" href="{{ url_for('static', filename='planning.css') }}">
     </head>
     <body>
-        <header> <!-- Navigation bar ..Needs styling -->
+        <header>
             <nav class="navbar">
                 <ul class="nav-links">
-                    <li><a href="{{ url_for('planning') }}">Planning</a></li>
+                    <li class="first"><a href="{{ url_for('planning') }}">Planning</a></li>
                     <li><a href="{{ url_for('scenarios') }}">Saved Scenarios</a></li>
                     <li><a href="{{ url_for('tracking') }}">Expense Tracking</a></li>
                     <li><a href="{{ url_for('notes') }}">Notes</a></li>
@@ -32,7 +34,7 @@
 
         <div class="budget section">
             <h2>Budget</h2>
-            <p>Manage your travel budget here.</p>
+            <h3>Manage your travel budget here.</h3>
             {% if budget %}
                 <p>Current trip budget: ${{ budget }} ({{ budget_type }})</p>
             {% endif %}
@@ -76,26 +78,85 @@
         <!-- Flights section -->
         <div class="flights section">
             <h2>Flights</h2>
-            <p>Search and organize flights for your trip.</p>
-            <form method="Post" action="{{url_for('flights_api')}}">
+            {% if flights_error %}
+                <p class="error" role="alert">{{ flights_error }}</p>
+            {% endif %}
+            <h3>Search and organize flights for your trip.</h3>
+            <form method="Post" action="{{url_for('flights_api')}}" id="flight-search-form" data-suggestions-url="{{ url_for('flight_suggestions') }}">
                 <label for="departure_airport_api">Departure (airport):</label>
-                <input type="text" id="departure_airport_api" name="departure_airport_api">
+                <input type="text" id="departure_airport_api" name="departure_airport_api" 
+                list="departure-airports" data-flight-suggestions="departure-airports" autocomplete="off">
+                <datalist id="departure-airports"></datalist>
                 <label for="departure_date_api">Departure Date:</label>
                 <input type="date" id="departure_date_api" name="departure_date_api">
                 <label for="destination_airport_api">Destination (airport):</label>
-                <input type="text" id="destination_airport_api" name="destination_airport_api">
+                <input type="text" id="destination_airport_api" name="destination_airport_api" 
+                list="destination-airports" data-flight-suggestions="destination-airports" autocomplete="off">
+                <datalist id="destination-airports"></datalist>
                 <label for="return_date_api">Return Date:</label>
                 <input type="date" id="return_date_api" name="return_date_api">
                 <button type="submit">Search</button>
             </form>
+
+            <!-- Flight input suggestions -->
+            <!-- The javascript below was created by copilot using the prompt:
+                "how can i use the search_serpapi_flight_suggestions(query) function
+                so that it works for the user in real time"-->
+
+            <script>
+                const suggestionUrl = document.getElementById("flight-search-form").dataset.suggestionsUrl;
+
+                document.querySelectorAll("[data-flight-suggestions]").forEach(input => {
+                    const list = document.getElementById(input.dataset.flightSuggestions);
+                    let timer;
+
+                    input.addEventListener("input", () => {
+                        clearTimeout(timer);
+                        const query = input.value.trim();
+
+                        if (query.length < 2) {
+                            list.replaceChildren();
+                            return;
+                        }
+
+                        timer = setTimeout(async () => {
+                            try {
+                                const response = await fetch(
+                                    `${suggestionUrl}?q=${encodeURIComponent(query)}`
+                                );
+                                if (!response.ok) throw new Error("Suggestions request failed.");
+
+                                const data = await response.json();
+                                if (input.value.trim() !== query) return;
+
+                                const options = (data.suggestions || [])
+                                    .flatMap(suggestion => suggestion.airports || [])
+                                    .filter(airport => airport.id)
+                                    .map(airport => {
+                                        const option = new Option(airport.id);
+                                        option.label = [airport.name, airport.city]
+                                            .filter(Boolean)
+                                            .join(" — ");
+                                        return option;
+                                    });
+
+                                list.replaceChildren(...options);
+                            } catch (error) {
+                                console.error(error);
+                            }
+                        }, 100);
+                    });
+                });
+            </script>
+
             {% if flight_options is defined %}
                 <div class="flight-options">
-                    <h3>Flight options</h3>
+                    <h4>Flight options</h4>
 
                     {% if flight_options %}
-                        <ol>
+                        <ol class="list">
                             {% for option in flight_options %}
-                                <li>
+                                <li class="option">
                                     <input type="checkbox" form="selection-form" name="selected_api_flights" value="{{ loop.index0 }}" {% if loop.index0|string in selected_api_flights %}checked{% endif %}>
                                     <strong>Option {{ option.option }} — ${{ option.price }}</strong>
                                         <ul>
@@ -136,7 +197,7 @@
                     {% endif %}
                 </div>
             {% endif %}
-            <p>Or enter flight information manually:</p>
+            <h3>Or enter flight information manually:</h3>
             <form method="POST" action="{{url_for('flights')}}">
                 <label for="destination_airport">Destination (airport):</label>
                 <input type="text" id="destination_airport" name="destination_airport">
@@ -144,24 +205,25 @@
                 <input type="text" id="flight_number" name="flight_number">
                 <label for="departure_date">Departure Date:</label>
                 <input type="date" id="departure_date" name="departure_date">
-                <label for="return_airport">Return (airport):</label>
+                <label for="departure_time">Departure Time:</label>
+                <input type="time" id="departure_time" name="departure_time">
+                <br><label for="return_airport">Return (airport):</label>
                 <input type="text" id="return_airport" name="return_airport">
                 <label for="return_date">Return Date:</label>
                 <input type="date" id="return_date" name="return_date">
+                <label for="return_time">Return Time:</label>
+                <input type="time" id="return_time" name="return_time">
                 <label for="flight_price">Price: $</label>
                 <input type="number" id="flight_price" name="flight_price" step="1.00">
                 <button type="submit">Save</button>
             </form>
-            {% if flights_error %}
-                <p class="error" role="alert">{{ flights_error }}</p>
-            {% endif %}
 
-            <div class="saved-flights inner-section"> <!-- Saved flights section ..Needs styling -->
+            <div class="saved-flights inner-section">
                 {% if saved_flights %}
-                    <h3>Saved flights</h3>
-                    <ul class="flight-list">
+                    <h4>Saved flights</h4>
+                    <ul class="list">
                         {% for flight in saved_flights %}
-                            <li class="flight-card">
+                            <li class="option">
                                 <input type="checkbox" form="selection-form" id="flight-{{ loop.index }}" name="show_flights" value="{{ loop.index0 }}" {% if loop.index0|string in selected_flights %}checked{% endif %}>
                                 <label for="flight-{{ loop.index }}">
                                     {% if flight.api_details %}
@@ -180,7 +242,7 @@
 
                                         {% for layover in flight.api_details.layovers %}
                                             <span>Layover: {{ layover.airport_name }}
-                                                ({{ layover.airport_id }}), {{ layover.duration_minutes }} minutes</span><br><br>
+                                                ({{ layover.airport_id }}), {{ layover.duration_minutes }} minutes</span><br>
                                         {% endfor %}
                                     {% else %}
                                         <strong>Flight {{ loop.index }}</strong><br>
@@ -197,17 +259,25 @@
                                             <span>Departure date: {{ flight.departure_date }}</span><br>
                                         {% endif %}
 
+                                        {% if flight.departure_time %}
+                                            <span>Departure time: {{ flight.departure_time }}</span><br>
+                                        {% endif %}
+
                                         {% if flight.return_airport %}
-                                            <span>Return to: {{ flight.return_airport|title }}</span><br>
+                                            <span>Return to: {{ flight.return_airport }}</span><br>
                                         {% endif %}
 
                                         {% if flight.return_date %}
                                             <span>Return date: {{ flight.return_date }}</span><br>
                                         {% endif %}
+
+                                        {% if flight.return_time %}
+                                            <span>Return time: {{ flight.return_time }}</span><br>
+                                        {% endif %}
                                     {% endif %}
 
                                     {% if flight.flight_price %}
-                                        <span>Price: ${{ flight.flight_price }}</span><br>
+                                        <br><span>Price: ${{ flight.flight_price }}</span><br>
                                     {% endif %}
                                 </label>
                                 <form method="POST" action="{{ url_for('delete_item', item_type='flight', index=loop.index0) }}">
@@ -225,10 +295,97 @@
         <!-- Hotels section -->
         <div class="hotels section">
             <h2>Hotels</h2>
-            <p>Find and plan hotels for your stay.</p>
-            <!-- Add API to fetch hotel information -->
+            {% if hotels_error %}
+                <p class="error" role="alert">{{ hotels_error }}</p>
+            {% endif %}
+            <h3>Find and plan hotels for your stay.</h3>
+            <form method="POST" action="{{url_for('hotels_api')}}">
+                <label for="hotel_name_api">Hotel Name:</label>
+                <input type="text" id="hotel_name_api" name="hotel_name_api" list="hotel-suggestions" autocomplete="off">
+                <datalist id="hotel-suggestions"></datalist>
+                <span id="suggestion-status" role="status"></span>
+                <label for="check_in_date_api">Check-in Date:</label>
+                <input type="date" id="check_in_date_api" name="check_in_date_api">
+                <label for="check_out_date_api">Check-out Date:</label>
+                <input type="date" id="check_out_date_api" name="check_out_date_api">
+                <button type="submit">Search</button>
+            </form>
 
-            <p>Or enter hotel information manually:</p>
+        <!-- Hotel input suggestions -->
+        <!-- The javascript below was created by copilot using the prompt:
+            "how can i use the search_serpapi_hotel_suggestions(query) function
+             so that it works for the user in real time"-->
+            <script>
+                const input = document.getElementById("hotel_name_api");
+                const list = document.getElementById("hotel-suggestions");
+                const status = document.getElementById("suggestion-status");
+                let timer;
+
+                input.addEventListener("input", () => {
+                    clearTimeout(timer);
+                    const query = input.value.trim();
+
+                    if (query.length < 2) {
+                        list.replaceChildren();
+                        return;
+                    }
+
+                    timer = setTimeout(async () => {
+                        try {
+                            const response = await fetch(
+                                `{{ url_for('hotel_suggestions') }}?q=${encodeURIComponent(query)}`
+                            );
+                            if (!response.ok) throw new Error("Suggestions request failed.");
+
+                            const data = await response.json();
+                            if (input.value.trim() !== query) return;
+
+                            list.replaceChildren();
+                            (data.suggestions || []).forEach(suggestion => {
+                                if (suggestion.value) {
+                                    const option = document.createElement("option");
+                                    option.value = suggestion.value;
+                                    list.appendChild(option);
+                                }
+                            });
+                            status.textContent = "";
+                        } catch (error) {
+                            status.textContent = "Suggestions unavailable; enter the hotel name manually.";
+                        }
+                    }, 100);
+                });
+            </script>
+
+            {% if hotel_options is defined %}
+                <div class="hotel-options">
+                    <h4>Hotel options</h4>
+
+                    {% if hotel_options %}
+                        <ol class="list">
+                            {% for option in hotel_options %}
+                                <li class="option">
+                                    <input type="checkbox" form="selection-form" id="api-hotel-{{ loop.index }}" name="selected_api_hotels" value="{{ loop.index0 }}" {% if loop.index0|string in selected_api_hotels %}checked{% endif %}>
+                                    <label for="api-hotel-{{ loop.index }}">
+                                        <strong>Option {{ option.option }}</strong><br>
+                                        <span>Hotel name: {{ option.name }}</span><br>
+                                        <span>Check-in date: {{ option.check_in_date }}</span><br>
+                                        <span>Check-out date: {{ option.check_out_date }}</span><br>
+                                        {% if option.total_price %}
+                                            <span>Price: ${{ option.total_price }}</span>
+                                        {% elif option.price_per_night %}
+                                            <span>Price per night: ${{ option.price_per_night }}</span>
+                                        {% endif %}
+                                    </label>
+                                </li>
+                            {% endfor %}
+                        </ol>
+                        <button type="submit" form="selection-form" formaction="{{ url_for('save_api_hotels') }}">Save selected API hotels</button>
+                    {% else %}
+                        <p>No hotel options were found.</p>
+                    {% endif %}
+                </div>
+            {% endif %}
+            <h3>Or enter hotel information manually:</h3>
             <form method="POST" action="{{url_for('hotels')}}">
                 <label for="hotel_name">Hotel Name:</label>
                 <input type="text" id="hotel_name" name="hotel_name">
@@ -240,23 +397,20 @@
                 <input type="number" id="hotel_price" name="hotel_price" step="1.00">
                 <button type="submit">Save</button>
             </form>
-            {% if hotels_error %}
-                <p class="error" role="alert">{{ hotels_error }}</p>
-            {% endif %}
 
-            <div class="saved-hotels inner-section"> <!-- Saved hotels section ..Needs styling -->
+            <div class="saved-hotels inner-section">
                 {% if saved_hotels %}
                     <h3>Saved hotels</h3>
-                    <ul class="hotel-list">
+                    <ul class="list">
                         {% for hotel in saved_hotels %}
-                            <li class="hotel-card">
+                            <li class="hotel-card option">
                                 <input type="checkbox" form="selection-form" id="hotel-{{ loop.index }}" name="show_hotels" value="{{ loop.index0 }}" {% if loop.index0|string in selected_hotels %}checked{% endif %}>
                                 <label for="hotel-{{ loop.index }}">
 
                                     <strong>Hotel {{ loop.index }}</strong><br>
 
                                     {% if hotel.hotel_name %}
-                                        <span>Hotel name: {{ hotel.hotel_name }}</span><br>
+                                        <span>Hotel name: {{ hotel.hotel_name | title }}</span><br>
                                     {% endif %}
 
                                     {% if hotel.check_in_date %}
@@ -286,7 +440,10 @@
         <!-- Activities section -->
         <div class="activities section">
             <h2>Activities</h2>
-            <p>Plan activities for your trip.</p>
+            {% if activities_error %}
+                <p class="error" role="alert">{{ activities_error }}</p>
+            {% endif %}
+            <h3>Plan activities for your trip.</h3>
             <form method="POST" action="{{url_for('activities')}}">
                 <label for="activity_name">Activity Name:</label>
                 <input type="text" id="activity_name" name="activity_name">
@@ -297,16 +454,12 @@
                 <button type="submit">Save</button>
             </form>
 
-            {% if activities_error %}
-                <p class="error" role="alert">{{ activities_error }}</p>
-            {% endif %}
-
             <div class="saved-activities inner-section"><br>
                 {% if saved_activities %}
-                    <h3>Saved activities</h3>
-                    <ul class="activity-list">
+                    <h4>Saved activities</h4>
+                    <ul class="list">
                         {% for activity in saved_activities %}
-                            <li class="activity-card">
+                            <li class="activity-card option">
                                 <input type="checkbox" form="selection-form" id="activity-{{ loop.index }}" name="show_activities" value="{{ loop.index0 }}" {% if loop.index0|string in selected_activities %}checked{% endif %}>
                                 <label for="activity-{{ loop.index }}">
 
@@ -333,11 +486,17 @@
                 {% endif %}
             </div>
         </div>
-        <form id="selection-form" method="POST" action="{{ url_for('planning') }}">
-            <button type="submit">Calculate total</button>
-            <p>Total cost: ${{ total_cost }}</p>
-            <p> When saving a scenario, please ensure that you click the checkboxes you would like to save.</p>
-            <button type="submit" formaction="{{ url_for('save_scenario') }}">Save scenario</button>
-        </form>
+        <div class="decisions">
+            <form id="selection-form" method="POST" action="{{ url_for('planning') }}">
+                <span>Total cost: ${{ total_cost }}</span>
+                <button type="submit" name="action" value="calculate_total" form="selection-form">Calculate total</button><br><br>
+                <label for="scenario_name">Scenario Name (optional):</label>
+                <input type="text" id="scenario_name" name="scenario_name">
+                <button type="submit" formaction="{{ url_for('save_scenario') }}">Save scenario</button>
+            </form>
+            {% if selection_error %}
+                <p class="error" role="alert">{{ selection_error }}</p>
+            {% endif %}
+        </div>
     </body>
 </html>

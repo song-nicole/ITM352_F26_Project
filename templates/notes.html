@@ -1,16 +1,17 @@
 <!--HTML page for user to store notes about their travel plans-->
-
 <!DOCTYPE html>
 <html lang="en">
     <head>
         <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>Notes</title>
+        <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
     </head>
     <body>
-         <header> <!-- Navigation bar ..Needs styling -->
+         <header>
             <nav class="navbar">
                 <ul class="nav-links">
-                    <li><a href="{{ url_for('planning') }}">Planning</a></li>
+                    <li class="first"><a href="{{ url_for('planning') }}">Planning</a></li>
                     <li><a href="{{ url_for('scenarios') }}">Saved Scenarios</a></li>
                     <li><a href="{{ url_for('tracking') }}">Expense Tracking</a></li>
                     <li><a href="{{ url_for('notes') }}">Notes</a></li>
@@ -21,7 +22,7 @@
         <h1>Travel Notes</h1>
         <form method="POST" action="{{ url_for('notes') }}">
             <input type="text" name="title" placeholder="Note title" required>
-            <br>
+            <br><br>
             <textarea name="content" placeholder="Enter your travel notes here..." required></textarea>
             <br>
             <input type="submit" value="Save Notes">
