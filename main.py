@@ -790,7 +790,24 @@ def tracking():
                             or amount != amount.quantize(Decimal("0.01"))
                         ):
                             raise ValueError
-                        description = item[description_field].strip()
+                        description = item.get(description_field, "")
+                        if category == "Flight" and not description:
+                            api_details = item.get("api_details", {})
+                            api_segments = (
+                                api_details.get("flights", [])
+                                if isinstance(api_details, dict)
+                                else []
+                            )
+                            description = ", ".join(
+                                segment["flight_number"].strip()
+                                for segment in api_segments
+                                if isinstance(segment, dict)
+                                and isinstance(segment.get("flight_number"), str)
+                                and segment["flight_number"].strip()
+                            )
+                        if not isinstance(description, str):
+                            raise ValueError
+                        description = description.strip()
                         if not description:
                             raise ValueError
                         scenario_expenses.append({

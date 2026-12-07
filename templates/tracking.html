@@ -44,7 +44,11 @@
                         <select id="scenario-index" name="scenario_index" required>
                             {% for scenario in saved_scenarios %}
                                 <option value="{{ loop.index0 }}">
-                                    Scenario {{ loop.index }} - ${{ scenario.total_cost }}
+                                    {% if scenario.name %}
+                                        {{ scenario.name }} - ${{ scenario.total_cost }}
+                                    {% else %}
+                                        Scenario {{ loop.index }} - ${{ scenario.total_cost }}
+                                    {% endif %}
                                 </option>
                             {% endfor %}
                         </select>

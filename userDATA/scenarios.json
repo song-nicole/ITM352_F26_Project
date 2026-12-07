@@ -116,6 +116,37 @@
                 }
             ],
             "total_cost": "4111.00"
+        },
+        {
+            "name": "Test",
+            "flights": [],
+            "hotels": [
+                {
+                    "hotel_name": "spark by hilton",
+                    "check_in_date": "2027-05-12",
+                    "check_out_date": "2027-05-23",
+                    "hotel_price": "400"
+                },
+                {
+                    "hotel_name": "hilton garden inn",
+                    "check_in_date": "2027-05-28",
+                    "check_out_date": "2027-05-30",
+                    "hotel_price": "350"
+                }
+            ],
+            "activities": [
+                {
+                    "activity_name": "disney",
+                    "activity_date": "2026-05-26",
+                    "activity_price": "850"
+                },
+                {
+                    "activity_name": "dodger game",
+                    "activity_date": "2027-05-23",
+                    "activity_price": "200"
+                }
+            ],
+            "total_cost": "1800.00"
         }
     ],
     "2990": [
