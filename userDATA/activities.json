@@ -15,6 +15,11 @@
                 "activity_name": "dodger game",
                 "activity_date": "2027-05-23",
                 "activity_price": "200"
+            },
+            {
+                "activity_name": "Test",
+                "activity_date": "2026-12-22",
+                "activity_price": ""
             }
         ]
     },

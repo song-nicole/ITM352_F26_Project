@@ -290,8 +290,9 @@ def save_api_flights():
                 "price": option["price"],
                 "layovers": option["layovers"],
             }
+            flight_price = option.get("price")
             record = {
-                "flight_price": str(option.get("price") or ""),
+                "flight_price": "" if flight_price is None else str(flight_price),
                 "api_details": api_details,
             }
     
@@ -463,15 +464,14 @@ def save_api_hotels():
 
     for index in dict.fromkeys(int(value) for value in selected_values):
         option = options[index]
+        hotel_price = option.get("total_price")
+        if hotel_price is None:
+            hotel_price = option.get("price_per_night")
         record = {
             "hotel_name": option.get("name") or "",
             "check_in_date": option.get("check_in_date", ""),
             "check_out_date": option.get("check_out_date", ""),
-            "hotel_price": str(
-                option.get("total_price")
-                or option.get("price_per_night")
-                or ""
-            ),
+            "hotel_price": "" if hotel_price is None else str(hotel_price),
         }
 
         if record not in records:
@@ -782,7 +782,12 @@ def tracking():
                     ("Activity", scenario.get("activities", []), "activity_name", "activity_price"),
                 ):
                     for item in items:
-                        amount = Decimal(str(item[price_field]))
+                        if not isinstance(item, dict):
+                            raise ValueError
+                        raw_amount = item.get(price_field)
+                        if raw_amount is None or raw_amount == "":
+                            raw_amount = "0"
+                        amount = Decimal(str(raw_amount))
                         if (
                             not amount.is_finite()
                             or amount < 0
@@ -1096,6 +1101,19 @@ def delete_expense(index):
 
     return redirect(url_for("tracking"))
 
+# Allow user to delete all saved expenses
+@app.route("/delete_all_expenses", methods=["POST"])
+def delete_all_expenses():
+    if "passcode" not in session:
+        return redirect(url_for("index"))
+
+    all_expenses = load_expenses()
+    all_expenses[session["passcode"]] = []
+    save_expenses(all_expenses)
+
+    return redirect(url_for("tracking"))
+
+# Allow user to delete a saved payment purchase
 @app.route("/delete_payment/<int:index>", methods=["POST"])
 def delete_payment(index):
     if "passcode" not in session:
@@ -1110,6 +1128,7 @@ def delete_payment(index):
 
     return redirect(url_for("tracking"))
 
+# Allow user to delete a saved bill split
 @app.route("/delete_bill_split/<int:index>", methods=["POST"])
 def delete_bill_split(index):
     if "passcode" not in session:
@@ -1123,6 +1142,7 @@ def delete_bill_split(index):
 
     return redirect(url_for("tracking"))
 
+# Allow user to access the split bill page from the tracking page
 @app.route("/split", methods=["GET", "POST"])
 def split():
     if request.method == "POST":

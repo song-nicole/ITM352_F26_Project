@@ -12,48 +12,13 @@
         },
         {
             "category": "Hotel",
-            "description": "spark by hilton",
-            "amount": "400.00"
-        },
-        {
-            "category": "Hotel",
             "description": "hilton garden inn",
             "amount": "350.00"
         },
         {
             "category": "Activity",
-            "description": "disney",
-            "amount": "850.00"
-        },
-        {
-            "category": "Activity",
-            "description": "universal",
-            "amount": "130.00"
-        },
-        {
-            "category": "Activity",
-            "description": "dodger game",
-            "amount": "200.00"
-        },
-        {
-            "category": "Hotel",
-            "description": "spark by hilton",
-            "amount": "400.00"
-        },
-        {
-            "category": "Hotel",
-            "description": "hilton garden inn",
-            "amount": "350.00"
-        },
-        {
-            "category": "Activity",
-            "description": "disney",
-            "amount": "850.00"
-        },
-        {
-            "category": "Activity",
-            "description": "dodger game",
-            "amount": "200.00"
+            "description": "Test",
+            "amount": "0.00"
         }
     ],
     "2990": [

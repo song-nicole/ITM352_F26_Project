@@ -85,6 +85,10 @@
 
                 <h2>Saved expenses</h2>
                 {% if expenses %}
+                    <form method="POST" action="{{ url_for('delete_all_expenses') }}"
+                        onsubmit="return window.confirm('Remove all saved expenses?');">
+                        <button type="submit">Remove all expenses</button>
+                    </form>
                     <table>
                         <thead>
                             <tr>
