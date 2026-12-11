@@ -290,8 +290,9 @@ def save_api_flights():
                 "price": option["price"],
                 "layovers": option["layovers"],
             }
+            flight_price = option.get("price")
             record = {
-                "flight_price": str(option.get("price") or ""),
+                "flight_price": "" if flight_price is None else str(flight_price),
                 "api_details": api_details,
             }
     
@@ -463,15 +464,14 @@ def save_api_hotels():
 
     for index in dict.fromkeys(int(value) for value in selected_values):
         option = options[index]
+        hotel_price = option.get("total_price")
+        if hotel_price is None:
+            hotel_price = option.get("price_per_night")
         record = {
             "hotel_name": option.get("name") or "",
             "check_in_date": option.get("check_in_date", ""),
             "check_out_date": option.get("check_out_date", ""),
-            "hotel_price": str(
-                option.get("total_price")
-                or option.get("price_per_night")
-                or ""
-            ),
+            "hotel_price": "" if hotel_price is None else str(hotel_price),
         }
 
         if record not in records:
@@ -742,6 +742,13 @@ def tracking():
     if "passcode" not in session:
         return redirect(url_for("index"))
 
+    currency_error = None
+    display_currency = session.get("display_currency", "USD")
+    if display_currency not in SUPPORTED_CURRENCIES:
+        display_currency = "USD"
+        session["display_currency"] = display_currency
+        currency_error = "Your saved currency was invalid, so USD is being shown."
+
     budget_data = load_budgets().get(session["passcode"], {})
     budget = budget_data.get("amount")
     budget_type = budget_data.get("type")
@@ -768,7 +775,19 @@ def tracking():
             "action",
             "split" if request.path == url_for("split") else "expense",
         )
-        if action == "import_scenario":
+        if action == "set_currency":
+            requested_currency = request.form.get("currency", "")
+            if requested_currency not in SUPPORTED_CURRENCIES:
+                currency_error = "Choose a supported currency."
+            else:
+                try:
+                    get_exchange_rate(requested_currency)
+                except ExchangeRateError as exception:
+                    currency_error = str(exception)
+                else:
+                    session["display_currency"] = requested_currency
+                    return redirect(url_for("tracking"))
+        elif action == "import_scenario":
             try:
                 scenario_index = int(request.form.get("scenario_index", ""))
                 if scenario_index < 0 or scenario_index >= len(saved_scenarios):
@@ -782,7 +801,12 @@ def tracking():
                     ("Activity", scenario.get("activities", []), "activity_name", "activity_price"),
                 ):
                     for item in items:
-                        amount = Decimal(str(item[price_field]))
+                        if not isinstance(item, dict):
+                            raise ValueError
+                        raw_amount = item.get(price_field)
+                        if raw_amount is None or raw_amount == "":
+                            raw_amount = "0"
+                        amount = Decimal(str(raw_amount))
                         if (
                             not amount.is_finite()
                             or amount < 0
@@ -935,6 +959,21 @@ def tracking():
                 all_payments[session["passcode"]] = payment_ledger
                 save_payments(all_payments)
                 return redirect(url_for("tracking"))
+        elif action == "delete_payment_person":
+            name = request.form.get("payment_person_name", "").strip()
+            person = next(
+                (person for person in payment_people if person["name"] == name),
+                None,
+            )
+            if not person:
+                payment_error = "That person is not in the payment log."
+            else:
+                payment_people.remove(person)
+                for purchase in user_purchases:
+                    purchase.get("amounts", {}).pop(name, None)
+                all_payments[session["passcode"]] = payment_ledger
+                save_payments(all_payments)
+                return redirect(url_for("tracking"))
         elif action == "add_payment_purchase":
             payment_purchase = {
                 "description": request.form.get("payment_description", "").strip(),
@@ -1058,6 +1097,17 @@ def tracking():
             Decimal("0.00"),
         )
 
+    display_currency = session.get("display_currency", "USD")
+    try:
+        exchange_rate = get_exchange_rate(display_currency)
+    except ExchangeRateError as exception:
+        currency_error = currency_error or (
+            f"{exception} Displaying amounts in USD instead."
+        )
+        display_currency = "USD"
+        exchange_rate = Decimal("1")
+        session["display_currency"] = display_currency
+
     return render_template(
         "tracking.html",
         expenses=user_expenses,
@@ -1080,6 +1130,11 @@ def tracking():
         split_mode=split_mode,
         split_total=split_total,
         split_people=split_people,
+        currency_options=CURRENCY_OPTIONS,
+        display_currency=display_currency,
+        exchange_rate=exchange_rate,
+        format_currency=format_currency,
+        currency_error=currency_error,
     )
 
 # Allow user to delete a saved expense
@@ -1096,6 +1151,19 @@ def delete_expense(index):
 
     return redirect(url_for("tracking"))
 
+# Allow user to delete all saved expenses
+@app.route("/delete_all_expenses", methods=["POST"])
+def delete_all_expenses():
+    if "passcode" not in session:
+        return redirect(url_for("index"))
+
+    all_expenses = load_expenses()
+    all_expenses[session["passcode"]] = []
+    save_expenses(all_expenses)
+
+    return redirect(url_for("tracking"))
+
+# Allow user to delete a saved payment purchase
 @app.route("/delete_payment/<int:index>", methods=["POST"])
 def delete_payment(index):
     if "passcode" not in session:
@@ -1110,6 +1178,7 @@ def delete_payment(index):
 
     return redirect(url_for("tracking"))
 
+# Allow user to delete a saved bill split
 @app.route("/delete_bill_split/<int:index>", methods=["POST"])
 def delete_bill_split(index):
     if "passcode" not in session:
@@ -1123,6 +1192,7 @@ def delete_bill_split(index):
 
     return redirect(url_for("tracking"))
 
+# Allow user to access the split bill page from the tracking page
 @app.route("/split", methods=["GET", "POST"])
 def split():
     if request.method == "POST":

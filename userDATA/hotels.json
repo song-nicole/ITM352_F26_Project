@@ -1,25 +1,6 @@
 {
     "1234": {
-        "hotels": [
-            {
-                "hotel_name": "marriott suites",
-                "check_in_date": "2026-05-23",
-                "check_out_date": "2026-05-28",
-                "hotel_price": "1340"
-            },
-            {
-                "hotel_name": "spark by hilton",
-                "check_in_date": "2027-05-12",
-                "check_out_date": "2027-05-23",
-                "hotel_price": "400"
-            },
-            {
-                "hotel_name": "hilton garden inn",
-                "check_in_date": "2027-05-28",
-                "check_out_date": "2027-05-30",
-                "hotel_price": "350"
-            }
-        ]
+        "hotels": []
     },
     "2990": {
         "hotels": [

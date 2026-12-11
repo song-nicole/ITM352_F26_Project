@@ -2,7 +2,122 @@
 #For tracking expenses, comparing to budget, calculating total costs, and bill splitting
 
 from flask import Flask, render_template, request, redirect, session, url_for
+import json
 from math import isfinite
+from decimal import Decimal, InvalidOperation
+import os
+import ssl
+from time import time
+from urllib.error import URLError
+from urllib.request import Request, urlopen
+
+CURRENCY_OPTIONS = (
+    ("USD", "United States"),
+    ("EUR", "Euro Area"),
+    ("CAD", "Canada"),
+    ("GBP", "United Kingdom"),
+    ("JPY", "Japan"),
+    ("AUD", "Australia"),
+    ("NZD", "New Zealand"),
+    ("CHF", "Switzerland"),
+    ("MXN", "Mexico"),
+)
+SUPPORTED_CURRENCIES = tuple(code for code, _ in CURRENCY_OPTIONS)
+CURRENCY_SYMBOLS = {
+    "USD": "$",
+    "EUR": "€",
+    "CAD": "C$",
+    "GBP": "£",
+    "JPY": "¥",
+    "AUD": "A$",
+    "NZD": "NZ$",
+    "CHF": "CHF ",
+    "MXN": "MX$",
+}
+EXCHANGE_RATE_URL = "https://open.er-api.com/v6/latest/USD"
+_exchange_rates = {}
+_exchange_rates_expire_at = 0
+
+
+class ExchangeRateError(Exception):
+    pass
+
+
+def _exchange_rate_ssl_context():
+    if os.name != "nt":
+        return ssl.create_default_context()
+
+    windows_certificates = ssl.enum_certificates("ROOT")
+    trusted_roots = "".join(
+        ssl.DER_cert_to_PEM_cert(certificate)
+        for certificate, encoding, _ in windows_certificates
+        if encoding == "x509_asn"
+    )
+    if not trusted_roots:
+        raise ExchangeRateError("No trusted Windows root certificates are available.")
+
+    context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+    context.check_hostname = True
+    context.verify_mode = ssl.CERT_REQUIRED
+    context.load_verify_locations(cadata=trusted_roots)
+    return context
+
+
+def get_exchange_rate(currency_code):
+    global _exchange_rates, _exchange_rates_expire_at
+
+    if currency_code not in SUPPORTED_CURRENCIES:
+        raise ValueError("Choose a supported currency.")
+    if currency_code == "USD":
+        return Decimal("1")
+
+    now = time()
+    if now >= _exchange_rates_expire_at:
+        request = Request(EXCHANGE_RATE_URL, headers={"User-Agent": "ITM352-F26-Project"})
+        try:
+            with urlopen(
+                request,
+                timeout=5,
+                context=_exchange_rate_ssl_context(),
+            ) as response:
+                data = json.load(response)
+        except (URLError, TimeoutError, json.JSONDecodeError, UnicodeDecodeError) as error:
+            raise ExchangeRateError(
+                "Could not retrieve exchange rates. Please try again later."
+            ) from error
+
+        if not isinstance(data, dict) or data.get("result") != "success":
+            raise ExchangeRateError("ExchangeRate-API returned an unsuccessful response.")
+
+        rates = data.get("rates")
+        if not isinstance(rates, dict):
+            raise ExchangeRateError("ExchangeRate-API returned invalid rate data.")
+
+        next_update = data.get("time_next_update_unix")
+        if not isinstance(next_update, (int, float)) or next_update <= now:
+            next_update = now + 24 * 60 * 60
+        _exchange_rates = rates
+        _exchange_rates_expire_at = next_update
+
+    try:
+        rate = Decimal(str(_exchange_rates[currency_code]))
+    except (KeyError, InvalidOperation, TypeError) as error:
+        raise ExchangeRateError(
+            f"ExchangeRate-API did not return a rate for {currency_code}."
+        ) from error
+
+    if not rate.is_finite() or rate <= 0:
+        raise ExchangeRateError(
+            f"ExchangeRate-API returned an invalid rate for {currency_code}."
+        )
+    return rate
+
+
+def format_currency(amount, currency_code, exchange_rate):
+    converted_amount = (
+        Decimal(str(amount)) * Decimal(str(exchange_rate))
+    ).quantize(Decimal("0.01"))
+    return f"{CURRENCY_SYMBOLS[currency_code]}{converted_amount:,.2f}"
 
 # bill splitting
 def split_bill(total, names, mode, percents=None):

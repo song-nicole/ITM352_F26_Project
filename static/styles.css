@@ -20,8 +20,40 @@ button {
     border: 0.5px solid black;
     border-radius: 5px;
     padding: 5px 10px;
-    margin: 5px;
+    margin: 15px 5px 0px 3px;
     cursor: pointer;
+}
+
+.sign-in{
+    background-color: #f6dfce;
+    border-radius: 5px;
+    padding: 20px;
+    margin: 3px;
+    width: 30%;
+    min-width: 300px;
+}
+
+.user_messages {
+    color: rgb(166, 78, 6);
+    margin-top: 10px;
+}
+
+.intro {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    align-items: flex-start;
+    margin-top: 20px;
+}
+
+.intro-card {
+    flex: 1 1 300px;
+    max-width: 23.5%;
+    box-sizing: border-box;
+    background-color: rgb(255, 242, 228);
+    border: 1px solid #ead8c7;
+    border-radius: 10px;
+    padding: 20px;
 }
 
 .navbar {
