@@ -742,6 +742,13 @@ def tracking():
     if "passcode" not in session:
         return redirect(url_for("index"))
 
+    currency_error = None
+    display_currency = session.get("display_currency", "USD")
+    if display_currency not in SUPPORTED_CURRENCIES:
+        display_currency = "USD"
+        session["display_currency"] = display_currency
+        currency_error = "Your saved currency was invalid, so USD is being shown."
+
     budget_data = load_budgets().get(session["passcode"], {})
     budget = budget_data.get("amount")
     budget_type = budget_data.get("type")
@@ -768,7 +775,19 @@ def tracking():
             "action",
             "split" if request.path == url_for("split") else "expense",
         )
-        if action == "import_scenario":
+        if action == "set_currency":
+            requested_currency = request.form.get("currency", "")
+            if requested_currency not in SUPPORTED_CURRENCIES:
+                currency_error = "Choose a supported currency."
+            else:
+                try:
+                    get_exchange_rate(requested_currency)
+                except ExchangeRateError as exception:
+                    currency_error = str(exception)
+                else:
+                    session["display_currency"] = requested_currency
+                    return redirect(url_for("tracking"))
+        elif action == "import_scenario":
             try:
                 scenario_index = int(request.form.get("scenario_index", ""))
                 if scenario_index < 0 or scenario_index >= len(saved_scenarios):
@@ -1063,6 +1082,17 @@ def tracking():
             Decimal("0.00"),
         )
 
+    display_currency = session.get("display_currency", "USD")
+    try:
+        exchange_rate = get_exchange_rate(display_currency)
+    except ExchangeRateError as exception:
+        currency_error = currency_error or (
+            f"{exception} Displaying amounts in USD instead."
+        )
+        display_currency = "USD"
+        exchange_rate = Decimal("1")
+        session["display_currency"] = display_currency
+
     return render_template(
         "tracking.html",
         expenses=user_expenses,
@@ -1085,6 +1115,11 @@ def tracking():
         split_mode=split_mode,
         split_total=split_total,
         split_people=split_people,
+        currency_options=CURRENCY_OPTIONS,
+        display_currency=display_currency,
+        exchange_rate=exchange_rate,
+        format_currency=format_currency,
+        currency_error=currency_error,
     )
 
 # Allow user to delete a saved expense

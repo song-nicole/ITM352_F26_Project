@@ -26,12 +26,33 @@
             <p> - Budget log is where you will input your chosen scenario or manually add or remove a purchase.</p>
             <p> - Bill splitting is where you can split the cost of your trip either evenly or based on percentages.</p>
             <p> - Payment log is where you can log your payments as you deposit or pay your portion of your trip.</p>
+
+            <section class="section" aria-labelledby="currency-heading">
+                <h2 id="currency-heading">Display currency</h2>
+                <p>Displayed amounts use the selected currency and its symbol. Stored amounts and form inputs remain in USD ($).</p>
+                <form method="POST" action="{{ url_for('tracking') }}">
+                    <input type="hidden" name="action" value="set_currency">
+                    <label for="display-currency">Currency</label>
+                    <select id="display-currency" name="currency">
+                        {% for currency, country in currency_options %}
+                            <option value="{{ currency }}"
+                                {% if currency == display_currency %}selected{% endif %}>
+                                {{ country }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                    <button type="submit">Update currency</button>
+                </form>
+                {% if currency_error %}
+                    <p role="alert">{{ currency_error }}</p>
+                {% endif %}
+            </section>
             
             <div class="section">
                 <h2>Budget Log</h2>
                 <p>Import your selected scenario here or manually input expenses.</p>
                 {% if budget %}
-                    <strong>The budget set for your trip is ${{ budget }}.</strong>
+                    <strong>The budget set for your trip is {{ format_currency(budget, display_currency, exchange_rate) }}.</strong>
                 {% else %}
                     <p>No budget has been set yet. Set one on the planning page.</p>
                 {% endif %}
@@ -45,9 +66,15 @@
                             {% for scenario in saved_scenarios %}
                                 <option value="{{ loop.index0 }}">
                                     {% if scenario.name %}
-                                        {{ scenario.name }} - ${{ scenario.total_cost }}
+                                        {{ scenario.name }} -
+                                        {% if scenario.total_cost is defined %}
+                                            {{ format_currency(scenario.total_cost, display_currency, exchange_rate) }}
+                                        {% endif %}
                                     {% else %}
-                                        Scenario {{ loop.index }} - ${{ scenario.total_cost }}
+                                        Scenario {{ loop.index }} -
+                                        {% if scenario.total_cost is defined %}
+                                            {{ format_currency(scenario.total_cost, display_currency, exchange_rate) }}
+                                        {% endif %}
                                     {% endif %}
                                 </option>
                             {% endfor %}
@@ -71,7 +98,7 @@
                     <input id="description" type="text" name="description"
                         value="{{ form_data.get('description', '') }}" required>
 
-                    <label for="amount">Cost: $</label>
+                    <label for="amount">Cost (USD $)</label>
                     <input id="amount" type="number" name="amount" min="0.01"
                         max="9999999.99" step="0.01"
                         value="{{ form_data.get('amount', '') }}" required>
@@ -103,7 +130,7 @@
                                 <tr>
                                     <td>{{ expense.category }}</td>
                                     <td>{{ expense.description }}</td>
-                                    <td>${{ expense.amount }}</td>
+                                    <td>{{ format_currency(expense.amount, display_currency, exchange_rate) }}</td>
                                     <td>
                                         <form method="POST"
                                             action="{{ url_for('delete_expense', index=loop.index0) }}">
@@ -114,11 +141,11 @@
                             {% endfor %}
                         </tbody>
                     </table>
-                    <p><strong>Total expenses: ${{ total }}</strong></p>
-                    <strong>The budget set for your trip is ${{ budget }}.</strong>
+                    <p><strong>Total expenses: {{ format_currency(total, display_currency, exchange_rate) }}</strong></p>
+                    <strong>The budget set for your trip is {{ format_currency(budget, display_currency, exchange_rate) }}.</strong>
                 {% else %}
                     <p>No expenses saved yet.</p>
-                    <p><strong>Total expenses: ${{ total }}</strong></p>
+                    <p><strong>Total expenses: {{ format_currency(total, display_currency, exchange_rate) }}</strong></p>
                 {% endif %}
             </div>
 
@@ -129,7 +156,7 @@
                     <form method="POST" action="{{ url_for('tracking') }}">
                         <input type="hidden" name="action" value="split">
 
-                        <label for="split-total">Total amount</label>
+                        <label for="split-total">Total amount (USD $)</label>
                         <input id="split-total" type="number" name="total" min="0.01"
                             step="0.01" value="{{ total }}" required>
 
@@ -179,7 +206,7 @@
                         {% for saved_split in saved_bill_splits %}
                             <div>
                                 <h4>
-                                    ${{ saved_split.total }}
+                                    {{ format_currency(saved_split.total, display_currency, exchange_rate) }}
                                     ({{ "Even split" if saved_split.mode == "even" else "Percentage split" }})
                                 </h4>
                                 <ul>
@@ -187,7 +214,7 @@
                                         <li>
                                             {{ person.name }}
                                             {% if person.percent is defined %}({{ person.percent }}%){% endif %}:
-                                            ${{ person.amount }}
+                                            {{ format_currency(person.amount, display_currency, exchange_rate) }}
                                         </li>
                                     {% endfor %}
                                 </ul>
@@ -252,6 +279,7 @@
                         <h3>Record a purchase</h3>
                         <form method="POST" action="{{ url_for('tracking') }}">
                             <input type="hidden" name="action" value="add_payment_purchase">
+                            <p>Enter payment amounts in USD ($).</p>
                             <div>
                                 <label for="payment-description">What was the purchase for?</label>
                                 <input id="payment-description" type="text" name="payment_description"
@@ -304,11 +332,9 @@
                                     <tr>
                                         <th scope="row">{{ purchase.description }}</th>
                                         {% for person in payment_people %}
-                                            <td>
-                                                ${{ purchase.amounts.get(person.name, "0.00") }}
-                                            </td>
+                                            <td>{{ format_currency(purchase.amounts.get(person.name, "0.00"), display_currency, exchange_rate) }}</td>
                                         {% endfor %}
-                                        <td>${{ "%.2f"|format(purchase.total) }}</td>
+                                        <td>{{ format_currency(purchase.total, display_currency, exchange_rate) }}</td>
                                         <td>
                                             <form method="POST"
                                                 action="{{ url_for('delete_payment', index=loop.index0) }}">
@@ -328,9 +354,9 @@
                                 <tr>
                                     <th scope="row">Total paid</th>
                                     {% for person in payment_people %}
-                                        <td>${{ "%.2f"|format(person.total) }}</td>
+                                        <td>{{ format_currency(person.total, display_currency, exchange_rate) }}</td>
                                     {% endfor %}
-                                    <td>${{ "%.2f"|format(payment_total) }}</td>
+                                    <td>{{ format_currency(payment_total, display_currency, exchange_rate) }}</td>
                                     <td></td>
                                 </tr>
                             </tfoot>
