@@ -17,22 +17,56 @@
             <p>Welcome back, {{name}}!</p>
         {% endif %}
 
-        <a href="{{ url_for('planning') }}">Go to Planning Page</a>
-        <br>
+        <div class="intro">
+            <div class="intro-card">
+                <h3>Planning page</h3>
+                <p>On the planning page, you can work on your travel plans and collaborate with others.</p>
+                <p>Here, you can add all the details about your trip.</p>
+                <p>Whether you're debating flights or alrady have a plan in mind, the planning page has you covered.</p>
+                <a href="{{ url_for('planning') }}">Go to the Planning Page</a>
+            </div>
+            <div class="intro-card">
+                <h3>Scenarios page</h3>
+                <p>On this page, you can view your saved travel plans to compare and contrast different options.</p>
+                <p>Here, you can see your trip laid out by category.</p>
+                <p>This page is perfect for helping you decide which option is best for your needs.</p>
+                <a href="{{ url_for('scenarios') }}">Go to the Scenarios Page</a>
+            </div>
+            <div class="intro-card">
+                <h3>Expense tracking page</h3>
+                <p>This page is where you can manage your travel expenses, split bills, and track payments.</p>
+                <p>Here, you can add all your expenses and see how they fit in your budget.</p>
+                <p>You can also see who owes what and make sure everyone pays their fair share.</p>
+                <a href="{{ url_for('tracking') }}">Go to the Expense Tracking Page</a>
+            </div>
+            <div class="intro-card">
+                <h3>Notes page</h3>
+                <p>The notes page is where you can keep all your thoughts in one place.</p>
+                <p>You can add notes about your trip, such as packing lists, ideas for activities, and more.</p>
+                <a href="{{ url_for('notes') }}">Go to the Notes Page</a>
+            </div>
+        </div>
+        <br><br>
         <a href="{{ url_for('logout') }}">Logout</a>
     {% else %}
         <h1>Welcome to Ground-Work!</h1>
-        <h2>  Your travel planner designed to follow you from brainstorming at home to going on your trip and back!</h2>
+        <h2>  The travel planner designed to follow you from brainstorming at home to going on your trip and back!</h2>
         </br>
         <p>Please enter your username and access code.*</p>
         <p>   If you don't have one, create one!</p>
-        <form method="POST">
-            <label for="name">Name:</label>
-            <input type="text" id="name" name="name">
-            <label for="passcode">Access Code:</label>
-            <input type="text" id="passcode" name="passcode">
-            <button type="submit">Continue</button>
-        </form>
+        <div class="sign-in">
+            <form method="POST">
+                <label for="name">Username:</label>
+                <input type="text" id="name" name="name"><br><br>
+                <label for="passcode">Access Code:</label>
+                <input type="text" id="passcode" name="passcode"><br>
+                <button type="submit">Continue</button>
+            </form>
+            {% if sign_in_error %}
+                <p class="error" role="alert">**{{ sign_in_error }}</p>
+            {% endif %}
+        </div>
+
         <div class="user_messages">
             <p>* Please note that the access code you create will be both your password and your share code.</p>
             <p>* If you want to share your travel planner or collaborate with a friend, give them your access code.</p>
@@ -40,9 +74,6 @@
             <p>* We recommend using a combination of letters, numbers, and special characters to create a strong access code.</p>
             <p>* We also recommend creating a strong username for utmost security.</p>
         </div>
-        {% if sign_in_error %}
-            <p class="error" role="alert">{{ sign_in_error }}</p>
-        {% endif %}
     {% endif %}
 </body>
 </html>
