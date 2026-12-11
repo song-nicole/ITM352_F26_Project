@@ -959,6 +959,21 @@ def tracking():
                 all_payments[session["passcode"]] = payment_ledger
                 save_payments(all_payments)
                 return redirect(url_for("tracking"))
+        elif action == "delete_payment_person":
+            name = request.form.get("payment_person_name", "").strip()
+            person = next(
+                (person for person in payment_people if person["name"] == name),
+                None,
+            )
+            if not person:
+                payment_error = "That person is not in the payment log."
+            else:
+                payment_people.remove(person)
+                for purchase in user_purchases:
+                    purchase.get("amounts", {}).pop(name, None)
+                all_payments[session["passcode"]] = payment_ledger
+                save_payments(all_payments)
+                return redirect(url_for("tracking"))
         elif action == "add_payment_purchase":
             payment_purchase = {
                 "description": request.form.get("payment_description", "").strip(),

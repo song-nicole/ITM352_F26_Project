@@ -1,36 +1,7 @@
 {
     "1234": {
-        "people": [
-            {
-                "name": "k",
-                "active": true
-            },
-            {
-                "name": "j",
-                "active": true
-            }
-        ],
-        "purchases": [
-            {
-                "description": "half of hotel",
-                "amounts": {
-                    "k": "300.00"
-                }
-            },
-            {
-                "description": "half of hotel",
-                "amounts": {
-                    "j": "300.00"
-                }
-            },
-            {
-                "description": "food",
-                "amounts": {
-                    "k": "500.00",
-                    "j": "200.00"
-                }
-            }
-        ]
+        "people": [],
+        "purchases": []
     },
     "2990": {
         "people": [

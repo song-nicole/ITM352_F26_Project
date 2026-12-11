@@ -1,26 +1,5 @@
 {
-    "1234": [
-        {
-            "category": "Flight",
-            "description": "HA204",
-            "amount": "841.00"
-        },
-        {
-            "category": "Hotel",
-            "description": "marriott suites",
-            "amount": "1340.00"
-        },
-        {
-            "category": "Hotel",
-            "description": "hilton garden inn",
-            "amount": "350.00"
-        },
-        {
-            "category": "Activity",
-            "description": "Test",
-            "amount": "0.00"
-        }
-    ],
+    "1234": [],
     "2990": [
         {
             "category": "food",

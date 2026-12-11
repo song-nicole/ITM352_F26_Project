@@ -264,6 +264,13 @@
                                             <button type="submit">Restore person</button>
                                         </form>
                                     {% endif %}
+                                    <form method="POST" action="{{ url_for('tracking') }}"
+                                        onsubmit="return window.confirm('Remove this person and their amounts from all payment history? This cannot be undone.');">
+                                        <input type="hidden" name="action" value="delete_payment_person">
+                                        <input type="hidden" name="payment_person_name"
+                                            value="{{ person.name }}">
+                                        <button type="submit">Remove person completely</button>
+                                    </form>
                                 </li>
                             {% endfor %}
                         </ul>
