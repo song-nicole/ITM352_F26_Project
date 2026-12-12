@@ -1,6 +1,22 @@
 {
     "1234": {
-        "activities": []
+        "activities": [
+            {
+                "activity_name": "Universal",
+                "activity_date": "2027-05-30",
+                "activity_price": "200"
+            },
+            {
+                "activity_name": "Dodgers game",
+                "activity_date": "2027-05-23",
+                "activity_price": ""
+            },
+            {
+                "activity_name": "Testing",
+                "activity_date": "2027-05-25",
+                "activity_price": "50"
+            }
+        ]
     },
     "2990": {
         "activities": [
@@ -51,6 +67,11 @@
                 "activity_name": "Trials",
                 "activity_date": "2026-12-16",
                 "activity_price": "22"
+            },
+            {
+                "activity_name": "Hike",
+                "activity_date": "2026-12-24",
+                "activity_price": "1"
             }
         ]
     }

@@ -1,6 +1,35 @@
 {
     "1234": {
-        "flights": []
+        "flights": [
+            {
+                "flight_price": "455",
+                "api_details": {
+                    "flights": [
+                        {
+                            "arrival": {
+                                "airport": {
+                                    "id": "LAX",
+                                    "name": "Los Angeles International Airport"
+                                },
+                                "date": "2027-05-22",
+                                "time": "05:00"
+                            },
+                            "departure": {
+                                "airport": {
+                                    "id": "HNL",
+                                    "name": "Daniel K. Inouye International Airport"
+                                },
+                                "date": "2027-05-21",
+                                "time": "20:40"
+                            },
+                            "flight_number": "AS 804"
+                        }
+                    ],
+                    "price": 455,
+                    "layovers": []
+                }
+            }
+        ]
     },
     "bb": {
         "flights": [
@@ -317,6 +346,16 @@
                         }
                     ]
                 }
+            },
+            {
+                "destination_airport": "GEORGIA",
+                "flight_number": "234214",
+                "departure_date": "2026-12-15",
+                "departure_time": "21:22",
+                "return_airport": "",
+                "return_date": "2026-12-23",
+                "return_time": "",
+                "flight_price": "123"
             }
         ]
     }

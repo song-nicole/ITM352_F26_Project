@@ -114,7 +114,7 @@
                 {% if expenses %}
                     <form method="POST" action="{{ url_for('delete_all_expenses') }}"
                         onsubmit="return window.confirm('Remove all saved expenses?');">
-                        <button type="submit">Remove all expenses</button>
+                        <button class="remove-all-expenses" type="submit">Remove all expenses</button>
                     </form>
                     <table>
                         <thead>
@@ -142,7 +142,9 @@
                         </tbody>
                     </table>
                     <p><strong>Total expenses: {{ format_currency(total, display_currency, exchange_rate) }}</strong></p>
-                    <strong>The budget set for your trip is {{ format_currency(budget, display_currency, exchange_rate) }}.</strong>
+                    {% if budget %}
+                        <strong>The budget set for your trip is {{ format_currency(budget, display_currency, exchange_rate) }}.</strong>
+                    {% endif %}
                 {% else %}
                     <p>No expenses saved yet.</p>
                     <p><strong>Total expenses: {{ format_currency(total, display_currency, exchange_rate) }}</strong></p>
@@ -202,31 +204,33 @@
                     {% endif %}
 
                     <h3>Saved bill splits</h3>
-                    {% if saved_bill_splits %}
-                        {% for saved_split in saved_bill_splits %}
-                            <div>
-                                <h4>
-                                    {{ format_currency(saved_split.total, display_currency, exchange_rate) }}
-                                    ({{ "Even split" if saved_split.mode == "even" else "Percentage split" }})
-                                </h4>
-                                <ul>
-                                    {% for person in saved_split.people %}
-                                        <li>
-                                            {{ person.name }}
-                                            {% if person.percent is defined %}({{ person.percent }}%){% endif %}:
-                                            {{ format_currency(person.amount, display_currency, exchange_rate) }}
-                                        </li>
-                                    {% endfor %}
-                                </ul>
-                                <form method="POST"
-                                    action="{{ url_for('delete_bill_split', index=loop.index0) }}">
-                                    <button type="submit">Remove saved split</button>
-                                </form>
-                            </div>
-                        {% endfor %}
-                    {% else %}
-                        <p>No saved bill splits yet.</p>
-                    {% endif %}
+                    <div class="display-saved">
+                        {% if saved_bill_splits %}
+                            {% for saved_split in saved_bill_splits %}
+                                <div class="saved-option">
+                                    <h4>
+                                        {{ format_currency(saved_split.total, display_currency, exchange_rate) }}
+                                        ({{ "Even split" if saved_split.mode == "even" else "Percentage split" }})
+                                    </h4>
+                                    <ul>
+                                        {% for person in saved_split.people %}
+                                            <li>
+                                                {{ person.name }}
+                                                {% if person.percent is defined %}({{ person.percent }}%){% endif %}:
+                                                {{ format_currency(person.amount, display_currency, exchange_rate) }}
+                                            </li>
+                                        {% endfor %}
+                                    </ul>
+                                    <form method="POST"
+                                        action="{{ url_for('delete_bill_split', index=loop.index0) }}">
+                                        <button type="submit">Delete</button>
+                                    </form>
+                                </div>
+                            {% endfor %}
+                        {% else %}
+                            <p>No saved bill splits yet.</p>
+                        {% endif %}
+                    </div>
                 </section>
             </div>
 
@@ -244,9 +248,9 @@
                     </form>
 
                     {% if payment_people %}
-                        <ul>
+                        <ul class="display-saved">
                             {% for person in payment_people %}
-                                <li>
+                                <li class="saved-option">
                                     {{ person.name }}
                                     {% if person.active %}
                                         <form method="POST" action="{{ url_for('tracking') }}">
@@ -330,8 +334,8 @@
                                             {% if not person.active %}(removed){% endif %}
                                         </th>
                                     {% endfor %}
-                                    <th scope="col">Purchase total</th>
-                                    <th>Action</th>
+                                    <th scope="col">Total</th>
+                                    <th></th>
                                 </tr>
                             </thead>
                             <tbody>

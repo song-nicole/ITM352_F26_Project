@@ -1,5 +1,36 @@
+table {
+    margin: 15px 5px;
+    background-color: #ffe6ce;
+    border-radius: 10px;
+    padding: 20px;
+    border-collapse: separate;
+    border-spacing: 10px 5px;
+}
+
 th, td {
-    margin: 0 3px 15px 3px;
+    margin: 0 15px 15px 3px;
     padding: 0 3px 5px 3px;
     text-align: left;
+}
+
+.remove-all-expenses {
+    margin: -5px 0px 0px 3px;
+}
+
+.display-saved {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding: 0;
+}
+
+.saved-option {
+    flex: 1 1 200px;
+    min-width: 150px;
+    max-width: 230px;
+    margin: 0;
+    background-color: #ffe6ce;
+    border-radius: 10px;
+    padding: 20px;
+    list-style-type: none;
 }

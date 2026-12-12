@@ -1,5 +1,71 @@
 {
-    "1234": [],
+    "1234": [
+        {
+            "name": "Testing",
+            "flights": [
+                {
+                    "flight_price": "455",
+                    "api_details": {
+                        "flights": [
+                            {
+                                "arrival": {
+                                    "airport": {
+                                        "id": "LAX",
+                                        "name": "Los Angeles International Airport"
+                                    },
+                                    "date": "2027-05-22",
+                                    "time": "05:00"
+                                },
+                                "departure": {
+                                    "airport": {
+                                        "id": "HNL",
+                                        "name": "Daniel K. Inouye International Airport"
+                                    },
+                                    "date": "2027-05-21",
+                                    "time": "20:40"
+                                },
+                                "flight_number": "AS 804"
+                            }
+                        ],
+                        "price": 455,
+                        "layovers": []
+                    }
+                }
+            ],
+            "hotels": [
+                {
+                    "hotel_name": "Hilton test",
+                    "check_in_date": "2027-05-21",
+                    "check_out_date": "2027-05-25",
+                    "hotel_price": "660"
+                },
+                {
+                    "hotel_name": "Hilton test 2",
+                    "check_in_date": "2027-05-25",
+                    "check_out_date": "2027-05-30",
+                    "hotel_price": "778"
+                }
+            ],
+            "activities": [
+                {
+                    "activity_name": "Universal",
+                    "activity_date": "2027-05-30",
+                    "activity_price": "200"
+                },
+                {
+                    "activity_name": "Dodgers game",
+                    "activity_date": "2027-05-23",
+                    "activity_price": ""
+                },
+                {
+                    "activity_name": "Testing",
+                    "activity_date": "2027-05-25",
+                    "activity_price": "50"
+                }
+            ],
+            "total_cost": "2143.00"
+        }
+    ],
     "2990": [
         {
             "flights": [
@@ -159,6 +225,131 @@
             ],
             "activities": [],
             "total_cost": "11523.00"
+        },
+        {
+            "name": "",
+            "flights": [
+                {
+                    "destination_airport": "GEORGIA",
+                    "flight_number": "234214",
+                    "departure_date": "2026-12-15",
+                    "departure_time": "21:22",
+                    "return_airport": "",
+                    "return_date": "2026-12-23",
+                    "return_time": "",
+                    "flight_price": "123"
+                }
+            ],
+            "hotels": [],
+            "activities": [
+                {
+                    "activity_name": "haha",
+                    "activity_date": "",
+                    "activity_price": ""
+                },
+                {
+                    "activity_name": "Trials",
+                    "activity_date": "2026-12-16",
+                    "activity_price": "22"
+                }
+            ],
+            "total_cost": "145.00"
+        },
+        {
+            "name": "Tt",
+            "flights": [
+                {
+                    "flight_price": "1142",
+                    "api_details": {
+                        "flights": [
+                            {
+                                "arrival": {
+                                    "airport": {
+                                        "id": "LAX",
+                                        "name": "Los Angeles International Airport"
+                                    },
+                                    "date": "2026-12-10",
+                                    "time": "06:30"
+                                },
+                                "departure": {
+                                    "airport": {
+                                        "id": "HNL",
+                                        "name": "Daniel K. Inouye International Airport"
+                                    },
+                                    "date": "2026-12-09",
+                                    "time": "22:59"
+                                },
+                                "flight_number": "DL 658"
+                            },
+                            {
+                                "arrival": {
+                                    "airport": {
+                                        "id": "JFK",
+                                        "name": "John F. Kennedy International Airport"
+                                    },
+                                    "date": "2026-12-10",
+                                    "time": "19:40"
+                                },
+                                "departure": {
+                                    "airport": {
+                                        "id": "LAX",
+                                        "name": "Los Angeles International Airport"
+                                    },
+                                    "date": "2026-12-10",
+                                    "time": "11:20"
+                                },
+                                "flight_number": "DL 991"
+                            }
+                        ],
+                        "price": 1142,
+                        "layovers": [
+                            {
+                                "airport_id": "LAX",
+                                "airport_name": "Los Angeles International Airport",
+                                "duration_minutes": 290,
+                                "overnight": false
+                            }
+                        ]
+                    }
+                },
+                {
+                    "destination_airport": "DEF",
+                    "flight_number": "424",
+                    "departure_date": "2026-12-15",
+                    "departure_time": "",
+                    "return_airport": "FEA",
+                    "return_date": "",
+                    "return_time": "",
+                    "flight_price": ""
+                }
+            ],
+            "hotels": [
+                {
+                    "hotel_name": "Hilton Hawaiian Village - Many Dates Available!",
+                    "check_in_date": "2026-12-16",
+                    "check_out_date": "2026-12-24",
+                    "hotel_price": "9331"
+                },
+                {
+                    "hotel_name": "Hilton Garden Inn Ft. Lauderdale SW/Miramar",
+                    "check_in_date": "2026-12-17",
+                    "check_out_date": "2026-12-30",
+                    "hotel_price": "2284"
+                }
+            ],
+            "activities": [
+                {
+                    "activity_name": "Trials",
+                    "activity_date": "2026-12-16",
+                    "activity_price": "22"
+                },
+                {
+                    "activity_name": "Hike",
+                    "activity_date": "2026-12-24",
+                    "activity_price": "1"
+                }
+            ],
+            "total_cost": "12780.00"
         }
     ]
 }

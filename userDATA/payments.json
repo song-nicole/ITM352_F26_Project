@@ -58,6 +58,14 @@
             {
                 "name": "Natalia",
                 "active": true
+            },
+            {
+                "name": "Grant",
+                "active": true
+            },
+            {
+                "name": "Lisa",
+                "active": true
             }
         ],
         "purchases": [

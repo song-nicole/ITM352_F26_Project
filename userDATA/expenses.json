@@ -1,5 +1,36 @@
 {
-    "1234": [],
+    "1234": [
+        {
+            "category": "Flight",
+            "description": "AS 804",
+            "amount": "455.00"
+        },
+        {
+            "category": "Hotel",
+            "description": "Hilton test",
+            "amount": "660.00"
+        },
+        {
+            "category": "Hotel",
+            "description": "Hilton test 2",
+            "amount": "778.00"
+        },
+        {
+            "category": "Activity",
+            "description": "Universal",
+            "amount": "200.00"
+        },
+        {
+            "category": "Activity",
+            "description": "Dodgers game",
+            "amount": "0.00"
+        },
+        {
+            "category": "Activity",
+            "description": "Testing",
+            "amount": "50.00"
+        }
+    ],
     "2990": [
         {
             "category": "food",
@@ -54,6 +85,36 @@
             "category": "Hotel",
             "description": "Hilton Hawaiian Village - Many Dates Available!",
             "amount": "9331.00"
+        },
+        {
+            "category": "Flight",
+            "description": "DL 658, DL 991",
+            "amount": "1142.00"
+        },
+        {
+            "category": "Flight",
+            "description": "424",
+            "amount": "0.00"
+        },
+        {
+            "category": "Hotel",
+            "description": "Hilton Hawaiian Village - Many Dates Available!",
+            "amount": "9331.00"
+        },
+        {
+            "category": "Hotel",
+            "description": "Hilton Garden Inn Ft. Lauderdale SW/Miramar",
+            "amount": "2284.00"
+        },
+        {
+            "category": "Activity",
+            "description": "Trials",
+            "amount": "22.00"
+        },
+        {
+            "category": "Activity",
+            "description": "Hike",
+            "amount": "1.00"
         }
     ]
 }
