@@ -99,11 +99,30 @@ th, td {
 }
 
 .budget-battery-fill {
-    display: block;
+    flex: 1 1 auto;
+    min-width: 0;
     height: 100%;
+    margin: 0;
+    border: 0;
+    border-radius: 1px;
+    appearance: none;
+    background: transparent;
+    color: inherit;
+}
+
+.budget-battery-fill::-webkit-progress-bar {
+    border-radius: 1px;
+    background: transparent;
+}
+
+.budget-battery-fill::-webkit-progress-value {
     border-radius: 1px;
     background-color: currentColor;
-    transition: width 250ms ease;
+}
+
+.budget-battery-fill::-moz-progress-bar {
+    border-radius: 1px;
+    background-color: currentColor;
 }
 
 .budget-meter-percent {

@@ -63,8 +63,8 @@
                                 Budget check-in
                                 <span class="budget-battery{% if budget_battery_percent <= 20 %} budget-battery--low{% elif budget_battery_percent <= 50 %} budget-battery--medium{% endif %}"
                                     role="img" aria-label="Budget remaining: {{ budget_battery_percent }}%">
-                                    <span class="budget-battery-fill"
-                                        style="width: {{ budget_battery_percent }}%;"></span>
+                                    <progress class="budget-battery-fill"
+                                        value="{{ budget_battery_percent }}" max="100" aria-hidden="true"></progress>
                                 </span>
                             </h3>
                             <strong class="budget-meter-percent">{{ budget_usage_percent }}% used</strong>
