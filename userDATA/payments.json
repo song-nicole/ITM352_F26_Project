@@ -31,7 +31,7 @@
                 "active": true
             },
             {
-                "name": "Roy",
+                "name": "a",
                 "active": true
             }
         ],
@@ -39,8 +39,14 @@
             {
                 "description": "food",
                 "amounts": {
-                    "boo": "0.48",
-                    "Roy": "0.18"
+                    "boo": "0.48"
+                }
+            },
+            {
+                "description": "food",
+                "amounts": {
+                    "boo": "11.00",
+                    "a": "0.50"
                 }
             }
         ]

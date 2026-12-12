@@ -60,14 +60,34 @@
             "amount": "300.00"
         },
         {
-            "category": "jjj",
-            "description": "jkjjj",
-            "amount": "700.00"
+            "category": "Flight",
+            "description": "AS 810",
+            "amount": "397.00"
         },
         {
-            "category": "test",
-            "description": "test",
-            "amount": "200.00"
+            "category": "Hotel",
+            "description": "Motel 6 Westminster, CA - South - Long Beach Area",
+            "amount": "0.00"
+        },
+        {
+            "category": "Activity",
+            "description": "zoo",
+            "amount": "25.00"
+        },
+        {
+            "category": "Activity",
+            "description": "concert",
+            "amount": "600.00"
+        },
+        {
+            "category": "Activity",
+            "description": "disney",
+            "amount": "300.00"
+        },
+        {
+            "category": "Activity",
+            "description": "Sky diving",
+            "amount": "570.00"
         }
     ],
     "bb": [

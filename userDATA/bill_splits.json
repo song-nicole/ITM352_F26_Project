@@ -37,6 +37,32 @@
                     "percent": "20"
                 }
             ]
+        },
+        {
+            "total": "2312.91",
+            "mode": "percent",
+            "people": [
+                {
+                    "name": "a",
+                    "amount": "346.94",
+                    "percent": "15"
+                },
+                {
+                    "name": "b",
+                    "amount": "693.87",
+                    "percent": "30"
+                },
+                {
+                    "name": "c",
+                    "amount": "1040.81",
+                    "percent": "45"
+                },
+                {
+                    "name": "d",
+                    "amount": "231.29",
+                    "percent": "10"
+                }
+            ]
         }
     ],
     "bb": [
