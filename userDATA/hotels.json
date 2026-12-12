@@ -28,6 +28,42 @@
                 "check_in_date": "2026-12-18",
                 "check_out_date": "2027-04-22",
                 "hotel_price": "400"
+            },
+            {
+                "hotel_name": "Prince Conti Hotel",
+                "check_in_date": "2027-04-16",
+                "check_out_date": "2027-04-21",
+                "hotel_price": "989"
+            },
+            {
+                "hotel_name": "Holiday Inn & Suites Houston West - Westway Park by IHG",
+                "check_in_date": "2027-04-16",
+                "check_out_date": "2027-04-21",
+                "hotel_price": "359"
+            },
+            {
+                "hotel_name": "Villa San Basilio 1 - Pool, Hot Tub, Gym & Golf",
+                "check_in_date": "2027-04-16",
+                "check_out_date": "2027-04-21",
+                "hotel_price": "507"
+            },
+            {
+                "hotel_name": "Hot Tub - Lake Front Lodge - Private",
+                "check_in_date": "2027-04-16",
+                "check_out_date": "2027-04-21",
+                "hotel_price": "482"
+            },
+            {
+                "hotel_name": "Hula Hut is Pet friendly! Pool/Hot Tub, near beach",
+                "check_in_date": "2027-04-16",
+                "check_out_date": "2027-04-21",
+                "hotel_price": "328"
+            },
+            {
+                "hotel_name": "COZY CABIN ON THE RIVER WITH AMAZING VIEWS SCENERY",
+                "check_in_date": "2027-04-16",
+                "check_out_date": "2027-04-21",
+                "hotel_price": "578"
             }
         ]
     },
