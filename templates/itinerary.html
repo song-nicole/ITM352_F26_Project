@@ -23,7 +23,7 @@
 
         <main>
             <h1>Trip Itinerary</h1>
-            <h2>Plan a full day at once, then see each day's schedule together.</h2>
+            <h2>Plan a full day at once and see the entire schedule as a whole.</h2>
 
             <div class="itinerary-layout">
                 <section class="section itinerary-panel" aria-labelledby="add-itinerary-heading">
@@ -44,11 +44,11 @@
                                 <fieldset class="itinerary-plan-row" data-plan-row>
                                     <legend data-plan-label>Plan {{ loop.index }}</legend>
                                     <label>
-                                        Start time <span>(optional)</span>
+                                        Start time (optional)
                                         <input type="time" name="time" value="{{ plan.time }}">
                                     </label>
                                     <label>
-                                        End time <span>(optional)</span>
+                                        End time (optional)
                                         <input type="time" name="end_time" value="{{ plan.end_time }}">
                                     </label>
                                     <label>
@@ -57,12 +57,12 @@
                                             maxlength="120">
                                     </label>
                                     <label>
-                                        Location <span>(optional)</span>
+                                        Location (optional)
                                         <input type="text" name="location" value="{{ plan.location }}"
                                             maxlength="120">
                                     </label>
                                     <label>
-                                        Notes <span>(optional)</span>
+                                        Notes (optional)
                                         <textarea name="notes" rows="2" maxlength="1000">{{ plan.notes }}</textarea>
                                     </label>
                                     <button class="remove-plan-button" type="button" data-remove-plan>
@@ -130,7 +130,7 @@
                             {% endfor %}
                         </div>
                     {% else %}
-                        <p>No days planned yet. Choose a date, add a few time slots, and save the day.</p>
+                        <p>Nothing planned yet. Choose a date, add a few time slots, and save the day.</p>
                     {% endif %}
                 </section>
             </div>
@@ -139,11 +139,11 @@
             <fieldset class="itinerary-plan-row" data-plan-row>
                 <legend data-plan-label></legend>
                 <label>
-                    Start time <span>(optional)</span>
+                    Start time (optional)
                     <input type="time" name="time">
                 </label>
                 <label>
-                    End time <span>(optional)</span>
+                    End time (optional)
                     <input type="time" name="end_time">
                 </label>
                 <label>
@@ -151,11 +151,11 @@
                     <input type="text" name="title" maxlength="120">
                 </label>
                 <label>
-                    Location <span>(optional)</span>
+                    Location (optional)
                     <input type="text" name="location" maxlength="120">
                 </label>
                 <label>
-                    Notes <span>(optional)</span>
+                    Notes (optional)
                     <textarea name="notes" rows="2" maxlength="1000"></textarea>
                 </label>
                 <button class="remove-plan-button" type="button" data-remove-plan>

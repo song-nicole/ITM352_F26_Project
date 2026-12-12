@@ -89,7 +89,7 @@
                 budgetInput.required = !noBudget;
                 budgetType.required = !noBudget;
                 saveBudgetButton.textContent = noBudget
-                    ? "Save no budget"
+                    ? "Save budget"
                     : saveBudgetButton.dataset.setLabel;
             }
 
@@ -332,7 +332,7 @@
             {% endif %}
             <h3>Find and plan hotels for your stay.</h3>
             <form method="POST" action="{{url_for('hotels_api')}}">
-                <label for="hotel_name_api">Hotel Name:</label>
+                <label for="hotel_name_api">Hotel Name (or location):</label>
                 <input type="text" id="hotel_name_api" name="hotel_name_api" list="hotel-suggestions" autocomplete="off">
                 <datalist id="hotel-suggestions"></datalist>
                 <span id="suggestion-status" role="status"></span>

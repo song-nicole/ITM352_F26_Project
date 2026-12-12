@@ -26,16 +26,18 @@
                 <a href="{{ url_for('planning') }}">Go to the Planning Page</a>
             </div>
             <div class="intro-card">
-                <h3>Itinerary page</h3>
-                <p>Organize your trip by date, time, activity, and location.</p>
-                <a href="{{ url_for('itinerary') }}">Create your itinerary</a>
-            </div>
-            <div class="intro-card">
                 <h3>Scenarios page</h3>
                 <p>On this page, you can view your saved travel plans to compare and contrast different options.</p>
                 <p>Here, you can see your trip laid out by category.</p>
                 <p>This page is perfect for helping you decide which option is best for your needs.</p>
                 <a href="{{ url_for('scenarios') }}">Go to the Scenarios Page</a>
+            </div>
+            <div class="intro-card">
+                <h3>Itinerary page</h3>
+                <p>The page for organizing your trip by date, time, activity, and location.</p>
+                <p>Plan each day of your trip and see the entire schedule as a whole.</p>
+                <p>This page is perfect for when you want to see your trip laid out in a clear and easy-to-read format.</p>
+                <a href="{{ url_for('itinerary') }}">Go to the Itinerary Page</a>
             </div>
             <div class="intro-card">
                 <h3>Expense tracking page</h3>
@@ -52,7 +54,7 @@
             </div>
         </div>
         <br><br>
-        <a class="button" href="{{ url_for('logout') }}">Logout</a>
+        <a class="logout" href="{{ url_for('logout') }}">Logout</a>
     {% else %}
         <h1>Welcome to Ground-Work!</h1>
         <h2>  The travel planner designed to follow you from brainstorming at home to going on your trip and back!</h2>
