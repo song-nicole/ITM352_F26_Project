@@ -148,6 +148,98 @@
                 }
             ],
             "total_cost": "1475.00"
+        },
+        {
+            "name": "Crazy summer trip",
+            "flights": [],
+            "hotels": [],
+            "activities": [
+                {
+                    "activity_name": "zoo",
+                    "activity_date": "2027-01-29",
+                    "activity_price": "25"
+                },
+                {
+                    "activity_name": "concert",
+                    "activity_date": "2027-01-29",
+                    "activity_price": "600"
+                },
+                {
+                    "activity_name": "disney",
+                    "activity_date": "2027-06-05",
+                    "activity_price": "300"
+                },
+                {
+                    "activity_name": "Sky diving",
+                    "activity_date": "2027-06-07",
+                    "activity_price": "570"
+                }
+            ],
+            "total_cost": "1495.00"
+        },
+        {
+            "name": "Crazy summer trip 2",
+            "flights": [
+                {
+                    "flight_price": "397",
+                    "api_details": {
+                        "flights": [
+                            {
+                                "arrival": {
+                                    "airport": {
+                                        "id": "LAX",
+                                        "name": "Los Angeles International Airport"
+                                    },
+                                    "date": "2027-03-03",
+                                    "time": "15:25"
+                                },
+                                "departure": {
+                                    "airport": {
+                                        "id": "HNL",
+                                        "name": "Daniel K. Inouye International Airport"
+                                    },
+                                    "date": "2027-03-03",
+                                    "time": "08:05"
+                                },
+                                "flight_number": "AS 810"
+                            }
+                        ],
+                        "price": 397,
+                        "layovers": []
+                    }
+                }
+            ],
+            "hotels": [
+                {
+                    "hotel_name": "Motel 6 Westminster, CA - South - Long Beach Area",
+                    "check_in_date": "2027-06-06",
+                    "check_out_date": "2027-07-07",
+                    "hotel_price": ""
+                }
+            ],
+            "activities": [
+                {
+                    "activity_name": "zoo",
+                    "activity_date": "2027-01-29",
+                    "activity_price": "25"
+                },
+                {
+                    "activity_name": "concert",
+                    "activity_date": "2027-01-29",
+                    "activity_price": "600"
+                },
+                {
+                    "activity_name": "disney",
+                    "activity_date": "2027-06-05",
+                    "activity_price": "300"
+                },
+                {
+                    "activity_name": "Sky diving",
+                    "activity_date": "2027-06-07",
+                    "activity_price": "570"
+                }
+            ],
+            "total_cost": "1892.00"
         }
     ],
     "bb": [

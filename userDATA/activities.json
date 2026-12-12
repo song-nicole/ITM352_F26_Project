@@ -48,6 +48,16 @@
                 "activity_name": "disney",
                 "activity_date": "2027-06-05",
                 "activity_price": "300"
+            },
+            {
+                "activity_name": "Sky diving",
+                "activity_date": "2027-06-07",
+                "activity_price": "570"
+            },
+            {
+                "activity_name": "Shopping at world of america",
+                "activity_date": "2927-06-08",
+                "activity_price": "1000"
             }
         ]
     },

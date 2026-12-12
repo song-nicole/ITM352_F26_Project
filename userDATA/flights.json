@@ -359,33 +359,33 @@
             }
         ]
     },
-    "1234567890": {
+    "5678": {
         "flights": [
             {
-                "flight_price": "1420",
+                "flight_price": "397",
                 "api_details": {
                     "flights": [
                         {
                             "arrival": {
                                 "airport": {
-                                    "id": "HND",
-                                    "name": "Haneda Airport"
+                                    "id": "LAX",
+                                    "name": "Los Angeles International Airport"
                                 },
-                                "date": "2026-12-17",
-                                "time": "17:15"
+                                "date": "2027-03-03",
+                                "time": "15:25"
                             },
                             "departure": {
                                 "airport": {
                                     "id": "HNL",
                                     "name": "Daniel K. Inouye International Airport"
                                 },
-                                "date": "2026-12-16",
-                                "time": "12:55"
+                                "date": "2027-03-03",
+                                "time": "08:05"
                             },
-                            "flight_number": "AS 863"
+                            "flight_number": "AS 810"
                         }
                     ],
-                    "price": 1420,
+                    "price": 397,
                     "layovers": []
                 }
             }
