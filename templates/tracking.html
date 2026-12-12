@@ -142,7 +142,9 @@
                         </tbody>
                     </table>
                     <p><strong>Total expenses: {{ format_currency(total, display_currency, exchange_rate) }}</strong></p>
-                    <strong>The budget set for your trip is {{ format_currency(budget, display_currency, exchange_rate) }}.</strong>
+                    {% if budget %}
+                        <strong>The budget set for your trip is {{ format_currency(budget, display_currency, exchange_rate) }}.</strong>
+                    {% endif %}
                 {% else %}
                     <p>No expenses saved yet.</p>
                     <p><strong>Total expenses: {{ format_currency(total, display_currency, exchange_rate) }}</strong></p>

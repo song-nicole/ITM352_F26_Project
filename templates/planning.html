@@ -35,8 +35,12 @@
         <div class="budget section">
             <h2>Budget</h2>
             <h3>Manage your travel budget here.</h3>
+            <h4>Choose to set a budget for your trip or indicate that you don't have a budget.</h4>
+            {% set no_budget = no_budget|default(not budget) %}
             {% if budget %}
                 <p>Current trip budget: ${{ budget }} ({{ budget_type }})</p>
+            {% else %}
+                <p>No budget has been set.</p>
             {% endif %}
 
             {% if budget and not show_budget_form %}
@@ -46,16 +50,23 @@
             <form method="POST" action="{{ url_for('planning') }}">
                 <input type="hidden" name="action" value="save_budget">
                 <div id="budget-form-fields" {% if budget and not show_budget_form %}hidden{% endif %}>
+                    <div class="no-budget-option">
+                        <input type="checkbox" id="no-budget" name="no_budget"
+                               {% if no_budget %}checked{% endif %}>
+                        <label for="no-budget">I would not like to record a budget</label>
+                    </div>
                     <label for="budget">Enter your budget:</label>
                     <input type="number" id="budget" name="budget" min="0.01" step="0.01"
                            value="{{ budget_input|default(budget, true) }}"
-                           placeholder="Enter your budget" required>
+                           placeholder="Enter your budget">
                     <label for="budget_type">Budget Type:</label>
-                    <select id="budget_type" name="budget_type" required>
+                    <select id="budget_type" name="budget_type">
                         <option value="strict" {% if budget_type == "strict" %}selected{% endif %}>Strict</option>
                         <option value="flexible" {% if budget_type == "flexible" %}selected{% endif %}>Flexible</option>
                     </select>
-                    <button type="submit">{% if budget %}Update budget{% else %}Set budget{% endif %}</button>
+                    <button type="submit" id="save-budget-button">
+                        {% if no_budget %}Save no budget{% elif budget %}Update budget{% else %}Set budget{% endif %}
+                    </button>
                 </div>
             </form>
 
@@ -63,15 +74,34 @@
                 <p role="alert">{{ budget_error }}</p>
             {% endif %}
         </div>
-        {% if budget and not show_budget_form %}
-            <script>
+        <script>
+            const noBudgetCheckbox = document.getElementById("no-budget");
+            const budgetInput = document.getElementById("budget");
+            const budgetType = document.getElementById("budget_type");
+            const saveBudgetButton = document.getElementById("save-budget-button");
+
+            function updateBudgetForm() {
+                const noBudget = noBudgetCheckbox.checked;
+                budgetInput.disabled = noBudget;
+                budgetType.disabled = noBudget;
+                budgetInput.required = !noBudget;
+                budgetType.required = !noBudget;
+                saveBudgetButton.textContent = noBudget
+                    ? "Save no budget"
+                    : "{% if budget %}Update budget{% else %}Set budget{% endif %}";
+            }
+
+            noBudgetCheckbox.addEventListener("change", updateBudgetForm);
+            updateBudgetForm();
+
+            {% if budget and not show_budget_form %}
                 document.getElementById("change-budget-button").addEventListener("click", () => {
                     document.getElementById("budget-form-fields").hidden = false;
                     document.getElementById("change-budget-button").hidden = true;
                     document.getElementById("budget").focus();
                 });
-            </script>
-        {% endif %}
+            {% endif %}
+        </script>
 
 
 

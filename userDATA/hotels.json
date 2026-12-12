@@ -1,6 +1,19 @@
 {
     "1234": {
-        "hotels": []
+        "hotels": [
+            {
+                "hotel_name": "Hilton test",
+                "check_in_date": "2027-05-21",
+                "check_out_date": "2027-05-25",
+                "hotel_price": "660"
+            },
+            {
+                "hotel_name": "Hilton test 2",
+                "check_in_date": "2027-05-25",
+                "check_out_date": "2027-05-30",
+                "hotel_price": "778"
+            }
+        ]
     },
     "2990": {
         "hotels": [

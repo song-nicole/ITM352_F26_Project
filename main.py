@@ -103,6 +103,13 @@ def planning():
             session["destination"] = request.form.get("destination", "").strip()
 
         if request.form.get("action") == "save_budget":
+            if request.form.get("no_budget") == "on":
+                all_budgets.pop(session["passcode"], None)
+                save_budgets(all_budgets)
+                session.pop("budget", None)
+                session.pop("budget_type", None)
+                return redirect(url_for("planning"))
+
             budget_input = request.form.get("budget", "").strip()
             budget_type = request.form.get("budget_type", "").strip()
 
@@ -129,6 +136,7 @@ def planning():
                     budget=session.get("budget"),
                     budget_input=budget_input,
                     budget_type=budget_type,
+                    no_budget=False,
                     budget_error="Enter a valid budget greater than zero and choose strict or flexible.",
                     show_budget_form=True,
                 )
@@ -156,6 +164,7 @@ def planning():
                            budget=session.get("budget"),
                            budget_input=session.get("budget", ""),
                            budget_type=session.get("budget_type"),
+                           no_budget=not session.get("budget"),
                            show_budget_form=False)
 
 #Prevents user from submitting an exact copy of a saved flight, hotel, or activity
