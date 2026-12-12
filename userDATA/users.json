@@ -31,5 +31,9 @@
     "hana": {
         "passcode": "milk",
         "collaborators": []
+    },
+    "frzn": {
+        "passcode": "1234567890",
+        "collaborators": []
     }
 }

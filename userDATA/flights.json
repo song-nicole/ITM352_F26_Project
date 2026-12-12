@@ -358,5 +358,37 @@
                 "flight_price": "123"
             }
         ]
+    },
+    "1234567890": {
+        "flights": [
+            {
+                "flight_price": "1420",
+                "api_details": {
+                    "flights": [
+                        {
+                            "arrival": {
+                                "airport": {
+                                    "id": "HND",
+                                    "name": "Haneda Airport"
+                                },
+                                "date": "2026-12-17",
+                                "time": "17:15"
+                            },
+                            "departure": {
+                                "airport": {
+                                    "id": "HNL",
+                                    "name": "Daniel K. Inouye International Airport"
+                                },
+                                "date": "2026-12-16",
+                                "time": "12:55"
+                            },
+                            "flight_number": "AS 863"
+                        }
+                    ],
+                    "price": 1420,
+                    "layovers": []
+                }
+            }
+        ]
     }
 }
