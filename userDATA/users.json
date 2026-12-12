@@ -12,7 +12,9 @@
     },
     "Wendy": {
         "passcode": "2990",
-        "collaborators": []
+        "collaborators": [
+            "wendy"
+        ]
     },
     "Boo": {
         "passcode": "5678",

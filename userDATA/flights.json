@@ -358,5 +358,37 @@
                 "flight_price": "123"
             }
         ]
+    },
+    "5678": {
+        "flights": [
+            {
+                "flight_price": "397",
+                "api_details": {
+                    "flights": [
+                        {
+                            "arrival": {
+                                "airport": {
+                                    "id": "LAX",
+                                    "name": "Los Angeles International Airport"
+                                },
+                                "date": "2027-03-03",
+                                "time": "15:25"
+                            },
+                            "departure": {
+                                "airport": {
+                                    "id": "HNL",
+                                    "name": "Daniel K. Inouye International Airport"
+                                },
+                                "date": "2027-03-03",
+                                "time": "08:05"
+                            },
+                            "flight_number": "AS 810"
+                        }
+                    ],
+                    "price": 397,
+                    "layovers": []
+                }
+            }
+        ]
     }
 }
