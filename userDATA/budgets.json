@@ -10,5 +10,9 @@
     "5678": {
         "amount": "1200.00",
         "type": "flexible"
+    },
+    "bb": {
+        "amount": "999999.00",
+        "type": "flexible"
     }
 }

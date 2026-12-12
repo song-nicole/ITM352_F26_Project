@@ -89,6 +89,24 @@
                 "check_in_date": "2026-12-16",
                 "check_out_date": "2026-12-24",
                 "hotel_price": "1078"
+            },
+            {
+                "hotel_name": "Hilton Miami Airport Blue Lagoon",
+                "check_in_date": "2026-12-17",
+                "check_out_date": "2026-12-30",
+                "hotel_price": "2652"
+            },
+            {
+                "hotel_name": "Hilton Garden Inn Ft. Lauderdale SW/Miramar",
+                "check_in_date": "2026-12-17",
+                "check_out_date": "2026-12-30",
+                "hotel_price": "2284"
+            },
+            {
+                "hotel_name": "Homewood Suites by Hilton Miami - Airport West",
+                "check_in_date": "2026-12-17",
+                "check_out_date": "2026-12-30",
+                "hotel_price": "2294"
             }
         ]
     }

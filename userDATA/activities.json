@@ -51,6 +51,11 @@
                 "activity_name": "Trials",
                 "activity_date": "2026-12-16",
                 "activity_price": "22"
+            },
+            {
+                "activity_name": "Hike",
+                "activity_date": "2026-12-24",
+                "activity_price": "1"
             }
         ]
     }

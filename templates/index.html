@@ -21,7 +21,7 @@
             <div class="intro-card">
                 <h3>Planning page</h3>
                 <p>On the planning page, you can work on your travel plans and collaborate with others.</p>
-                <p>Here, you can add all the details about your trip.</p>
+                <p>This is where you can add all the details about your trip.</p>
                 <p>Whether you're debating flights or alrady have a plan in mind, the planning page has you covered.</p>
                 <a href="{{ url_for('planning') }}">Go to the Planning Page</a>
             </div>
@@ -35,7 +35,7 @@
             <div class="intro-card">
                 <h3>Expense tracking page</h3>
                 <p>This page is where you can manage your travel expenses, split bills, and track payments.</p>
-                <p>Here, you can add all your expenses and see how they fit in your budget.</p>
+                <p>Here, you can add all your expenses and see how they work with your budget.</p>
                 <p>You can also see who owes what and make sure everyone pays their fair share.</p>
                 <a href="{{ url_for('tracking') }}">Go to the Expense Tracking Page</a>
             </div>
@@ -47,7 +47,7 @@
             </div>
         </div>
         <br><br>
-        <a href="{{ url_for('logout') }}">Logout</a>
+        <a class="button" href="{{ url_for('logout') }}">Logout</a>
     {% else %}
         <h1>Welcome to Ground-Work!</h1>
         <h2>  The travel planner designed to follow you from brainstorming at home to going on your trip and back!</h2>

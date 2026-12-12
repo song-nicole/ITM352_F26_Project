@@ -27,5 +27,9 @@
     "": {
         "passcode": "",
         "collaborators": []
+    },
+    "hana": {
+        "passcode": "milk",
+        "collaborators": []
     }
 }

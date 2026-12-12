@@ -317,6 +317,16 @@
                         }
                     ]
                 }
+            },
+            {
+                "destination_airport": "GEORGIA",
+                "flight_number": "234214",
+                "departure_date": "2026-12-15",
+                "departure_time": "21:22",
+                "return_airport": "",
+                "return_date": "2026-12-23",
+                "return_time": "",
+                "flight_price": "123"
             }
         ]
     }

@@ -498,5 +498,22 @@
                 <p class="error" role="alert">{{ selection_error }}</p>
             {% endif %}
         </div>
+        <!--Javascript that makes the entire div box of each option clickable-->
+        <script>
+            document.querySelectorAll(".option").forEach((card) => {
+                card.addEventListener("click", (event) => {
+                    // Let checkboxes, labels, and delete buttons behave normally.
+                    if (event.target.closest("input, label, button, a, form")) {
+                        return;
+                    }
+
+                    const checkbox = card.querySelector('input[type="checkbox"]');
+                    if (checkbox) {
+                        checkbox.checked = !checkbox.checked;
+                        checkbox.dispatchEvent(new Event("change", { bubbles: true }));
+                    }
+                });
+            });
+        </script>
     </body>
 </html>
