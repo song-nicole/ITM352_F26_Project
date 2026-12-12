@@ -64,6 +64,71 @@
                 }
             ],
             "total_cost": "2143.00"
+        },
+        {
+            "name": "",
+            "flights": [
+                {
+                    "flight_price": "455",
+                    "api_details": {
+                        "flights": [
+                            {
+                                "arrival": {
+                                    "airport": {
+                                        "id": "LAX",
+                                        "name": "Los Angeles International Airport"
+                                    },
+                                    "date": "2027-05-22",
+                                    "time": "05:00"
+                                },
+                                "departure": {
+                                    "airport": {
+                                        "id": "HNL",
+                                        "name": "Daniel K. Inouye International Airport"
+                                    },
+                                    "date": "2027-05-21",
+                                    "time": "20:40"
+                                },
+                                "flight_number": "AS 804"
+                            }
+                        ],
+                        "price": 455,
+                        "layovers": []
+                    }
+                }
+            ],
+            "hotels": [
+                {
+                    "hotel_name": "Hilton test",
+                    "check_in_date": "2027-05-21",
+                    "check_out_date": "2027-05-25",
+                    "hotel_price": "660"
+                },
+                {
+                    "hotel_name": "Hilton test 2",
+                    "check_in_date": "2027-05-25",
+                    "check_out_date": "2027-05-30",
+                    "hotel_price": "778"
+                }
+            ],
+            "activities": [
+                {
+                    "activity_name": "Universal",
+                    "activity_date": "2027-05-30",
+                    "activity_price": "200"
+                },
+                {
+                    "activity_name": "Dodgers game",
+                    "activity_date": "2027-05-23",
+                    "activity_price": ""
+                },
+                {
+                    "activity_name": "Testing",
+                    "activity_date": "2027-05-25",
+                    "activity_price": "50"
+                }
+            ],
+            "total_cost": "2143.00"
         }
     ],
     "2990": [

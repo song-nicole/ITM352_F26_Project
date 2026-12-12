@@ -81,6 +81,15 @@
                         </select>
                         <button type="submit">Import scenario</button>
                     </form>
+                    {% if confirm_scenario_import_index is not none %}
+                        <form id="scenario-confirmation-form" method="POST" action="{{ url_for('tracking') }}">
+                            <input type="hidden" name="action" value="import_scenario">
+                            <input type="hidden" name="scenario_index"
+                                value="{{ confirm_scenario_import_index }}">
+                            <input type="hidden" name="confirm_over_budget" value="on">
+                            <button type="submit">Import anyway</button>
+                        </form>
+                    {% endif %}
                 {% else %}
                     <p>You have no saved scenarios to import. <a href="{{ url_for('scenarios') }}">View saved scenarios</a>.</p>
                 {% endif %}
@@ -443,6 +452,15 @@
             people.addEventListener("input", updatePercentFields);
             mode.addEventListener("change", updatePercentFields);
             updatePercentFields();
+
+            const scenarioConfirmationForm =
+                document.getElementById("scenario-confirmation-form");
+            if (
+                scenarioConfirmationForm &&
+                window.confirm("This scenario will exceed your budget. Would you still like to add it?")
+            ) {
+                scenarioConfirmationForm.requestSubmit();
+            }
 
         </script>
         {% with budget_warnings = get_flashed_messages(category_filter=["budget_warning"]) %}

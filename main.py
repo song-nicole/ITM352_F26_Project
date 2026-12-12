@@ -771,6 +771,7 @@ def tracking():
     all_bill_splits = load_bill_splits()
     user_bill_splits = all_bill_splits.get(session["passcode"], [])
     error = None
+    confirm_scenario_import_index = None
     split_error = None
     payment_error = None
     form_data = {}
@@ -861,12 +862,16 @@ def tracking():
                         Decimal("0.00"),
                     )
                     budget_value = Decimal(budget) if budget is not None else None
-                    if (
-                        budget_type == "strict"
-                        and budget_value is not None
+                    exceeds_budget = (
+                        budget_value is not None
                         and previous_total + scenario_total > budget_value
+                    )
+                    if (
+                        exceeds_budget
+                        and request.form.get("confirm_over_budget") != "on"
                     ):
-                        error = "The selected scenario would exceed your strict budget."
+                        confirm_scenario_import_index = scenario_index
+                        error = "The selected scenario would exceed your budget."
                     else:
                         user_expenses.extend(scenario_expenses)
                         all_expenses[session["passcode"]] = user_expenses
@@ -1132,6 +1137,7 @@ def tracking():
         budget=budget,
         budget_type=budget_type,
         saved_scenarios=saved_scenarios,
+        confirm_scenario_import_index=confirm_scenario_import_index,
         error=error,
         form_data=form_data,
         split_error=split_error,
