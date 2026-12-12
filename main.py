@@ -1318,7 +1318,15 @@ def logout():
     session.pop("passcode", None)
     return redirect(url_for("index"))
 
+def preload_exchange_rates():
+    try:
+        refresh_exchange_rates()
+    except ExchangeRateError as error:
+        app.logger.warning("Exchange-rate refresh at startup failed: %s", error)
+
 def main():
+    if os.environ.get("WERKZEUG_RUN_MAIN") == "true":
+        preload_exchange_rates()
     app.run(debug=True)
 
 if __name__ == "__main__":

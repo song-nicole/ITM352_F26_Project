@@ -63,41 +63,45 @@ def _exchange_rate_ssl_context():
     return context
 
 
-def get_exchange_rate(currency_code):
+def refresh_exchange_rates():
     global _exchange_rates, _exchange_rates_expire_at
 
+    now = time()
+    request = Request(EXCHANGE_RATE_URL, headers={"User-Agent": "ITM352-F26-Project"})
+    try:
+        with urlopen(
+            request,
+            timeout=5,
+            context=_exchange_rate_ssl_context(),
+        ) as response:
+            data = json.load(response)
+    except (URLError, TimeoutError, json.JSONDecodeError, UnicodeDecodeError) as error:
+        raise ExchangeRateError(
+            "Could not retrieve exchange rates. Please try again later."
+        ) from error
+
+    if not isinstance(data, dict) or data.get("result") != "success":
+        raise ExchangeRateError("ExchangeRate-API returned an unsuccessful response.")
+
+    rates = data.get("rates")
+    if not isinstance(rates, dict):
+        raise ExchangeRateError("ExchangeRate-API returned invalid rate data.")
+
+    next_update = data.get("time_next_update_unix")
+    if not isinstance(next_update, (int, float)) or next_update <= now:
+        next_update = now + 24 * 60 * 60
+    _exchange_rates = rates
+    _exchange_rates_expire_at = next_update
+
+
+def get_exchange_rate(currency_code):
     if currency_code not in SUPPORTED_CURRENCIES:
         raise ValueError("Choose a supported currency.")
     if currency_code == "USD":
         return Decimal("1")
 
-    now = time()
-    if now >= _exchange_rates_expire_at:
-        request = Request(EXCHANGE_RATE_URL, headers={"User-Agent": "ITM352-F26-Project"})
-        try:
-            with urlopen(
-                request,
-                timeout=5,
-                context=_exchange_rate_ssl_context(),
-            ) as response:
-                data = json.load(response)
-        except (URLError, TimeoutError, json.JSONDecodeError, UnicodeDecodeError) as error:
-            raise ExchangeRateError(
-                "Could not retrieve exchange rates. Please try again later."
-            ) from error
-
-        if not isinstance(data, dict) or data.get("result") != "success":
-            raise ExchangeRateError("ExchangeRate-API returned an unsuccessful response.")
-
-        rates = data.get("rates")
-        if not isinstance(rates, dict):
-            raise ExchangeRateError("ExchangeRate-API returned invalid rate data.")
-
-        next_update = data.get("time_next_update_unix")
-        if not isinstance(next_update, (int, float)) or next_update <= now:
-            next_update = now + 24 * 60 * 60
-        _exchange_rates = rates
-        _exchange_rates_expire_at = next_update
+    if time() >= _exchange_rates_expire_at:
+        refresh_exchange_rates()
 
     try:
         rate = Decimal(str(_exchange_rates[currency_code]))
