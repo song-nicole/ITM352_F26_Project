@@ -76,5 +76,77 @@
                 }
             ]
         }
+    ],
+    "1234567890": [
+        {
+            "total": "500",
+            "mode": "even",
+            "people": [
+                {
+                    "name": "a",
+                    "amount": "125.00"
+                },
+                {
+                    "name": "b",
+                    "amount": "125.00"
+                },
+                {
+                    "name": "c",
+                    "amount": "125.00"
+                },
+                {
+                    "name": "d",
+                    "amount": "125.00"
+                }
+            ]
+        },
+        {
+            "total": "2086.00",
+            "mode": "even",
+            "people": [
+                {
+                    "name": "a",
+                    "amount": "521.50"
+                },
+                {
+                    "name": "b",
+                    "amount": "521.50"
+                },
+                {
+                    "name": "c",
+                    "amount": "521.50"
+                },
+                {
+                    "name": "d",
+                    "amount": "521.50"
+                }
+            ]
+        },
+        {
+            "total": "2086.00",
+            "mode": "percent",
+            "people": [
+                {
+                    "name": "a",
+                    "amount": "2023.42",
+                    "percent": "97"
+                },
+                {
+                    "name": "b",
+                    "amount": "20.86",
+                    "percent": "1"
+                },
+                {
+                    "name": "c",
+                    "amount": "20.86",
+                    "percent": "1"
+                },
+                {
+                    "name": "d",
+                    "amount": "20.86",
+                    "percent": "1"
+                }
+            ]
+        }
     ]
 }

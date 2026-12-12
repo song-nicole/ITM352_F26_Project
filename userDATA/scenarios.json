@@ -503,5 +503,66 @@
             ],
             "total_cost": "12780.00"
         }
+    ],
+    "1234567890": [
+        {
+            "name": "Korea",
+            "flights": [
+                {
+                    "flight_price": "1420",
+                    "api_details": {
+                        "flights": [
+                            {
+                                "arrival": {
+                                    "airport": {
+                                        "id": "HND",
+                                        "name": "Haneda Airport"
+                                    },
+                                    "date": "2026-12-17",
+                                    "time": "17:15"
+                                },
+                                "departure": {
+                                    "airport": {
+                                        "id": "HNL",
+                                        "name": "Daniel K. Inouye International Airport"
+                                    },
+                                    "date": "2026-12-16",
+                                    "time": "12:55"
+                                },
+                                "flight_number": "AS 863"
+                            }
+                        ],
+                        "price": 1420,
+                        "layovers": []
+                    }
+                }
+            ],
+            "hotels": [
+                {
+                    "hotel_name": "Palms Inn & Suites",
+                    "check_in_date": "2026-12-13",
+                    "check_out_date": "2026-12-17",
+                    "hotel_price": "191"
+                }
+            ],
+            "activities": [
+                {
+                    "activity_name": "Muscle girls bar",
+                    "activity_date": "2026-12-23",
+                    "activity_price": "150"
+                },
+                {
+                    "activity_name": "Lost bar",
+                    "activity_date": "2026-12-25",
+                    "activity_price": "300"
+                },
+                {
+                    "activity_name": "Teamlabs frozen",
+                    "activity_date": "2026-12-28",
+                    "activity_price": "25"
+                }
+            ],
+            "total_cost": "2086.00"
+        }
     ]
 }

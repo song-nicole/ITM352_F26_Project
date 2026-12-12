@@ -116,5 +116,32 @@
             "description": "Hike",
             "amount": "1.00"
         }
+    ],
+    "1234567890": [
+        {
+            "category": "Flight",
+            "description": "AS 863",
+            "amount": "1420.00"
+        },
+        {
+            "category": "Hotel",
+            "description": "Palms Inn & Suites",
+            "amount": "191.00"
+        },
+        {
+            "category": "Activity",
+            "description": "Muscle girls bar",
+            "amount": "150.00"
+        },
+        {
+            "category": "Activity",
+            "description": "Lost bar",
+            "amount": "300.00"
+        },
+        {
+            "category": "Activity",
+            "description": "Teamlabs frozen",
+            "amount": "25.00"
+        }
     ]
 }

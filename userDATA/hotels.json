@@ -176,5 +176,15 @@
                 "hotel_price": "2294"
             }
         ]
+    },
+    "1234567890": {
+        "hotels": [
+            {
+                "hotel_name": "Palms Inn & Suites",
+                "check_in_date": "2026-12-13",
+                "check_out_date": "2026-12-17",
+                "hotel_price": "191"
+            }
+        ]
     }
 }
