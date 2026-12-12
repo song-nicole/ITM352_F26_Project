@@ -1,3 +1,5 @@
+
+
 table {
     margin: 15px 5px;
     background-color: #ffe6ce;
@@ -33,6 +35,41 @@ th, td {
     border-radius: 10px;
     padding: 20px;
     list-style-type: none;
+}
+
+.payment-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 14px 0 0;
+    border-bottom: 2px solid #e7c7aa;
+}
+
+.payment-tab {
+    padding: 8px 14px;
+    border: 1px solid #e7c7aa;
+    border-bottom: 0;
+    border-radius: 10px 10px 0 0;
+    background-color: #fff3e7;
+    color: #7b4510;
+    text-decoration: none;
+}
+
+.payment-tab:hover {
+    background-color: #ffe6ce;
+}
+
+.payment-tab:focus-visible {
+    outline: 3px solid #8b4f00;
+    outline-offset: 2px;
+}
+
+.payment-tab--active {
+    position: relative;
+    margin-bottom: -2px;
+    border-bottom: 2px solid #fcf2e9;
+    background-color: #fcf2e9;
+    font-weight: 700;
 }
 
 .budget-meter {

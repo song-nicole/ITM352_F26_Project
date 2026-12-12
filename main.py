@@ -713,20 +713,22 @@ def delete_scenario(index):
 # Copiolt helps assist with creating each person's log and saving it for tracking purposes
 def payment_ledger_for(all_payment_data, passcode):
     if passcode not in all_payment_data:
-        return {"people": [], "purchases": []}
+        return {"people": [], "entries": []}
 
     ledger = all_payment_data[passcode]
     if isinstance(ledger, list):
         names_by_key = {}
-        purchases = []
+        entries = []
         for payment in ledger:
             name = payment["name"].strip()
             name_key = name.casefold()
             names_by_key.setdefault(name_key, name)
             canonical_name = names_by_key[name_key]
-            purchases.append({
+            entries.append({
+                "date": None,
                 "description": payment["description"],
-                "amounts": {canonical_name: payment["amount"]},
+                "person": canonical_name,
+                "amount": payment["amount"],
             })
 
         ledger = {
@@ -734,8 +736,25 @@ def payment_ledger_for(all_payment_data, passcode):
                 {"name": name, "active": True}
                 for name in names_by_key.values()
             ],
-            "purchases": purchases,
+            "entries": entries,
         }
+        all_payment_data[passcode] = ledger
+        save_payments(all_payment_data)
+    elif "entries" not in ledger:
+        entries = []
+        for purchase in ledger.get("purchases", []):
+            for name, raw_amount in purchase.get("amounts", {}).items():
+                amount = Decimal(str(raw_amount or "0.00"))
+                if amount > 0:
+                    entries.append({
+                        "date": None,
+                        "description": purchase["description"],
+                        "person": name,
+                        "amount": str(raw_amount),
+                    })
+
+        ledger["entries"] = entries
+        ledger.pop("purchases", None)
         all_payment_data[passcode] = ledger
         save_payments(all_payment_data)
 
@@ -767,18 +786,32 @@ def tracking():
     all_payments = load_payments()
     payment_ledger = payment_ledger_for(all_payments, session["passcode"])
     payment_people = payment_ledger["people"]
-    user_purchases = payment_ledger["purchases"]
+    user_payment_entries = payment_ledger["entries"]
+    active_payment_people = [
+        person for person in payment_people if person["active"]
+    ]
     all_bill_splits = load_bill_splits()
     user_bill_splits = all_bill_splits.get(session["passcode"], [])
     error = None
     confirm_scenario_import_index = None
     split_error = None
     payment_error = None
+    payment_person_filter = request.args.get("payment_person", "").strip()
+    if payment_person_filter and not any(
+        person["name"] == payment_person_filter for person in payment_people
+    ):
+        payment_error = "Choose a person in the payment log to filter."
+        payment_person_filter = ""
     form_data = {}
     split_mode = "even"
     split_total = ""
     split_people = [{"name": "", "percent": ""}, {"name": "", "percent": ""}]
-    payment_purchase = {"description": "", "amounts": {}}
+    payment_entry = {
+        "date": date.today().isoformat(),
+        "description": "",
+        "person": active_payment_people[0]["name"] if active_payment_people else "",
+        "amount": "",
+    }
 
     if request.method == "POST":
         action = request.form.get(
@@ -983,68 +1016,62 @@ def tracking():
                 payment_error = "That person is not in the payment log."
             else:
                 payment_people.remove(person)
-                for purchase in user_purchases:
-                    purchase.get("amounts", {}).pop(name, None)
+                payment_ledger["entries"] = [
+                    entry
+                    for entry in user_payment_entries
+                    if entry["person"] != name
+                ]
                 all_payments[session["passcode"]] = payment_ledger
                 save_payments(all_payments)
                 return redirect(url_for("tracking"))
-        elif action == "add_payment_purchase":
-            payment_purchase = {
+        elif action == "add_payment_entry":
+            payment_entry = {
+                "date": request.form.get("payment_date", "").strip(),
                 "description": request.form.get("payment_description", "").strip(),
-                "amounts": {
-                    person["name"]: request.form.get(
-                        f"payment_amount_{index}", ""
-                    ).strip()
-                    for index, person in enumerate(
-                        person for person in payment_people if person["active"]
-                    )
-                },
+                "person": request.form.get("payment_person", "").strip(),
+                "amount": request.form.get("payment_amount", "").strip(),
             }
-            active_people = [
-                person for person in payment_people if person["active"]
-            ]
-
-            if not active_people:
-                payment_error = "Add a person before recording a purchase."
-            elif not payment_purchase["description"]:
-                payment_error = "Enter what the payment was for."
+            if not active_payment_people:
+                payment_error = "Add a person before recording a payment."
+            elif not all(payment_entry.values()):
+                payment_error = "Complete the date, person, description, and amount."
+            elif not any(
+                person["name"] == payment_entry["person"]
+                for person in active_payment_people
+            ):
+                payment_error = "Choose an active person."
             else:
                 try:
-                    purchase_amounts = {}
-                    has_payment = False
-                    for person in active_people:
-                        raw_amount = payment_purchase["amounts"][person["name"]]
-                        amount = Decimal(raw_amount) if raw_amount else Decimal("0.00")
+                    payment_date = date.fromisoformat(payment_entry["date"])
+                except ValueError:
+                    payment_error = "Enter a valid payment date."
+                else:
+                    try:
+                        amount = Decimal(payment_entry["amount"])
                         if (
                             not amount.is_finite()
-                            or amount < 0
+                            or amount <= 0
                             or amount > Decimal("9999999.99")
                         ):
                             raise ValueError(
-                                "Enter an amount from zero to 9,999,999.99 for each person."
+                                "Enter an amount greater than zero and no more than 9,999,999.99."
                             )
                         if amount != amount.quantize(Decimal("0.01")):
                             raise ValueError("Enter amounts with no more than two decimal places.")
-                        has_payment = has_payment or amount > 0
-                        purchase_amounts[person["name"]] = format(
-                            amount.quantize(Decimal("0.01")),
-                            "f",
-                        )
 
-                    if not has_payment:
-                        raise ValueError("Enter an amount paid by at least one person.")
-
-                    user_purchases.append({
-                        "description": payment_purchase["description"],
-                        "amounts": purchase_amounts,
-                    })
-                    all_payments[session["passcode"]] = payment_ledger
-                    save_payments(all_payments)
-                    return redirect(url_for("tracking"))
-                except InvalidOperation:
-                    payment_error = "Enter valid payment amounts."
-                except ValueError as exception:
-                    payment_error = str(exception)
+                        user_payment_entries.append({
+                            "date": payment_date.isoformat(),
+                            "description": payment_entry["description"],
+                            "person": payment_entry["person"],
+                            "amount": format(amount.quantize(Decimal("0.01")), "f"),
+                        })
+                        all_payments[session["passcode"]] = payment_ledger
+                        save_payments(all_payments)
+                        return redirect(url_for("tracking"))
+                    except InvalidOperation:
+                        payment_error = "Enter a valid payment amount."
+                    except ValueError as exception:
+                        payment_error = str(exception)
         else:
             form_data = {
                 "category": request.form.get("category", "").strip(),
@@ -1110,25 +1137,34 @@ def tracking():
         budget_remaining = abs(budget_value - total)
         budget_is_over = total > budget_value
 
-    payment_total = Decimal("0.00")
     for person in payment_people:
         person["total"] = sum(
             (
-                Decimal(purchase.get("amounts", {}).get(person["name"], "0.00"))
-                for purchase in user_purchases
+                Decimal(entry["amount"])
+                for entry in user_payment_entries
+                if entry["person"] == person["name"]
             ),
             Decimal("0.00"),
         )
-        payment_total += person["total"]
 
-    for purchase in user_purchases:
-        purchase["total"] = sum(
-            (
-                Decimal(purchase.get("amounts", {}).get(person["name"], "0.00"))
-                for person in payment_people
-            ),
-            Decimal("0.00"),
-        )
+    payment_entries = sorted(
+        enumerate(user_payment_entries),
+        key=lambda indexed_entry: (
+            bool(indexed_entry[1].get("date")),
+            indexed_entry[1].get("date") or "",
+        ),
+        reverse=True,
+    )
+    if payment_person_filter:
+        payment_entries = [
+            indexed_entry
+            for indexed_entry in payment_entries
+            if indexed_entry[1]["person"] == payment_person_filter
+        ]
+    payment_view_total = sum(
+        (Decimal(entry["amount"]) for _, entry in payment_entries),
+        Decimal("0.00"),
+    )
 
     display_currency = session.get("display_currency", "USD")
     try:
@@ -1151,13 +1187,12 @@ def tracking():
         budget_remaining=budget_remaining,
         budget_is_over=budget_is_over,
         payment_people=payment_people,
-        active_payment_people=[
-            person for person in payment_people if person["active"]
-        ],
-        payment_purchases=user_purchases,
-        payment_total=payment_total,
+        active_payment_people=active_payment_people,
+        payment_entries=payment_entries,
+        payment_person_filter=payment_person_filter,
+        payment_view_total=payment_view_total,
         payment_error=payment_error,
-        payment_purchase=payment_purchase,
+        payment_entry=payment_entry,
         budget=budget,
         budget_type=budget_type,
         saved_scenarios=saved_scenarios,
@@ -1202,7 +1237,7 @@ def delete_all_expenses():
 
     return redirect(url_for("tracking"))
 
-# Allow user to delete a saved payment purchase
+# Allow user to delete a saved payment entry
 @app.route("/delete_payment/<int:index>", methods=["POST"])
 def delete_payment(index):
     if "passcode" not in session:
@@ -1211,7 +1246,7 @@ def delete_payment(index):
     all_payments = load_payments()
     user_ledger = payment_ledger_for(all_payments, session["passcode"])
 
-    if delete_at_index(user_ledger["purchases"], index):
+    if delete_at_index(user_ledger["entries"], index):
         all_payments[session["passcode"]] = user_ledger
         save_payments(all_payments)
 

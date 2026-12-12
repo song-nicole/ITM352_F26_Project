@@ -1,7 +1,35 @@
 {
     "1234": {
-        "people": [],
-        "purchases": []
+        "people": [
+            {
+                "name": "k",
+                "active": true
+            },
+            {
+                "name": "j",
+                "active": true
+            }
+        ],
+        "entries": [
+            {
+                "date": "2026-12-12",
+                "description": "disney",
+                "person": "k",
+                "amount": "60.00"
+            },
+            {
+                "date": "2026-12-12",
+                "description": "disney",
+                "person": "j",
+                "amount": "300.00"
+            },
+            {
+                "date": "2026-12-12",
+                "description": "hotel",
+                "person": "k",
+                "amount": "1200.00"
+            }
+        ]
     },
     "2990": {
         "people": [

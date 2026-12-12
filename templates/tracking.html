@@ -292,16 +292,10 @@
                         <ul class="display-saved">
                             {% for person in payment_people %}
                                 <li class="saved-option">
-                                    {{ person.name }}
-                                    {% if person.active %}
-                                        <form method="POST" action="{{ url_for('tracking') }}">
-                                            <input type="hidden" name="action" value="remove_payment_person">
-                                            <input type="hidden" name="payment_person_name"
-                                                value="{{ person.name }}">
-                                            <button type="submit">Remove from new purchases</button>
-                                        </form>
-                                    {% else %}
-                                        <span>(removed from new purchases)</span>
+                                    <strong>{{ person.name }}</strong>
+                                    <p>Total paid: {{ format_currency(person.total, display_currency, exchange_rate) }}</p>
+                                    {% if not person.active %}
+                                        <span>(removed from new payments)</span>
                                         <form method="POST" action="{{ url_for('tracking') }}">
                                             <input type="hidden" name="action" value="add_payment_person">
                                             <input type="hidden" name="payment_person_name"
@@ -310,7 +304,7 @@
                                         </form>
                                     {% endif %}
                                     <form method="POST" action="{{ url_for('tracking') }}"
-                                        onsubmit="return window.confirm('Remove this person and their amounts from all payment history? This cannot be undone.');">
+                                        onsubmit="return window.confirm('Remove this person and their payment history? This cannot be undone.');">
                                         <input type="hidden" name="action" value="delete_payment_person">
                                         <input type="hidden" name="payment_person_name"
                                             value="{{ person.name }}">
@@ -320,7 +314,7 @@
                             {% endfor %}
                         </ul>
                     {% else %}
-                        <p>Add people to create payment columns.</p>
+                        <p>Add people to record and track payments.</p>
                     {% endif %}
 
                     {% if payment_error %}
@@ -328,93 +322,113 @@
                     {% endif %}
 
                     {% if active_payment_people %}
-                        <h3>Record a purchase</h3>
+                        <h3>Record a payment</h3>
                         <form method="POST" action="{{ url_for('tracking') }}">
-                            <input type="hidden" name="action" value="add_payment_purchase">
-                            <p>Enter payment amounts in USD ($).</p>
-                            <div>
-                                <label for="payment-description">What was the purchase for?</label>
-                                <input id="payment-description" type="text" name="payment_description"
-                                    value="{{ payment_purchase.description }}" required>
-                            </div>
-                            <table>
-                                <thead>
-                                    <tr>
-                                        {% for person in active_payment_people %}
-                                            <th scope="col">{{ person.name }}</th>
-                                        {% endfor %}
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr>
-                                        {% for person in active_payment_people %}
-                                            <td>
-                                                <input type="number" name="payment_amount_{{ loop.index0 }}"
-                                                    min="0" max="9999999.99" step="0.01"
-                                                    value="{{ payment_purchase.amounts.get(person.name, '') }}"
-                                                    aria-label="Amount paid by {{ person.name }}">
-                                            </td>
-                                        {% endfor %}
-                                    </tr>
-                                </tbody>
-                            </table>
-                            <p>Leave the amount blank for anyone who did not pay toward this purchase.</p>
-                            <button type="submit">Save purchase</button>
+                            <input type="hidden" name="action" value="add_payment_entry">
+
+                            <label for="payment-date">Date</label>
+                            <input id="payment-date" type="date" name="payment_date"
+                                value="{{ payment_entry.date }}" required>
+
+                            <label for="payment-person">Who paid?</label>
+                            <select id="payment-person" name="payment_person" required>
+                                {% for person in active_payment_people %}
+                                    <option value="{{ person.name }}"
+                                        {% if person.name == payment_entry.person %}selected{% endif %}>
+                                        {{ person.name }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+
+                            <label for="payment-description">What was the payment for?</label>
+                            <input id="payment-description" type="text" name="payment_description"
+                                value="{{ payment_entry.description }}" required>
+
+                            <label for="payment-amount">Amount paid (USD $)</label>
+                            <input id="payment-amount" type="number" name="payment_amount"
+                                min="0.01" max="9999999.99" step="0.01"
+                                value="{{ payment_entry.amount }}" required>
+
+                            <button type="submit">Add payment</button>
                         </form>
                     {% endif %}
 
-                    <h3>Payment history and totals</h3>
+                    <h3>Payment history</h3>
                     {% if payment_people %}
+                        <nav class="payment-tabs" aria-label="Payment log views">
+                            <a class="payment-tab{% if not payment_person_filter %} payment-tab--active{% endif %}"
+                                href="{{ url_for('tracking') }}"
+                                {% if not payment_person_filter %}aria-current="page"{% endif %}>
+                                Everyone
+                            </a>
+                            {% for person in payment_people %}
+                                <a class="payment-tab{% if payment_person_filter == person.name %} payment-tab--active{% endif %}"
+                                    href="{{ url_for('tracking', payment_person=person.name) }}"
+                                    {% if payment_person_filter == person.name %}aria-current="page"{% endif %}>
+                                    {{ person.name }}{% if not person.active %} (inactive){% endif %}
+                                </a>
+                            {% endfor %}
+                        </nav>
+                    {% endif %}
+                    {% if payment_entries %}
                         <table>
                             <thead>
                                 <tr>
-                                    <th scope="col">Purchase</th>
-                                    {% for person in payment_people %}
-                                        <th scope="col">
-                                            {{ person.name }}
-                                            {% if not person.active %}(removed){% endif %}
-                                        </th>
-                                    {% endfor %}
-                                    <th scope="col">Total</th>
-                                    <th></th>
+                                    <th scope="col">Date</th>
+                                    <th scope="col">Person</th>
+                                    <th scope="col">Payment for</th>
+                                    <th scope="col">Amount</th>
+                                    <th scope="col"> </th>
                                 </tr>
                             </thead>
                             <tbody>
-                                {% for purchase in payment_purchases %}
+                                {% for entry_index, entry in payment_entries %}
                                     <tr>
-                                        <th scope="row">{{ purchase.description }}</th>
-                                        {% for person in payment_people %}
-                                            <td>{{ format_currency(purchase.amounts.get(person.name, "0.00"), display_currency, exchange_rate) }}</td>
-                                        {% endfor %}
-                                        <td>{{ format_currency(purchase.total, display_currency, exchange_rate) }}</td>
+                                        <td>
+                                            {% if entry.date %}
+                                                <time datetime="{{ entry.date }}">{{ entry.date }}</time>
+                                            {% else %}
+                                                Date not recorded
+                                            {% endif %}
+                                        </td>
+                                        <th scope="row">{{ entry.person }}</th>
+                                        <td>{{ entry.description }}</td>
+                                        <td>{{ format_currency(entry.amount, display_currency, exchange_rate) }}</td>
                                         <td>
                                             <form method="POST"
-                                                action="{{ url_for('delete_payment', index=loop.index0) }}">
-                                                <button type="submit">Remove</button>
+                                                action="{{ url_for('delete_payment', index=entry_index) }}">
+                                                <button type="submit">Remove entry</button>
                                             </form>
                                         </td>
                                     </tr>
                                 {% else %}
                                     <tr>
-                                        <td colspan="{{ payment_people|length + 3 }}">
-                                            No purchases recorded yet.
-                                        </td>
+                                        <td colspan="5">No payments recorded yet.</td>
                                     </tr>
                                 {% endfor %}
                             </tbody>
                             <tfoot>
                                 <tr>
-                                    <th scope="row">Total paid</th>
-                                    {% for person in payment_people %}
-                                        <td>{{ format_currency(person.total, display_currency, exchange_rate) }}</td>
-                                    {% endfor %}
-                                    <td>{{ format_currency(payment_total, display_currency, exchange_rate) }}</td>
+                                    <th scope="row" colspan="3">
+                                        {% if payment_person_filter %}
+                                            Total for {{ payment_person_filter }}
+                                        {% else %}
+                                            Total payments
+                                        {% endif %}
+                                    </th>
+                                    <td>{{ format_currency(payment_view_total, display_currency, exchange_rate) }}</td>
                                     <td></td>
                                 </tr>
                             </tfoot>
                         </table>
                     {% else %}
-                        <p>Add people to start a payment history.</p>
+                        <p>
+                            {% if payment_person_filter %}
+                                No payments recorded for this person yet.
+                            {% else %}
+                                No payments recorded yet.
+                            {% endif %}
+                        </p>
                     {% endif %}
                 </div>
             </section>
