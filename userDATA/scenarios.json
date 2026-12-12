@@ -105,6 +105,66 @@
                 }
             ],
             "total_cost": "3615.00"
+        },
+        {
+            "name": "Tokyo-osaka",
+            "flights": [
+                {
+                    "flight_price": "1212",
+                    "api_details": {
+                        "flights": [
+                            {
+                                "arrival": {
+                                    "airport": {
+                                        "id": "HND",
+                                        "name": "Haneda Airport"
+                                    },
+                                    "date": "2027-04-16",
+                                    "time": "15:55"
+                                },
+                                "departure": {
+                                    "airport": {
+                                        "id": "HNL",
+                                        "name": "Daniel K. Inouye International Airport"
+                                    },
+                                    "date": "2027-04-15",
+                                    "time": "12:15"
+                                },
+                                "flight_number": "JL 73"
+                            }
+                        ],
+                        "price": 1212,
+                        "layovers": []
+                    }
+                }
+            ],
+            "hotels": [
+                {
+                    "hotel_name": "hilton",
+                    "check_in_date": "2027-04-15",
+                    "check_out_date": "2027-04-18",
+                    "hotel_price": "500"
+                },
+                {
+                    "hotel_name": "prince",
+                    "check_in_date": "2026-12-18",
+                    "check_out_date": "2027-04-22",
+                    "hotel_price": "400"
+                }
+            ],
+            "activities": [
+                {
+                    "activity_name": "eat",
+                    "activity_date": "2027-04-16",
+                    "activity_price": "15"
+                },
+                {
+                    "activity_name": "usj",
+                    "activity_date": "2027-04-17",
+                    "activity_price": "200"
+                }
+            ],
+            "total_cost": "2327.00"
         }
     ],
     "5678": [
