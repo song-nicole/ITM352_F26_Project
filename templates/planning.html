@@ -64,7 +64,8 @@
                         <option value="strict" {% if budget_type == "strict" %}selected{% endif %}>Strict</option>
                         <option value="flexible" {% if budget_type == "flexible" %}selected{% endif %}>Flexible</option>
                     </select>
-                    <button type="submit" id="save-budget-button">
+                    <button type="submit" id="save-budget-button"
+                            data-set-label="{{ 'Update budget' if budget else 'Set budget' }}">
                         {% if no_budget %}Save no budget{% elif budget %}Update budget{% else %}Set budget{% endif %}
                     </button>
                 </div>
@@ -79,6 +80,7 @@
             const budgetInput = document.getElementById("budget");
             const budgetType = document.getElementById("budget_type");
             const saveBudgetButton = document.getElementById("save-budget-button");
+            const changeBudgetButton = document.getElementById("change-budget-button");
 
             function updateBudgetForm() {
                 const noBudget = noBudgetCheckbox.checked;
@@ -88,19 +90,19 @@
                 budgetType.required = !noBudget;
                 saveBudgetButton.textContent = noBudget
                     ? "Save no budget"
-                    : "{% if budget %}Update budget{% else %}Set budget{% endif %}";
+                    : saveBudgetButton.dataset.setLabel;
             }
 
             noBudgetCheckbox.addEventListener("change", updateBudgetForm);
             updateBudgetForm();
 
-            {% if budget and not show_budget_form %}
+            if (changeBudgetButton) {
                 document.getElementById("change-budget-button").addEventListener("click", () => {
                     document.getElementById("budget-form-fields").hidden = false;
-                    document.getElementById("change-budget-button").hidden = true;
+                    changeBudgetButton.hidden = true;
                     document.getElementById("budget").focus();
                 });
-            {% endif %}
+            }
         </script>
 
 
