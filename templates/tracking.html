@@ -56,6 +56,38 @@
                 {% else %}
                     <p>No budget has been set yet. Set one on the planning page.</p>
                 {% endif %}
+                {% if budget %}
+                    <div class="budget-meter{% if budget_is_over %} budget-meter--over{% endif %}">
+                        <div class="budget-meter-heading">
+                            <h3 class="budget-meter-title">
+                                Budget check-in
+                                <span class="budget-battery{% if budget_battery_percent <= 20 %} budget-battery--low{% elif budget_battery_percent <= 50 %} budget-battery--medium{% endif %}"
+                                    role="img" aria-label="Budget remaining: {{ budget_battery_percent }}%">
+                                    <span class="budget-battery-fill"
+                                        style="width: {{ budget_battery_percent }}%;"></span>
+                                </span>
+                            </h3>
+                            <strong class="budget-meter-percent">{{ budget_usage_percent }}% used</strong>
+                        </div>
+                        <progress class="budget-meter-bar" value="{{ budget_bar_percent }}"
+                            max="100" aria-label="Budget used"></progress>
+                        <p class="budget-meter-summary">
+                            Spent {{ format_currency(total, display_currency, exchange_rate) }}
+                            of {{ format_currency(budget, display_currency, exchange_rate) }}.
+                        </p>
+                        {% if budget_is_over %}
+                            <p class="budget-meter-status">
+                                Over budget by {{ format_currency(budget_remaining, display_currency, exchange_rate) }}.
+                            </p>
+                        {% elif budget_remaining == 0 %}
+                            <p class="budget-meter-status">Your budget is fully used.</p>
+                        {% else %}
+                            <p class="budget-meter-status">
+                                {{ format_currency(budget_remaining, display_currency, exchange_rate) }} left to spend.
+                            </p>
+                        {% endif %}
+                    </div>
+                {% endif %}
                 <h3>Import a saved scenario</h3>
                 {% if saved_scenarios %}
                     <p>Each flight, hotel, and activity will be added as a separate expense. Importing again adds another copy.</p>

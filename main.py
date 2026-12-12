@@ -1091,6 +1091,25 @@ def tracking():
                     error = "Enter a valid expense amount."
 
     total = sum((Decimal(expense["amount"]) for expense in user_expenses), Decimal("0.00"))
+    # Visual for budget allowance and usage, Copilot was used to help create the budget allowance and usage visual for the user
+    budget_usage_percent = None
+    budget_bar_percent = None
+    budget_battery_percent = None
+    budget_remaining = None
+    budget_is_over = False
+    if budget:
+        budget_value = Decimal(str(budget))
+        budget_usage_percent = (
+            total * Decimal("100") / budget_value
+        ).quantize(Decimal("0.1"))
+        budget_bar_percent = min(budget_usage_percent, Decimal("100.0"))
+        budget_battery_percent = max(
+            Decimal("0.0"),
+            Decimal("100.0") - budget_usage_percent,
+        )
+        budget_remaining = abs(budget_value - total)
+        budget_is_over = total > budget_value
+
     payment_total = Decimal("0.00")
     for person in payment_people:
         person["total"] = sum(
@@ -1126,6 +1145,11 @@ def tracking():
         "tracking.html",
         expenses=user_expenses,
         total=total,
+        budget_usage_percent=budget_usage_percent,
+        budget_bar_percent=budget_bar_percent,
+        budget_battery_percent=budget_battery_percent,
+        budget_remaining=budget_remaining,
+        budget_is_over=budget_is_over,
         payment_people=payment_people,
         active_payment_people=[
             person for person in payment_people if person["active"]
