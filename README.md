@@ -21,6 +21,7 @@ Stretch Goals:
 - Allow users to mix and match tentative bookings and save them as different travel scenarios so that it is easy to go back and forth between plans.
 - Allow users to customize what aspects or tools they want to see on their “travel board” (want to add a flights tab or remove it if it was a roadtrip.)
 - Utilize APIs like SerpApi to extract flight and hotel information from certain websites
+- Create an intinerary page to visualize the trip plans and layout
 
 - - - - -
 

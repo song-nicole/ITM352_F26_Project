@@ -7,7 +7,7 @@
 from calculations import *  # Imports all functions from calculations.py
 from json_files import *  # Imports all functions from json_files.py
 from decimal import Decimal, InvalidOperation
-from datetime import date
+from datetime import date, time as datetime_time
 import os
 from flask import Flask, flash, jsonify, render_template, request, redirect, url_for, session
 from flights_and_hotels_search import (create_flight_options, search_serpapi_flights, create_hotel_options, search_serpapi_hotels, 
@@ -1276,6 +1276,135 @@ def split():
 
 
 # Routing for the notes page and add notes functionality
+@app.route("/itinerary", methods=["GET", "POST"])
+def itinerary():
+    if "passcode" not in session:
+        return redirect(url_for("index"))
+
+    all_itineraries = load_itineraries()
+    passcode = session["passcode"]
+    entries = all_itineraries.get(passcode, [])
+    error = None
+    form_data = {
+        "date": date.today().isoformat(),
+        "plans": [{"time": "", "end_time": "", "title": "", "location": "", "notes": ""}],
+    }
+
+    if request.method == "POST":
+        submitted_plans = {
+            field: [value.strip() for value in request.form.getlist(field)]
+            for field in ("time", "end_time", "title", "location", "notes")
+        }
+        plan_count = max(1, *(len(values) for values in submitted_plans.values()))
+        form_data = {
+            "date": request.form.get("date", "").strip(),
+            "plans": [
+                {
+                    field: submitted_plans[field][index]
+                    if index < len(submitted_plans[field])
+                    else ""
+                    for field in submitted_plans
+                }
+                for index in range(plan_count)
+            ],
+        }
+        if not form_data["date"]:
+            error = "Choose a date for these plans."
+        else:
+            try:
+                entry_date = date.fromisoformat(form_data["date"])
+            except ValueError:
+                error = "Enter a valid date."
+            else:
+                new_entries = []
+                for plan in form_data["plans"]:
+                    if not any(plan.values()):
+                        continue
+                    if not plan["title"]:
+                        error = "Add an activity to each plan row you have filled in."
+                        break
+                    try:
+                        entry_time = (
+                            datetime_time.fromisoformat(plan["time"])
+                            if plan["time"]
+                            else None
+                        )
+                        entry_end_time = (
+                            datetime_time.fromisoformat(plan["end_time"])
+                            if plan["end_time"]
+                            else None
+                        )
+                    except ValueError:
+                        error = "Enter a valid time for each plan."
+                        break
+                    if entry_end_time and not entry_time:
+                        error = "Enter a start time when you add an end time."
+                        break
+                    if entry_time and entry_end_time and entry_end_time <= entry_time:
+                        error = "An activity's end time must be later than its start time."
+                        break
+                    new_entries.append({
+                        "date": entry_date.isoformat(),
+                        "time": entry_time.isoformat(timespec="minutes") if entry_time else "",
+                        "end_time": entry_end_time.isoformat(timespec="minutes") if entry_end_time else "",
+                        "title": plan["title"],
+                        "location": plan["location"],
+                        "notes": plan["notes"],
+                    })
+
+                if not error and not new_entries:
+                    error = "Add at least one plan for this day."
+                if not error:
+                    entries = all_itineraries.setdefault(passcode, [])
+                    entries.extend(new_entries)
+                    save_itineraries(all_itineraries)
+                    return redirect(url_for("itinerary"))
+
+    grouped_entries = {}
+    for entry_index, entry in enumerate(entries):
+        grouped_entries.setdefault(entry.get("date", ""), []).append((entry_index, entry))
+
+    itinerary_days = []
+    for day_date, day_plans in sorted(grouped_entries.items()):
+        try:
+            parsed_day = date.fromisoformat(day_date)
+            display_date = parsed_day.strftime("%A, %B %d, %Y").replace(" 0", " ")
+        except ValueError:
+            display_date = day_date
+        day_plans.sort(
+            key=lambda indexed_entry: (
+                not bool(indexed_entry[1].get("time", "")),
+                indexed_entry[1].get("time", ""),
+                indexed_entry[0],
+            )
+        )
+        itinerary_days.append({
+            "date": day_date,
+            "display_date": display_date,
+            "plans": day_plans,
+        })
+
+    return render_template(
+        "itinerary.html",
+        itinerary_days=itinerary_days,
+        form_data=form_data,
+        itinerary_error=error,
+    )
+
+
+@app.route("/delete_itinerary/<int:index>", methods=["POST"])
+def delete_itinerary(index):
+    if "passcode" not in session:
+        return redirect(url_for("index"))
+
+    all_itineraries = load_itineraries()
+    entries = all_itineraries.get(session["passcode"], [])
+    if delete_at_index(entries, index):
+        save_itineraries(all_itineraries)
+
+    return redirect(url_for("itinerary"))
+
+
 @app.route('/notes', methods=["GET", "POST"])
 def notes():
     if "passcode" not in session:

@@ -8,6 +8,7 @@ hotels_json = Path(__file__).parent / "userDATA" / "hotels.json"
 activities_json = Path(__file__).parent / "userDATA" / "activities.json"
 scenarios_json = Path(__file__).parent / "userDATA" / "scenarios.json"
 notes_json = Path(__file__).parent / "userDATA" / "notes.json"
+itineraries_json = Path(__file__).parent / "userDATA" / "itinerary.json"
 expenses_json = Path(__file__).parent / "userDATA" / "expenses.json"
 budgets_json = Path(__file__).parent / "userDATA" / "budgets.json"
 payments_json = Path(__file__).parent / "userDATA" / "payments.json"
@@ -36,6 +37,10 @@ def load_scenarios():
 
 def load_notes():
     with open(notes_json, "r") as file:
+        return json.load(file)
+
+def load_itineraries():
+    with open(itineraries_json, "r") as file:
         return json.load(file)
 
 def load_expenses():
@@ -79,6 +84,10 @@ def save_scenarios(scenarios):
 def save_notes(notes):
     with open(notes_json, "w") as file:
         json.dump(notes, file, indent=4)
+
+def save_itineraries(itineraries):
+    with open(itineraries_json, "w") as file:
+        json.dump(itineraries, file, indent=4)
 
 def save_expenses(expenses):
     with open(expenses_json, "w") as file:

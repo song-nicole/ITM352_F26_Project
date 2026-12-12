@@ -14,6 +14,7 @@
                 <ul class="nav-links">
                     <li class="first"><a href="{{ url_for('planning') }}">Planning</a></li>
                     <li><a href="{{ url_for('scenarios') }}">Saved Scenarios</a></li>
+                    <li><a href="{{ url_for('itinerary') }}">Itinerary</a></li>
                     <li><a href="{{ url_for('tracking') }}">Expense Tracking</a></li>
                     <li><a href="{{ url_for('notes') }}">Notes</a></li>
                     <li><a href="{{ url_for('logout') }}">Logout</a></li>
@@ -34,11 +35,10 @@
 
         <div class="budget section">
             <h2>Budget</h2>
-            <h3>Manage your travel budget here.</h3>
-            <h4>Choose to set a budget for your trip or indicate that you don't have a budget.</h4>
+            <h3>Manage your travel budget</h3>
             {% set no_budget = no_budget|default(not budget) %}
             {% if budget %}
-                <p>Current trip budget: ${{ budget }} ({{ budget_type }})</p>
+                <h4>Current trip budget: ${{ budget }} ({{ budget_type }})</h4>
             {% else %}
                 <p>No budget has been set.</p>
             {% endif %}

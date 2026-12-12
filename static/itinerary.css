@@ -1,0 +1,174 @@
+.itinerary-layout {
+    display: grid;
+    grid-template-columns: minmax(300px, 0.85fr) minmax(0, 1.15fr);
+    gap: 20px;
+    align-items: start;
+}
+
+.itinerary-panel {
+    box-sizing: border-box;
+    width: 100%;
+    margin: 0;
+}
+
+.itinerary-form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-bottom: 14px;
+}
+
+.itinerary-form-field input,
+.itinerary-form-field textarea {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 8px;
+}
+
+.itinerary-form-field span {
+    color: #66594f;
+    font-size: 0.9em;
+}
+
+.itinerary-plans-heading h3,
+.itinerary-plans-heading p {
+    margin: 0 0 8px;
+}
+
+.itinerary-plans-heading p {
+    color: #66594f;
+}
+
+.itinerary-plan-rows {
+    display: grid;
+    gap: 10px;
+    margin: 14px 0;
+}
+
+.itinerary-plan-row {
+    display: grid;
+    gap: 10px;
+    min-width: 0;
+    margin: 0;
+    border: 1px solid #ead8c7;
+    border-radius: 10px;
+    background-color: #fffaf3;
+}
+
+.itinerary-plan-row legend {
+    padding: 0 5px;
+    color: #7b4510;
+    font-weight: 700;
+}
+
+.itinerary-plan-row label {
+    display: grid;
+    gap: 4px;
+}
+
+.itinerary-plan-row input,
+.itinerary-plan-row textarea {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 8px;
+}
+
+.itinerary-form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.secondary-button {
+    background-color: #fffaf3;
+    color: #713e19;
+    border: 1px solid #d8b99c;
+}
+
+.remove-plan-button {
+    justify-self: start;
+    padding: 6px 10px;
+}
+
+.itinerary-days {
+    display: grid;
+    gap: 16px;
+}
+
+.itinerary-day {
+    overflow: hidden;
+    border: 1px solid #ead8c7;
+    border-radius: 12px;
+    background-color: #fffaf3;
+}
+
+.itinerary-day-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    background-color: #f7e9d8;
+}
+
+.itinerary-day-heading p,
+.itinerary-day-heading h3 {
+    margin: 0;
+}
+
+.itinerary-day-heading p {
+    color: #7b4510;
+    font-size: 0.9em;
+    font-weight: 700;
+}
+
+.itinerary-day-heading span {
+    white-space: nowrap;
+    color: #66594f;
+}
+
+.itinerary-day-plans {
+    display: grid;
+    gap: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.itinerary-day-plan {
+    display: grid;
+    grid-template-columns: minmax(120px, auto) minmax(0, 1fr) auto;
+    gap: 12px;
+    align-items: start;
+    padding: 14px 16px;
+    border-top: 1px solid #ead8c7;
+}
+
+.itinerary-plan-time {
+    color: #7b4510;
+    font-weight: 700;
+}
+
+.itinerary-details h4,
+.itinerary-details p {
+    margin: 0 0 6px;
+}
+
+.itinerary-location,
+.itinerary-comment {
+    color: #574a41;
+}
+
+@media (max-width: 760px) {
+    .itinerary-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .itinerary-day-plan {
+        grid-template-columns: 1fr auto;
+    }
+
+    .itinerary-plan-time {
+        grid-column: 1 / -1;
+    }
+}

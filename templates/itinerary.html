@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Trip Itinerary</title>
+        <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+        <link rel="stylesheet" href="{{ url_for('static', filename='itinerary.css') }}">
+    </head>
+    <body>
+        <header>
+            <nav class="navbar">
+                <ul class="nav-links">
+                    <li class="first"><a href="{{ url_for('planning') }}">Planning</a></li>
+                    <li><a href="{{ url_for('scenarios') }}">Saved Scenarios</a></li>
+                    <li><a href="{{ url_for('itinerary') }}">Itinerary</a></li>
+                    <li><a href="{{ url_for('tracking') }}">Expense Tracking</a></li>
+                    <li><a href="{{ url_for('notes') }}">Notes</a></li>
+                    <li><a href="{{ url_for('logout') }}">Logout</a></li>
+                </ul>
+            </nav>
+        </header>
+
+        <main>
+            <h1>Trip Itinerary</h1>
+            <h2>Plan a full day at once, then see each day's schedule together.</h2>
+
+            <div class="itinerary-layout">
+                <section class="section itinerary-panel" aria-labelledby="add-itinerary-heading">
+                    <h2 id="add-itinerary-heading">Plan a day</h2>
+                    <form method="POST" action="{{ url_for('itinerary') }}">
+                        <div class="itinerary-form-field">
+                            <label for="itinerary-date">Date</label>
+                            <input id="itinerary-date" type="date" name="date"
+                                value="{{ form_data.date }}" required>
+                        </div>
+
+                        <div class="itinerary-plans-heading">
+                            <h3>Plans for this day</h3>
+                            <p>Add as many time slots as you need, then save them together.</p>
+                        </div>
+                        <div id="itinerary-plan-rows" class="itinerary-plan-rows">
+                            {% for plan in form_data.plans %}
+                                <fieldset class="itinerary-plan-row" data-plan-row>
+                                    <legend data-plan-label>Plan {{ loop.index }}</legend>
+                                    <label>
+                                        Start time <span>(optional)</span>
+                                        <input type="time" name="time" value="{{ plan.time }}">
+                                    </label>
+                                    <label>
+                                        End time <span>(optional)</span>
+                                        <input type="time" name="end_time" value="{{ plan.end_time }}">
+                                    </label>
+                                    <label>
+                                        Activity or plan
+                                        <input type="text" name="title" value="{{ plan.title }}"
+                                            maxlength="120">
+                                    </label>
+                                    <label>
+                                        Location <span>(optional)</span>
+                                        <input type="text" name="location" value="{{ plan.location }}"
+                                            maxlength="120">
+                                    </label>
+                                    <label>
+                                        Notes <span>(optional)</span>
+                                        <textarea name="notes" rows="2" maxlength="1000">{{ plan.notes }}</textarea>
+                                    </label>
+                                    <button class="remove-plan-button" type="button" data-remove-plan>
+                                        Remove plan
+                                    </button>
+                                </fieldset>
+                            {% endfor %}
+                        </div>
+                        <div class="itinerary-form-actions">
+                            <button class="secondary-button" id="add-itinerary-plan" type="button">
+                                Add another plan
+                            </button>
+                            <button type="submit">Save this day's plans</button>
+                        </div>
+                    </form>
+                    {% if itinerary_error %}
+                        <p class="error" role="alert">{{ itinerary_error }}</p>
+                    {% endif %}
+                </section>
+
+                <section class="section itinerary-panel" aria-labelledby="itinerary-list-heading">
+                    <h2 id="itinerary-list-heading">Day-by-day calendar</h2>
+                    {% if itinerary_days %}
+                        <div class="itinerary-days">
+                            {% for day in itinerary_days %}
+                                <section class="itinerary-day" aria-labelledby="itinerary-day-{{ loop.index }}">
+                                    <header class="itinerary-day-heading">
+                                        <div>
+                                            <p>Day {{ loop.index }}</p>
+                                            <h3 id="itinerary-day-{{ loop.index }}">
+                                                <time datetime="{{ day.date }}">{{ day.display_date }}</time>
+                                            </h3>
+                                        </div>
+                                        <span>{{ day.plans|length }} {{ "plan" if day.plans|length == 1 else "plans" }}</span>
+                                    </header>
+                                    <ol class="itinerary-day-plans">
+                                        {% for entry_index, entry in day.plans %}
+                                            <li class="itinerary-day-plan">
+                                                <div class="itinerary-plan-time">
+                                                    {% if entry.time %}
+                                                        <time datetime="{{ day.date }}T{{ entry.time }}">{{ entry.time }}</time>
+                                                        {% if entry.get("end_time") %}
+                                                            – <time datetime="{{ day.date }}T{{ entry.get('end_time') }}">{{ entry.get("end_time") }}</time>
+                                                        {% endif %}
+                                                    {% endif %}
+                                                </div>
+                                                <div class="itinerary-details">
+                                                    <h4>{{ entry.title }}</h4>
+                                                    {% if entry.location %}
+                                                        <p class="itinerary-location">{{ entry.location }}</p>
+                                                    {% endif %}
+                                                    {% if entry.notes %}
+                                                        <p class="itinerary-comment">{{ entry.notes }}</p>
+                                                    {% endif %}
+                                                </div>
+                                                <form method="POST"
+                                                    action="{{ url_for('delete_itinerary', index=entry_index) }}">
+                                                    <button type="submit"
+                                                        aria-label="Remove {{ entry.title }}">Remove</button>
+                                                </form>
+                                            </li>
+                                        {% endfor %}
+                                    </ol>
+                                </section>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p>No days planned yet. Choose a date, add a few time slots, and save the day.</p>
+                    {% endif %}
+                </section>
+            </div>
+        </main>
+        <template id="itinerary-plan-template">
+            <fieldset class="itinerary-plan-row" data-plan-row>
+                <legend data-plan-label></legend>
+                <label>
+                    Start time <span>(optional)</span>
+                    <input type="time" name="time">
+                </label>
+                <label>
+                    End time <span>(optional)</span>
+                    <input type="time" name="end_time">
+                </label>
+                <label>
+                    Activity or plan
+                    <input type="text" name="title" maxlength="120">
+                </label>
+                <label>
+                    Location <span>(optional)</span>
+                    <input type="text" name="location" maxlength="120">
+                </label>
+                <label>
+                    Notes <span>(optional)</span>
+                    <textarea name="notes" rows="2" maxlength="1000"></textarea>
+                </label>
+                <button class="remove-plan-button" type="button" data-remove-plan>
+                    Remove plan
+                </button>
+            </fieldset>
+        </template>
+        <script>
+            const planRows = document.getElementById("itinerary-plan-rows");
+            const planTemplate = document.getElementById("itinerary-plan-template");
+            const addPlanButton = document.getElementById("add-itinerary-plan");
+
+            function updatePlanRows() {
+                const rows = planRows.querySelectorAll("[data-plan-row]");
+                rows.forEach((row, index) => {
+                    row.querySelector("[data-plan-label]").textContent = "Plan " + (index + 1);
+                    row.querySelector("[data-remove-plan]").disabled = rows.length === 1;
+                });
+            }
+
+            addPlanButton.addEventListener("click", () => {
+                planRows.appendChild(planTemplate.content.cloneNode(true));
+                updatePlanRows();
+            });
+
+            planRows.addEventListener("click", (event) => {
+                if (event.target.matches("[data-remove-plan]")) {
+                    event.target.closest("[data-plan-row]").remove();
+                    updatePlanRows();
+                }
+            });
+
+            updatePlanRows();
+        </script>
+    </body>
+</html>
