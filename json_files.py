@@ -1,3 +1,5 @@
+#Python file for handling JSON files used in the project
+
 import json
 from pathlib import Path
 

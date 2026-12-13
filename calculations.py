@@ -1,7 +1,6 @@
 #Python file for calculations used in the project
-#For tracking expenses, comparing to budget, calculating total costs, and bill splitting
 
-from flask import Flask, render_template, request, redirect, session, url_for
+from flask import render_template, request, session
 import json
 from math import isfinite
 from decimal import Decimal, InvalidOperation
@@ -22,6 +21,7 @@ CURRENCY_OPTIONS = (
     ("CHF", "Switzerland"),
     ("MXN", "Mexico"),
 )
+
 SUPPORTED_CURRENCIES = tuple(code for code, _ in CURRENCY_OPTIONS)
 CURRENCY_SYMBOLS = {
     "USD": "$",
@@ -34,14 +34,13 @@ CURRENCY_SYMBOLS = {
     "CHF": "CHF ",
     "MXN": "MX$",
 }
+
 EXCHANGE_RATE_URL = "https://open.er-api.com/v6/latest/USD"
 _exchange_rates = {}
 _exchange_rates_expire_at = 0
 
-
 class ExchangeRateError(Exception):
     pass
-
 
 def _exchange_rate_ssl_context():
     if os.name != "nt":
@@ -61,7 +60,6 @@ def _exchange_rate_ssl_context():
     context.verify_mode = ssl.CERT_REQUIRED
     context.load_verify_locations(cadata=trusted_roots)
     return context
-
 
 def refresh_exchange_rates():
     global _exchange_rates, _exchange_rates_expire_at
@@ -93,7 +91,6 @@ def refresh_exchange_rates():
     _exchange_rates = rates
     _exchange_rates_expire_at = next_update
 
-
 def get_exchange_rate(currency_code):
     if currency_code not in SUPPORTED_CURRENCIES:
         raise ValueError("Choose a supported currency.")
@@ -115,7 +112,6 @@ def get_exchange_rate(currency_code):
             f"ExchangeRate-API returned an invalid rate for {currency_code}."
         )
     return rate
-
 
 def format_currency(amount, currency_code, exchange_rate):
     converted_amount = (

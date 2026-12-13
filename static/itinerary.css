@@ -25,11 +25,6 @@
     padding: 8px;
 }
 
-.itinerary-form-field span {
-    color: #66594f;
-    font-size: 0.9em;
-}
-
 .itinerary-plans-heading h3,
 .itinerary-plans-heading p {
     margin: 0 0 8px;
@@ -120,11 +115,6 @@
     color: #7b4510;
     font-size: 0.9em;
     font-weight: 700;
-}
-
-.itinerary-day-heading span {
-    white-space: nowrap;
-    color: #66594f;
 }
 
 .itinerary-day-plans {

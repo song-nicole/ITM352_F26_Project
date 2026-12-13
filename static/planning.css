@@ -62,3 +62,18 @@
     display: inline-block;
     margin-top: -5px;
 }
+
+.google-flights-button, .google-hotels-button {
+    font: 400 13.333px Arial, sans-serif;
+    display: inline-block;
+    background-color: #ff9a63;
+    color: black;
+    border: 0.5px solid black;
+    border-radius: 5px;
+    padding: 5px 10px;
+    margin: 1px;
+    text-decoration: none;
+    position: relative;
+    top: -15px;
+    left: 75%;
+}
