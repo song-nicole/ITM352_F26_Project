@@ -133,7 +133,7 @@ def search_serpapi_hotels(hotel_name, check_in_date, check_out_date):
         "q": hotel_name,
         "check_in_date": check_in_date,
         "check_out_date": check_out_date,
-        "property_type": "12,13,14,15,16,17,18,19,23" #https://serpapi.com/google-hotels-property-types
+        "property_types": "12,13,14,15,16,17,18,19,23" #https://serpapi.com/google-hotels-property-types
     })
     return results
 

@@ -160,3 +160,7 @@ textarea {
     border-radius: 10px;
     padding: 20px;
 }
+
+.note-contents {
+    white-space: pre-wrap;
+}

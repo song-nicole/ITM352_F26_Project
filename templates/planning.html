@@ -39,8 +39,6 @@
             {% set no_budget = no_budget|default(not budget) %}
             {% if budget %}
                 <h4>Current trip budget: ${{ budget }} ({{ budget_type }})</h4>
-            {% else %}
-                <p>No budget has been set.</p>
             {% endif %}
 
             {% if budget and not show_budget_form %}
@@ -174,7 +172,7 @@
 
                                 list.replaceChildren(...options);
                             } catch (error) {
-                                console.error(error);
+                                status.textContent = "";
                             }
                         }, 100);
                     });
@@ -184,7 +182,14 @@
             {% if flight_options is defined %}
                 <div class="flight-options inner-section">
                     <h4>Flight options</h4>
-
+                    {% if google_flights_url %}
+                        <a
+                            class="google-flights-button"
+                            href="{{ google_flights_url }}"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >View in Google Flights</a>
+                    {% endif %}
                     {% if flight_options %}
                         <ol class="list">
                             {% for option in flight_options %}
@@ -382,7 +387,7 @@
                             });
                             status.textContent = "";
                         } catch (error) {
-                            status.textContent = "Suggestions unavailable; enter the hotel name manually.";
+                            status.textContent = "";
                         }
                     }, 100);
                 });
@@ -391,7 +396,14 @@
             {% if hotel_options is defined %}
                 <div class="hotel-options inner-section">
                     <h4>Hotel options</h4>
-
+                    {% if google_hotels_url %}
+                        <a
+                            class="google-hotels-button"
+                            href="{{ google_hotels_url }}"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >View in Google Hotels</a>
+                    {% endif %}
                     {% if hotel_options %}
                         <ol class="list">
                             {% for option in hotel_options %}
@@ -530,7 +542,10 @@
                 <p class="error" role="alert">{{ selection_error }}</p>
             {% endif %}
         </div>
-        <!--Javascript that makes the entire div box of each option clickable-->
+
+        <!-- Javascript that makes the entire div box of each option clickable -->
+        <!-- It was created by copilot using the prompt: "how can i make it so that 
+         flight/hotel/activity options can be selected by clicking on their respective div boxes" -->
         <script>
             document.querySelectorAll(".option").forEach((card) => {
                 card.addEventListener("click", (event) => {

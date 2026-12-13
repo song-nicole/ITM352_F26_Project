@@ -2,7 +2,7 @@
 #Used to store sessions and manage user data
 
 #Names: Nicole Song and Kaili Takara
-#Date: December 4, 2026
+#Date: December 12, 2026
 
 from calculations import *  # Imports all functions from calculations.py
 from json_files import *  # Imports all functions from json_files.py
@@ -250,12 +250,16 @@ def flights_api():
             **saved_items_for(session["passcode"]),
         )
 
+    search_metadata = results.get("search_metadata") or {}
+    google_flights_url = search_metadata.get("google_flights_url")
+
     flight_options = create_flight_options(results)
     session["api_flight_options"] = flight_options
 
     return render_template(
         "planning.html",
         **saved_items_for(session["passcode"]),
+        google_flights_url=google_flights_url,
         flight_options=flight_options,
         selected_api_flights=[],
     )
@@ -429,6 +433,8 @@ def hotels_api():
         )
 
     results = search_serpapi_hotels(hotel_name, check_in_date, check_out_date)
+    search_metadata = results.get("search_metadata") or {}
+    google_hotels_url = search_metadata.get("google_hotels_url")
     hotel_options = create_hotel_options(results)
     for option in hotel_options:
         option["check_in_date"] = check_in_date
@@ -439,6 +445,7 @@ def hotels_api():
     return render_template(
             "planning.html",
             **saved_items_for(session["passcode"]),
+            google_hotels_url=google_hotels_url,
             hotel_options=hotel_options,
             selected_api_hotels=[],
         )

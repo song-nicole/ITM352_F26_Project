@@ -34,7 +34,7 @@
             {% for note in notes %}
                 <div class="note-card">
                     <h3>{{ note.title }}</h3>
-                    <p>{{ note.content }}</p>
+                    <p class="note-contents">{{ note.content }}</p>
                     <form method="POST" action="{{ url_for('delete_note', index=loop.index0) }}">
                         <button type="submit">Delete note</button>
                     </form>
