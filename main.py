@@ -9,6 +9,7 @@ from json_files import *  # Imports all functions from json_files.py
 from decimal import Decimal, InvalidOperation
 from datetime import date, time as datetime_time
 import os
+import serpapi
 from flask import Flask, flash, jsonify, render_template, request, redirect, url_for, session
 from flights_and_hotels_search import (create_flight_options, search_serpapi_flights, create_hotel_options, search_serpapi_hotels, 
                                        search_serpapi_hotel_suggestions, search_serpapi_flight_suggestions)
@@ -236,12 +237,25 @@ def flights_api():
             **saved_items_for(session["passcode"]),
         )
 
-    results = search_serpapi_flights(
-        departure_airport,
-        destination_airport,
-        departure_date,
-        return_date or None,
-    )
+    try:
+        results = search_serpapi_flights(
+            departure_airport,
+            destination_airport,
+            departure_date,
+            return_date or None,
+        )
+    except serpapi.HTTPError as error:
+        return render_template(
+            "planning.html",
+            flights_error=("The search function is currently unavailable. Please try again later."),
+            **saved_items_for(session["passcode"]),
+        )
+    except RuntimeError as error:
+        return render_template(
+            "planning.html",
+            flights_error=str(error),
+            **saved_items_for(session["passcode"]),
+        )
 
     if results.get("error"):
         return render_template(
@@ -432,7 +446,23 @@ def hotels_api():
             **saved_items_for(session["passcode"]),
         )
 
-    results = search_serpapi_hotels(hotel_name, check_in_date, check_out_date)
+    try:
+        results = search_serpapi_hotels(
+            hotel_name, check_in_date, check_out_date
+        )
+    except serpapi.HTTPError as error:
+        return render_template(
+            "planning.html",
+            hotels_error=("The search function is currently unavailable. Please try again later."),
+            **saved_items_for(session["passcode"]),
+        )
+    except RuntimeError as error:
+        return render_template(
+            "planning.html",
+            hotels_error=str(error),
+            **saved_items_for(session["passcode"]),
+        )
+
     search_metadata = results.get("search_metadata") or {}
     google_hotels_url = search_metadata.get("google_hotels_url")
     hotel_options = create_hotel_options(results)
