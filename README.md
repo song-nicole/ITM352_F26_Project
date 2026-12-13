@@ -19,12 +19,6 @@ Stretch Goals:
 
 - Allow users to share plans and ideas with peers and let them make edits
 - Allow users to mix and match tentative bookings and save them as different travel scenarios so that it is easy to go back and forth between plans.
-- Allow users to customize what aspects or tools they want to see on their “travel board” (want to add a flights tab or remove it if it was a roadtrip.)
-- Utilize APIs like SerpApi to extract flight and hotel information from certain websites
+- Utilize SerpApi to extract flight and hotel information from Google flights and Google hotels
 - Create an intinerary page to visualize the trip plans and layout
 
-- - - - -
-
-Program implementation:
-
-For this project, we will apply different concepts we have learned in class to build our applications. Some libraries we plan to implement into the code will be PANDAS and JSON files. The plan is to first build a working model where the user can input budget information, log in, and have a notes area to highlight different ideas and notes. Then to start adding more features like the ability to compare different flight and hotel options to determine which choice is better suited for the user. We will also work to implement an API to provide users potential hotel and flight options to choose from.
