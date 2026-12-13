@@ -1,10 +1,11 @@
 #Python file for getting flights and hotels from the web
-#Uses SerpApi (serpapi.com)
+#Uses SerpApi (serpapi.com) -- needs an API key
 #Requires the installation of the serpapi package (pip install serpapi)
 
 import os
 import serpapi
 
+#API for flights
 #Used to find flight suggestions (autocomplete) through SerpApi
 def search_serpapi_flight_suggestions(query):
     api_key = os.environ.get("serp_api_key")
@@ -107,7 +108,7 @@ def create_flight_options(flight_results):
     return options
 
 
-
+#API for hotels
 #Used to find hotel suggestions (autocomplete) through SerpApi
 def search_serpapi_hotel_suggestions(query):
     api_key = os.environ.get("serp_api_key")
@@ -148,10 +149,6 @@ def create_hotel_options(hotel_results):
         options.append({
             "option": len(options) + 1,
             "name": hotel.get("name"),
-            "description": hotel.get("description"),
-            "rating": hotel.get("overall_rating"),
-            "reviews": hotel.get("reviews"),
-            "hotel_class": hotel.get("hotel_class"),
             "price_per_night": (
                 rate_per_night.get("extracted_lowest")
                 or rate_per_night.get("lowest")
@@ -160,8 +157,6 @@ def create_hotel_options(hotel_results):
                 total_rate.get("extracted_lowest")
                 or total_rate.get("lowest")
             ),
-            "check_in_time": hotel.get("check_in_time"),
-            "check_out_time": hotel.get("check_out_time"),
         })
 
     return options
