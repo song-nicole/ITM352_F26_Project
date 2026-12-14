@@ -1,1 +1,42 @@
-{}
+{
+    "trial": {
+        "hotels": [
+            {
+                "hotel_name": "Hilton Hawaiian Village Waikiki Beach Resort",
+                "check_in_date": "2026-12-23",
+                "check_out_date": "2026-12-30",
+                "hotel_price": "3821"
+            },
+            {
+                "hotel_name": "Park Shore Waikiki Hotel",
+                "check_in_date": "2026-12-23",
+                "check_out_date": "2026-12-30",
+                "hotel_price": "2102"
+            },
+            {
+                "hotel_name": "Waikiki Circle Hotel",
+                "check_in_date": "2026-12-23",
+                "check_out_date": "2026-12-30",
+                "hotel_price": "2050"
+            },
+            {
+                "hotel_name": "Ala Moana Hotel",
+                "check_in_date": "2026-12-23",
+                "check_out_date": "2026-12-30",
+                "hotel_price": "1852"
+            },
+            {
+                "hotel_name": "Romer House Waikiki",
+                "check_in_date": "2026-12-23",
+                "check_out_date": "2026-12-30",
+                "hotel_price": "1845"
+            },
+            {
+                "hotel_name": "The Twin Fin Hotel",
+                "check_in_date": "2026-12-23",
+                "check_out_date": "2026-12-30",
+                "hotel_price": "2035"
+            }
+        ]
+    }
+}

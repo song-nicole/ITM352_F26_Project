@@ -1,1 +1,156 @@
-{}
+{
+    "trial": {
+        "flights": [
+            {
+                "flight_price": "547",
+                "api_details": {
+                    "flights": [
+                        {
+                            "arrival": {
+                                "airport": {
+                                    "id": "HNL",
+                                    "name": "Daniel K. Inouye International Airport"
+                                },
+                                "date": "2026-12-23",
+                                "time": "13:06"
+                            },
+                            "departure": {
+                                "airport": {
+                                    "id": "LAX",
+                                    "name": "Los Angeles International Airport"
+                                },
+                                "date": "2026-12-23",
+                                "time": "09:00"
+                            },
+                            "flight_number": "UA 1158"
+                        }
+                    ],
+                    "price": 547,
+                    "layovers": []
+                }
+            },
+            {
+                "flight_price": "557",
+                "api_details": {
+                    "flights": [
+                        {
+                            "arrival": {
+                                "airport": {
+                                    "id": "HNL",
+                                    "name": "Daniel K. Inouye International Airport"
+                                },
+                                "date": "2026-12-23",
+                                "time": "17:51"
+                            },
+                            "departure": {
+                                "airport": {
+                                    "id": "LAX",
+                                    "name": "Los Angeles International Airport"
+                                },
+                                "date": "2026-12-23",
+                                "time": "13:55"
+                            },
+                            "flight_number": "DL 465"
+                        }
+                    ],
+                    "price": 557,
+                    "layovers": []
+                }
+            },
+            {
+                "flight_price": "589",
+                "api_details": {
+                    "flights": [
+                        {
+                            "arrival": {
+                                "airport": {
+                                    "id": "HNL",
+                                    "name": "Daniel K. Inouye International Airport"
+                                },
+                                "date": "2026-12-23",
+                                "time": "13:19"
+                            },
+                            "departure": {
+                                "airport": {
+                                    "id": "LAX",
+                                    "name": "Los Angeles International Airport"
+                                },
+                                "date": "2026-12-23",
+                                "time": "09:06"
+                            },
+                            "flight_number": "AA 353"
+                        }
+                    ],
+                    "price": 589,
+                    "layovers": []
+                }
+            },
+            {
+                "flight_price": "547",
+                "api_details": {
+                    "flights": [
+                        {
+                            "arrival": {
+                                "airport": {
+                                    "id": "HNL",
+                                    "name": "Daniel K. Inouye International Airport"
+                                },
+                                "date": "2026-12-23",
+                                "time": "17:41"
+                            },
+                            "departure": {
+                                "airport": {
+                                    "id": "LAX",
+                                    "name": "Los Angeles International Airport"
+                                },
+                                "date": "2026-12-23",
+                                "time": "13:20"
+                            },
+                            "flight_number": "UA 1431"
+                        }
+                    ],
+                    "price": 547,
+                    "layovers": []
+                }
+            },
+            {
+                "flight_price": "547",
+                "api_details": {
+                    "flights": [
+                        {
+                            "arrival": {
+                                "airport": {
+                                    "id": "HNL",
+                                    "name": "Daniel K. Inouye International Airport"
+                                },
+                                "date": "2026-12-23",
+                                "time": "21:06"
+                            },
+                            "departure": {
+                                "airport": {
+                                    "id": "LAX",
+                                    "name": "Los Angeles International Airport"
+                                },
+                                "date": "2026-12-23",
+                                "time": "17:05"
+                            },
+                            "flight_number": "UA 1170"
+                        }
+                    ],
+                    "price": 547,
+                    "layovers": []
+                }
+            },
+            {
+                "destination_airport": "HNL",
+                "flight_number": "",
+                "departure_date": "2026-12-23",
+                "departure_time": "",
+                "return_airport": "LAX",
+                "return_date": "2026-12-30",
+                "return_time": "",
+                "flight_price": "628"
+            }
+        ]
+    }
+}

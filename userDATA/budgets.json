@@ -1,1 +1,6 @@
-{}
+{
+    "trial": {
+        "amount": "4000.00",
+        "type": "flexible"
+    }
+}
