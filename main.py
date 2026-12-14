@@ -16,6 +16,18 @@ from flights_and_hotels_search import create_flight_options, search_serpapi_flig
 app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY", "development-only-secret-key")
 
+
+@app.template_filter("time12")
+def format_time_12_hour(value):
+    if not value:
+        return ""
+    try:
+        parsed_time = datetime_time.fromisoformat(value)
+    except (TypeError, ValueError):
+        return value
+    return parsed_time.strftime("%I:%M %p").lstrip("0")
+
+
 #index.html
 @app.route('/', methods=["GET", "POST"])
 def index():
@@ -1296,12 +1308,29 @@ def itinerary():
     passcode = session["passcode"]
     entries = all_itineraries.get(passcode, [])
     error = None
+    editing_index = None
+    raw_editing_index = request.form.get("edit_index") if request.method == "POST" else None
+    if raw_editing_index is not None:
+        try:
+            editing_index = int(raw_editing_index)
+        except ValueError:
+            error = "The selected plan could not be edited. Refresh the itinerary and try again."
+
     form_data = {
         "date": date.today().isoformat(),
         "plans": [{"time": "", "end_time": "", "title": "", "location": "", "notes": ""}],
     }
+    inline_edit_index = None
+    inline_edit_data = None
 
     if request.method == "POST":
+        if (
+            request.form.get("inline_edit") == "1"
+            and editing_index is not None
+            and 0 <= editing_index < len(entries)
+        ):
+            inline_edit_index = editing_index
+
         submitted_plans = {
             field: [value.strip() for value in request.form.getlist(field)]
             for field in ("time", "end_time", "title", "location", "notes")
@@ -1319,6 +1348,11 @@ def itinerary():
                 for index in range(plan_count)
             ],
         }
+        if inline_edit_index is not None and form_data["plans"]:
+            inline_edit_data = {
+                "date": form_data["date"],
+                **form_data["plans"][0],
+            }
         if not form_data["date"]:
             error = "Choose a date for these plans."
         else:
@@ -1363,13 +1397,64 @@ def itinerary():
                         "notes": plan["notes"],
                     })
 
+                if (
+                    not error
+                    and editing_index is not None
+                    and not 0 <= editing_index < len(entries)
+                ):
+                    error = "The selected plan could not be found. Refresh the itinerary and try again."
+                if not error and editing_index is not None and len(new_entries) > 1:
+                    error = "Edit one saved plan at a time."
                 if not error and not new_entries:
                     error = "Add at least one plan for this day."
                 if not error:
                     entries = all_itineraries.setdefault(passcode, [])
-                    entries.extend(new_entries)
+                    if editing_index is None:
+                        day_entries = [
+                            entry for entry in entries
+                            if entry.get("date") == entry_date.isoformat()
+                        ]
+                        ordered_entries = [
+                            entry for entry in day_entries
+                            if "schedule_order" in entry
+                        ]
+                        if ordered_entries:
+                            next_order = max(
+                                entry["schedule_order"] for entry in ordered_entries
+                            ) + 1
+                            for offset, entry in enumerate(new_entries):
+                                entry["schedule_order"] = next_order + offset
+                        entries.extend(new_entries)
+                    else:
+                        existing_entry = entries[editing_index]
+                        updated_entry = new_entries[0]
+                        if (
+                            existing_entry.get("date") == updated_entry["date"]
+                            and "schedule_order" in existing_entry
+                        ):
+                            updated_entry["schedule_order"] = existing_entry["schedule_order"]
+                        else:
+                            day_entries = [
+                                entry for entry in entries
+                                if entry.get("date") == updated_entry["date"]
+                            ]
+                            ordered_entries = [
+                                entry for entry in day_entries
+                                if "schedule_order" in entry
+                            ]
+                            if ordered_entries:
+                                updated_entry["schedule_order"] = max(
+                                    entry["schedule_order"] for entry in ordered_entries
+                                ) + 1
+                        entries[editing_index] = new_entries[0]
                     save_itineraries(all_itineraries)
                     return redirect(url_for("itinerary"))
+
+    if inline_edit_index is not None:
+        form_data = {
+            "date": date.today().isoformat(),
+            "plans": [{"time": "", "end_time": "", "title": "", "location": "", "notes": ""}],
+        }
 
     grouped_entries = {}
     for entry_index, entry in enumerate(entries):
@@ -1382,13 +1467,18 @@ def itinerary():
             display_date = parsed_day.strftime("%A, %B %d, %Y").replace(" 0", " ")
         except ValueError:
             display_date = day_date
-        day_plans.sort(
-            key=lambda indexed_entry: (
-                not bool(indexed_entry[1].get("time", "")),
-                indexed_entry[1].get("time", ""),
-                indexed_entry[0],
+        if day_plans and all(
+            "schedule_order" in entry for _, entry in day_plans
+        ):
+            day_plans.sort(key=lambda indexed_entry: indexed_entry[1]["schedule_order"])
+        else:
+            day_plans.sort(
+                key=lambda indexed_entry: (
+                    not bool(indexed_entry[1].get("time", "")),
+                    indexed_entry[1].get("time", ""),
+                    indexed_entry[0],
+                )
             )
-        )
         itinerary_days.append({
             "date": day_date,
             "display_date": display_date,
@@ -1400,7 +1490,41 @@ def itinerary():
         itinerary_days=itinerary_days,
         form_data=form_data,
         itinerary_error=error,
+        editing_index=editing_index,
+        inline_edit_index=inline_edit_index,
+        inline_edit_data=inline_edit_data,
     )
+
+
+@app.route("/reorder_itinerary", methods=["POST"])
+def reorder_itinerary():
+    if "passcode" not in session:
+        return redirect(url_for("index"))
+
+    all_itineraries = load_itineraries()
+    entries = all_itineraries.get(session["passcode"], [])
+    day_date = request.form.get("date", "")
+    try:
+        ordered_indices = [int(value) for value in request.form.getlist("entry_index")]
+    except ValueError:
+        return redirect(url_for("itinerary"))
+
+    day_indices = [
+        entry_index
+        for entry_index, candidate in enumerate(entries)
+        if candidate.get("date") == day_date
+    ]
+    if (
+        day_date
+        and day_indices
+        and len(ordered_indices) == len(day_indices)
+        and set(ordered_indices) == set(day_indices)
+    ):
+        for schedule_order, entry_index in enumerate(ordered_indices):
+            entries[entry_index]["schedule_order"] = schedule_order
+        save_itineraries(all_itineraries)
+
+    return redirect(url_for("itinerary"))
 
 
 @app.route("/delete_itinerary/<int:index>", methods=["POST"])

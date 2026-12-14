@@ -127,7 +127,7 @@
 
 .itinerary-day-plan {
     display: grid;
-    grid-template-columns: minmax(120px, auto) minmax(0, 1fr) auto;
+    grid-template-columns: auto minmax(120px, auto) minmax(0, 1fr) auto;
     gap: 12px;
     align-items: start;
     padding: 14px 16px;
@@ -137,6 +137,113 @@
 .itinerary-plan-time {
     color: #7b4510;
     font-weight: 700;
+}
+
+.itinerary-plan-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    align-items: stretch;
+}
+
+.itinerary-plan-actions form {
+    margin: 0;
+}
+
+.itinerary-plan-actions button {
+    box-sizing: border-box;
+    display: block;
+    width: 100%;
+    margin: 0;
+    padding: 4px 8px;
+    font-size: 0.85em;
+    text-align: center;
+}
+
+.itinerary-plan-actions .itinerary-edit-button,
+.itinerary-inline-actions .secondary-button {
+    border: 1px solid #d8b99c;
+    border-radius: 5px;
+    background-color: #fffaf3;
+    color: #713e19;
+}
+
+.itinerary-plan-actions .itinerary-remove-button {
+    padding: 3px 8px;
+    font-size: 0.75em;
+}
+
+.itinerary-day [hidden] {
+    display: none !important;
+}
+
+.itinerary-drag-handle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 1rem;
+    align-self: center;
+    color: #713e19;
+    font-size: 1.2em;
+    cursor: grab;
+    user-select: none;
+}
+
+.itinerary-day-plan[data-reorderable-plan] {
+    cursor: grab;
+}
+
+.itinerary-day-plan[data-reorderable-plan]:focus-visible {
+    outline: 2px solid #713e19;
+    outline-offset: -2px;
+}
+
+.itinerary-drag-handle:active {
+    cursor: grabbing;
+}
+
+.itinerary-day-plan.is-dragging {
+    cursor: grabbing;
+    opacity: 0.45;
+}
+
+.itinerary-inline-edit {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin: 0;
+    padding: 10px;
+    border: 1px solid #ead8c7;
+    border-radius: 8px;
+    background-color: #fffaf3;
+}
+
+.itinerary-inline-edit label {
+    display: grid;
+    gap: 4px;
+    font-size: 0.9em;
+}
+
+.itinerary-inline-edit input,
+.itinerary-inline-edit textarea {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 6px;
+}
+
+.itinerary-inline-notes,
+.itinerary-inline-error,
+.itinerary-inline-actions {
+    grid-column: 1 / -1;
+}
+
+.itinerary-inline-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.itinerary-inline-actions button {
+    margin: 0;
 }
 
 .itinerary-details h4,
@@ -155,10 +262,31 @@
     }
 
     .itinerary-day-plan {
-        grid-template-columns: 1fr auto;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        grid-template-rows: auto auto;
+    }
+
+    .itinerary-drag-handle {
+        grid-column: 1;
+        grid-row: 1 / span 2;
     }
 
     .itinerary-plan-time {
-        grid-column: 1 / -1;
+        grid-column: 2 / -1;
+        grid-row: 1;
+    }
+
+    .itinerary-details {
+        grid-column: 2;
+        grid-row: 2;
+    }
+
+    .itinerary-plan-actions {
+        grid-column: 3;
+        grid-row: 2;
+    }
+
+    .itinerary-inline-edit {
+        grid-template-columns: 1fr;
     }
 }

@@ -78,7 +78,7 @@
                             <button type="submit">Save this day's plans</button>
                         </div>
                     </form>
-                    {% if itinerary_error %}
+                    {% if itinerary_error and inline_edit_index is none %}
                         <p class="error" role="alert">{{ itinerary_error }}</p>
                     {% endif %}
                 </section>
@@ -86,6 +86,7 @@
                 <section class="section itinerary-panel" aria-labelledby="itinerary-list-heading">
                     <h2 id="itinerary-list-heading">Day-by-day calendar</h2>
                     {% if itinerary_days %}
+                        <p>Drag any plan card by its left grip, or focus it and use the arrow keys to reorder.</p>
                         <div class="itinerary-days">
                             {% for day in itinerary_days %}
                                 <section class="itinerary-day" aria-labelledby="itinerary-day-{{ loop.index }}">
@@ -98,31 +99,88 @@
                                         </div>
                                         <span>{{ day.plans|length }} {{ "plan" if day.plans|length == 1 else "plans" }}</span>
                                     </header>
-                                    <ol class="itinerary-day-plans">
+                                    <ol class="itinerary-day-plans" data-itinerary-list data-date="{{ day.date }}">
                                         {% for entry_index, entry in day.plans %}
-                                            <li class="itinerary-day-plan">
+                                            <li class="itinerary-day-plan"
+                                                data-entry-index="{{ entry_index }}"
+                                                data-reorderable-plan draggable="true" tabindex="0"
+                                                aria-label="{{ entry.title }}. Use the arrow keys to reorder.">
+                                                <span class="itinerary-drag-handle" aria-hidden="true">⋮⋮</span>
                                                 <div class="itinerary-plan-time">
                                                     {% if entry.time %}
-                                                        <time datetime="{{ day.date }}T{{ entry.time }}">{{ entry.time }}</time>
+                                                        <time datetime="{{ day.date }}T{{ entry.time }}">{{ entry.time|time12 }}</time>
                                                         {% if entry.get("end_time") %}
-                                                            – <time datetime="{{ day.date }}T{{ entry.get('end_time') }}">{{ entry.get("end_time") }}</time>
+                                                            – <time datetime="{{ day.date }}T{{ entry.get('end_time') }}">{{ entry.get("end_time")|time12 }}</time>
                                                         {% endif %}
                                                     {% endif %}
                                                 </div>
                                                 <div class="itinerary-details">
-                                                    <h4>{{ entry.title }}</h4>
-                                                    {% if entry.location %}
-                                                        <p class="itinerary-location">{{ entry.location }}</p>
-                                                    {% endif %}
-                                                    {% if entry.notes %}
-                                                        <p class="itinerary-comment">{{ entry.notes }}</p>
-                                                    {% endif %}
+                                                    <div class="itinerary-details-content"
+                                                        data-plan-display
+                                                        {% if inline_edit_index == entry_index %}hidden{% endif %}>
+                                                        <h4>{{ entry.title }}</h4>
+                                                        {% if entry.location %}
+                                                            <p class="itinerary-location">{{ entry.location }}</p>
+                                                        {% endif %}
+                                                        {% if entry.notes %}
+                                                            <p class="itinerary-comment">{{ entry.notes }}</p>
+                                                        {% endif %}
+                                                    </div>
+                                                    <form class="itinerary-inline-edit" data-inline-edit
+                                                        method="POST" action="{{ url_for('itinerary') }}"
+                                                        {% if inline_edit_index != entry_index %}hidden{% endif %}>
+                                                        <input type="hidden" name="edit_index" value="{{ entry_index }}">
+                                                        <input type="hidden" name="inline_edit" value="1">
+                                                        <label>
+                                                            Date
+                                                            <input type="date" name="date" required
+                                                                value="{% if inline_edit_index == entry_index and inline_edit_data %}{{ inline_edit_data.date }}{% else %}{{ entry.date }}{% endif %}">
+                                                        </label>
+                                                        <label>
+                                                            Start time (optional)
+                                                            <input type="time" name="time"
+                                                                value="{% if inline_edit_index == entry_index and inline_edit_data %}{{ inline_edit_data.time }}{% else %}{{ entry.time }}{% endif %}">
+                                                        </label>
+                                                        <label>
+                                                            End time (optional)
+                                                            <input type="time" name="end_time"
+                                                                value="{% if inline_edit_index == entry_index and inline_edit_data %}{{ inline_edit_data.end_time }}{% else %}{{ entry.end_time }}{% endif %}">
+                                                        </label>
+                                                        <label>
+                                                            Activity or plan
+                                                            <input type="text" name="title" maxlength="120" required
+                                                                value="{% if inline_edit_index == entry_index and inline_edit_data %}{{ inline_edit_data.title }}{% else %}{{ entry.title }}{% endif %}">
+                                                        </label>
+                                                        <label>
+                                                            Location (optional)
+                                                            <input type="text" name="location" maxlength="120"
+                                                                value="{% if inline_edit_index == entry_index and inline_edit_data %}{{ inline_edit_data.location }}{% else %}{{ entry.location }}{% endif %}">
+                                                        </label>
+                                                        <label class="itinerary-inline-notes">
+                                                            Notes (optional)
+                                                            <textarea name="notes" rows="2" maxlength="1000">{% if inline_edit_index == entry_index and inline_edit_data %}{{ inline_edit_data.notes }}{% else %}{{ entry.notes }}{% endif %}</textarea>
+                                                        </label>
+                                                        {% if inline_edit_index == entry_index and itinerary_error %}
+                                                            <p class="error itinerary-inline-error" role="alert">{{ itinerary_error }}</p>
+                                                        {% endif %}
+                                                        <div class="itinerary-inline-actions">
+                                                            <button type="submit">Save</button>
+                                                            <button class="secondary-button" type="button" data-cancel-edit>Cancel</button>
+                                                        </div>
+                                                    </form>
                                                 </div>
-                                                <form method="POST"
-                                                    action="{{ url_for('delete_itinerary', index=entry_index) }}">
-                                                    <button type="submit"
-                                                        aria-label="Remove {{ entry.title }}">Remove</button>
-                                                </form>
+                                                <div class="itinerary-plan-actions">
+                                                    <form method="POST"
+                                                        action="{{ url_for('delete_itinerary', index=entry_index) }}"
+                                                        {% if inline_edit_index == entry_index %}hidden{% endif %}>
+                                                        <button class="itinerary-remove-button" type="submit"
+                                                            aria-label="Remove {{ entry.title }}">Remove</button>
+                                                    </form>
+                                                    <button class="itinerary-edit-button" type="button"
+                                                        data-edit-plan aria-expanded="{% if inline_edit_index == entry_index %}true{% else %}false{% endif %}"
+                                                        {% if inline_edit_index == entry_index %}hidden{% endif %}
+                                                        aria-label="Edit {{ entry.title }}">Edit</button>
+                                                </div>
                                             </li>
                                         {% endfor %}
                                     </ol>
@@ -167,25 +225,169 @@
             const planRows = document.getElementById("itinerary-plan-rows");
             const planTemplate = document.getElementById("itinerary-plan-template");
             const addPlanButton = document.getElementById("add-itinerary-plan");
+            const itineraryLists = document.querySelectorAll("[data-itinerary-list]");
+            const reorderAction = "{{ url_for('reorder_itinerary') }}";
 
             function updatePlanRows() {
                 const rows = planRows.querySelectorAll("[data-plan-row]");
                 rows.forEach((row, index) => {
                     row.querySelector("[data-plan-label]").textContent = "Plan " + (index + 1);
-                    row.querySelector("[data-remove-plan]").disabled = rows.length === 1;
+                    const removeButton = row.querySelector("[data-remove-plan]");
+                    if (removeButton) {
+                        removeButton.disabled = rows.length === 1;
+                    }
                 });
             }
 
-            addPlanButton.addEventListener("click", () => {
-                planRows.appendChild(planTemplate.content.cloneNode(true));
-                updatePlanRows();
-            });
+            if (addPlanButton) {
+                addPlanButton.addEventListener("click", () => {
+                    planRows.appendChild(planTemplate.content.cloneNode(true));
+                    updatePlanRows();
+                });
+            }
 
             planRows.addEventListener("click", (event) => {
                 if (event.target.matches("[data-remove-plan]")) {
                     event.target.closest("[data-plan-row]").remove();
                     updatePlanRows();
                 }
+            });
+
+            function saveItineraryOrder(planList) {
+                const form = document.createElement("form");
+                form.method = "POST";
+                form.action = reorderAction;
+
+                const dateInput = document.createElement("input");
+                dateInput.type = "hidden";
+                dateInput.name = "date";
+                dateInput.value = planList.dataset.date;
+                form.appendChild(dateInput);
+
+                planList.querySelectorAll("[data-reorderable-plan]").forEach((plan) => {
+                    const indexInput = document.createElement("input");
+                    indexInput.type = "hidden";
+                    indexInput.name = "entry_index";
+                    indexInput.value = plan.dataset.entryIndex;
+                    form.appendChild(indexInput);
+                });
+
+                document.body.appendChild(form);
+                form.submit();
+            }
+
+            itineraryLists.forEach((planList) => {
+                let draggedPlan = null;
+                let initialOrder = "";
+
+                planList.addEventListener("click", (event) => {
+                    const control = event.target.closest("[data-edit-plan], [data-cancel-edit]");
+                    if (!control) {
+                        return;
+                    }
+
+                    const plan = control.closest("[data-reorderable-plan]");
+                    const editForm = plan.querySelector("[data-inline-edit]");
+                    const display = plan.querySelector("[data-plan-display]");
+                    const removeForm = plan.querySelector(".itinerary-plan-actions form");
+                    const editButton = plan.querySelector("[data-edit-plan]");
+
+                    if (control.matches("[data-edit-plan]")) {
+                        editForm.hidden = false;
+                        display.hidden = true;
+                        removeForm.hidden = true;
+                        editButton.hidden = true;
+                        editForm.querySelector('[name="title"]').focus();
+                    } else {
+                        editForm.hidden = true;
+                        display.hidden = false;
+                        removeForm.hidden = false;
+                        editButton.hidden = false;
+                        editButton.focus();
+                    }
+                });
+
+                planList.addEventListener("dragstart", (event) => {
+                    const plan = event.target.closest("[data-reorderable-plan]");
+                    if (
+                        !plan
+                        || event.target.closest(".itinerary-plan-actions, .itinerary-inline-edit, a, button, input, textarea, select")
+                    ) {
+                        return;
+                    }
+
+                    draggedPlan = plan;
+                    initialOrder = Array.from(planList.querySelectorAll("[data-reorderable-plan]"))
+                        .map((plan) => plan.dataset.entryIndex)
+                        .join(",");
+                    draggedPlan.classList.add("is-dragging");
+                    event.dataTransfer.effectAllowed = "move";
+                    event.dataTransfer.setData("text/plain", draggedPlan.dataset.entryIndex);
+                });
+
+                planList.addEventListener("dragover", (event) => {
+                    if (!draggedPlan) {
+                        return;
+                    }
+
+                    event.preventDefault();
+                    const nextPlan = Array.from(planList.querySelectorAll("[data-reorderable-plan]"))
+                        .find((plan) => {
+                            if (plan === draggedPlan) {
+                                return false;
+                            }
+                            const middle = plan.getBoundingClientRect().top + plan.offsetHeight / 2;
+                            return event.clientY < middle;
+                        });
+                    planList.insertBefore(draggedPlan, nextPlan || null);
+                });
+
+                planList.addEventListener("drop", (event) => {
+                    if (!draggedPlan) {
+                        return;
+                    }
+
+                    event.preventDefault();
+                });
+
+                planList.addEventListener("dragend", () => {
+                    if (!draggedPlan) {
+                        return;
+                    }
+
+                    const currentOrder = Array.from(planList.querySelectorAll("[data-reorderable-plan]"))
+                        .map((plan) => plan.dataset.entryIndex)
+                        .join(",");
+                    const orderChanged = currentOrder !== initialOrder;
+                    draggedPlan.classList.remove("is-dragging");
+                    draggedPlan = null;
+                    if (orderChanged) {
+                        saveItineraryOrder(planList);
+                    }
+                });
+
+                planList.addEventListener("keydown", (event) => {
+                    const plan = event.target.closest("[data-reorderable-plan]");
+                    if (
+                        !plan
+                        || event.target !== plan
+                        || !["ArrowUp", "ArrowDown"].includes(event.key)
+                    ) {
+                        return;
+                    }
+
+                    const sibling = event.key === "ArrowUp"
+                        ? plan.previousElementSibling
+                        : plan.nextElementSibling;
+                    if (!sibling || !sibling.matches("[data-reorderable-plan]")) {
+                        return;
+                    }
+
+                    event.preventDefault();
+                    planList.insertBefore(plan, event.key === "ArrowUp" ? sibling : sibling.nextElementSibling);
+                    saveItineraryOrder(planList);
+                    plan.focus();
+                });
             });
 
             updatePlanRows();
