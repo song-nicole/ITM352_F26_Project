@@ -1298,7 +1298,8 @@ def split():
 
 
 
-# Routing for the notes page and add notes functionality
+# This function allows the user to create an itinerary for their trip, including the date, time, title, location, and notes for each plan. It also allows the user to edit and delete plans, as well as reorder them. The itinerary is saved in a JSON file and is associated with the user's passcode.
+# Copiolt was used to help with the overall functionalilty  of the page like moving plans up and down or editing an existing plan. Copiolt was also used to help with the error handling for the itinerary page.
 @app.route("/itinerary", methods=["GET", "POST"])
 def itinerary():
     if "passcode" not in session:
@@ -1495,7 +1496,7 @@ def itinerary():
         inline_edit_data=inline_edit_data,
     )
 
-
+ # This is the reording function for the itinerary page.
 @app.route("/reorder_itinerary", methods=["POST"])
 def reorder_itinerary():
     if "passcode" not in session:
@@ -1526,7 +1527,7 @@ def reorder_itinerary():
 
     return redirect(url_for("itinerary"))
 
-
+# Allow user to delete a saved itinerary entry
 @app.route("/delete_itinerary/<int:index>", methods=["POST"])
 def delete_itinerary(index):
     if "passcode" not in session:
@@ -1539,7 +1540,7 @@ def delete_itinerary(index):
 
     return redirect(url_for("itinerary"))
 
-
+# Allow user to access the notes page from the index page
 @app.route('/notes', methods=["GET", "POST"])
 def notes():
     if "passcode" not in session:
